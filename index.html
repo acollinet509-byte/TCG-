@@ -1187,7 +1187,7 @@
         // Cada capítulo exige poseer todas sus cartas clave. El desbloqueo se calcula
         // directamente desde la colección, por lo que se actualiza al guardar un sobre.
         const LORE_CHAPTERS = [
-            { title: 'Capítulo I — La semilla del mundo', subtitle: 'Una señal bajo el Bosque Antiguo', cards: ['pb-21', 'af-01'], text: 'En el corazón del Bosque Antiguo, Draco Selva Real despierta de un sueño de siglos. Su primera señal no es un rugido, sino una chispa: Kael Puño Chispa la reconoce como la misma energía que late en su aura. Juntos descubren que una de las siete cerraduras del mundo se ha roto. Si la grieta sigue creciendo, las regiones de Auralis dejarán de existir unas para otras.' },
+            { title: 'Capítulo I — La semilla del mundo', subtitle: 'Una señal bajo el Bosque Antiguo', cards: ['pb-01', 'af-01'], text: 'En el corazón del Bosque Antiguo, Brotis Hoja descubre una pequeña luz entre sus raíces. Kael Puño Chispa reconoce esa energía: es una señal de que una de las siete cerraduras de Auralis se ha roto. Aunque todavía son principiantes, ambos deciden investigar el misterio y proteger su mundo antes de que la grieta siga creciendo.' },
         ];
 
         function renderLore() {
@@ -1206,7 +1206,7 @@
                 return `<article class="rounded-2xl border ${unlocked ? 'border-violet-400/40 bg-gradient-to-br from-violet-950/50 to-slate-900' : 'border-slate-800 bg-slate-900/80'} p-4 sm:p-5 shadow-lg">
                     <div class="flex items-start justify-between gap-3"><div><span class="text-[10px] font-black uppercase tracking-widest ${unlocked ? 'text-emerald-300' : 'text-slate-500'}">${unlocked ? '✦ Capítulo desbloqueado' : 'Capítulo bloqueado'}</span><h4 class="text-lg font-black text-white mt-1">${chapter.title}</h4><p class="text-xs text-violet-200 mt-1">${chapter.subtitle}</p></div><span class="text-2xl">${unlocked ? '📖' : '🔒'}</span></div>
                     <div class="flex flex-wrap gap-2 mt-4">${cardPills}</div>
-                    ${unlocked ? `<div class="mt-4 border-t border-violet-300/15 pt-4"><p class="text-sm leading-7 text-slate-200">${chapter.text}</p></div>` : `<p class="mt-4 text-xs text-slate-400">Conseguí ${missing.length} carta${missing.length === 1 ? '' : 's'} más para descubrir este capítulo.</p>`}
+                    ${unlocked ? `<div class="mt-4 border-t border-violet-300/15 pt-4"><p class="text-sm leading-7 text-slate-200">${chapter.text}</p></div>` : `<p class="mt-4 text-xs text-slate-400">Conseguí las cartas comunes indicadas para descubrir este capítulo.</p>`}
                 </article>`;
             }).join('');
             const progress = document.getElementById('lore-progress');

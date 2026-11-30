@@ -29,6 +29,44 @@
             overflow-x: hidden;
         }
 
+        /* Intro SANTI 22 PRODUCTION */
+        @keyframes introReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.84) translateY(14px);
+                letter-spacing: 0.28em;
+            }
+            28% {
+                opacity: 1;
+                transform: scale(1.03) translateY(0);
+                letter-spacing: 0.14em;
+            }
+            82% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                letter-spacing: 0.14em;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.06) translateY(-10px);
+                letter-spacing: 0.2em;
+            }
+        }
+
+        @keyframes introLineSweep {
+            0% { transform: scaleX(0); opacity: 0.2; }
+            40% { transform: scaleX(1); opacity: 1; }
+            100% { transform: scaleX(1.15); opacity: 0; }
+        }
+
+        .intro-title-anim {
+            animation: introReveal 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .intro-line-anim {
+            animation: introLineSweep 2.6s ease-out forwards;
+        }
+
         .perspective-1200 {
             perspective: 1200px;
         }
@@ -168,6 +206,28 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#060913] text-slate-100 selection:bg-amber-400 selection:text-slate-950">
 
+    <!-- Pantalla de Intro Animada: SANTI 22 PRODUCTION -->
+    <div id="intro-splash" class="fixed inset-0 z-[100] bg-[#04060d] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(250,204,21,0.14)_0%,rgba(168,85,247,0.10)_38%,transparent_72%)]"></div>
+
+        <div class="relative z-10 intro-title-anim max-w-3xl">
+            <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.35em] text-amber-300/90 mb-3">
+                PRESENTA
+            </p>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-wider bg-gradient-to-r from-amber-300 via-white to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(250,204,21,0.35)]">
+                SANTI 22 PRODUCTION
+            </h1>
+            <div class="mt-5 h-[2px] w-48 sm:w-72 mx-auto bg-gradient-to-r from-transparent via-amber-400 to-transparent intro-line-anim"></div>
+            <p class="mt-4 text-xs sm:text-sm font-semibold text-slate-400">
+                Pocket Beasts &amp; Aura Fighters
+            </p>
+        </div>
+
+        <button type="button" onclick="dismissIntroSplash()" class="relative z-10 mt-10 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
+            Saltar intro
+        </button>
+    </div>
+
     <!-- Barra Superior / HUD Principal -->
     <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
@@ -196,8 +256,17 @@
                 </div>
             </div>
 
-            <!-- Indicadores clave: Saldo, Pity 50 sobres y Patrimonio -->
+            <!-- Indicadores clave: Recompensa Diaria + Racha 7 días, Saldo, Pity 50 sobres y Patrimonio -->
             <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 sm:gap-3 w-full lg:w-auto">
+                <!-- Recompensa Diaria Aleatoria con Racha de 7 Días (Holográfica primera vez) -->
+                <button id="btn-daily-reward" onclick="claimDailyReward()" title="Entrá 7 días seguidos por primera vez para ganar una carta holográfica garantizada" class="flex items-center gap-2 bg-gradient-to-r from-amber-400/20 via-fuchsia-500/20 to-cyan-400/20 hover:from-amber-400/30 hover:to-cyan-400/30 border border-amber-400/60 px-3.5 py-2 rounded-xl transition shadow-md">
+                    <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <div class="text-left leading-tight">
+                        <span id="daily-reward-label" class="block text-xs font-black text-amber-200">Recompensa diaria</span>
+                        <span id="daily-streak-sublabel" class="block text-[10px] font-bold text-cyan-300">Racha: 0/7 · Día 7 = Holo</span>
+                    </div>
+                </button>
+
                 <!-- Saldo disponible -->
                 <div class="hidden lg:flex items-center gap-2 bg-slate-900/90 border border-emerald-500/35 px-3.5 py-2 rounded-xl">
                     <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Saldo</span>
@@ -316,7 +385,6 @@
                     <div class="relative rounded-2xl bg-gradient-to-br from-emerald-950/70 via-slate-900 to-slate-950 border border-emerald-500/35 p-5 sm:p-6 flex flex-col justify-between overflow-hidden shadow-xl">
                         <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none"></div>
                         <div class="flex items-start gap-4 sm:gap-5 relative z-10">
-                            <!-- Arte del sobre Pocket Beasts -->
                             <div class="w-24 sm:w-28 h-36 sm:h-40 rounded-2xl bg-gradient-to-b from-emerald-500 via-teal-600 to-slate-950 border-2 border-amber-300/70 shadow-2xl flex flex-col items-center justify-between p-2.5 shrink-0 select-none">
                                 <span class="text-[9px] font-black uppercase tracking-wider bg-slate-950/80 text-amber-300 px-2 py-0.5 rounded-full">5 Cartas</span>
                                 <svg viewBox="0 0 80 80" class="w-14 h-14">
@@ -343,9 +411,14 @@
 
                         <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3 relative z-10">
                             <span class="text-xs text-slate-400">20 cartas en la expansión</span>
-                            <button onclick="buyAndOpenPack('pocket_beasts')" class="btn-buy-pocket px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition shadow-lg shadow-emerald-500/20">
-                                Abrir sobre ($4.50)
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="buyAndOpenPack('pocket_beasts', 1)" class="btn-buy-pocket px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+                                    1 sobre ($4.50)
+                                </button>
+                                <button onclick="buyAndOpenPack('pocket_beasts', 4)" class="btn-buy-pocket-4 px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-400/60 transition">
+                                    4 sobres ($18.00)
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -353,7 +426,6 @@
                     <div class="relative rounded-2xl bg-gradient-to-br from-indigo-950/75 via-slate-900 to-slate-950 border border-indigo-400/35 p-5 sm:p-6 flex flex-col justify-between overflow-hidden shadow-xl">
                         <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-fuchsia-500/15 blur-2xl pointer-events-none"></div>
                         <div class="flex items-start gap-4 sm:gap-5 relative z-10">
-                            <!-- Arte del sobre Aura Fighters -->
                             <div class="w-24 sm:w-28 h-36 sm:h-40 rounded-2xl bg-gradient-to-b from-indigo-600 via-fuchsia-700 to-slate-950 border-2 border-cyan-300/70 shadow-2xl flex flex-col items-center justify-between p-2.5 shrink-0 select-none">
                                 <span class="text-[9px] font-black uppercase tracking-wider bg-slate-950/80 text-cyan-300 px-2 py-0.5 rounded-full">5 Cartas</span>
                                 <svg viewBox="0 0 80 80" class="w-14 h-14">
@@ -377,9 +449,14 @@
 
                         <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3 relative z-10">
                             <span class="text-xs text-slate-400">20 cartas en la expansión</span>
-                            <button onclick="buyAndOpenPack('aura_fighters')" class="btn-buy-aura px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-cyan-400 to-fuchsia-400 hover:from-cyan-300 hover:to-fuchsia-300 text-slate-950 transition shadow-lg shadow-fuchsia-500/20">
-                                Abrir sobre ($5.00)
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="buyAndOpenPack('aura_fighters', 1)" class="btn-buy-aura px-4 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-cyan-400 to-fuchsia-400 hover:from-cyan-300 hover:to-fuchsia-300 text-slate-950 transition shadow-lg shadow-fuchsia-500/20">
+                                    1 sobre ($5.00)
+                                </button>
+                                <button onclick="buyAndOpenPack('aura_fighters', 4)" class="btn-buy-aura-4 px-4 py-2.5 rounded-xl text-xs font-black bg-indigo-950 hover:bg-indigo-900 text-cyan-200 border border-cyan-400/60 transition">
+                                    4 sobres ($20.00)
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -391,6 +468,9 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h3 id="stage-title" class="text-lg sm:text-xl font-black text-white">Mesa de Apertura</h3>
+                            <span id="stage-queue-pill" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">
+                                Sobre 1 de 4
+                            </span>
                             <span id="stage-pity-badge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/50">
                                 Garantía de 50 sobres activada
                             </span>
@@ -410,6 +490,25 @@
                         </button>
                         <button id="btn-keep-pull" onclick="keepCurrentPullInAlbum()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow-md shadow-amber-400/20">
                             Guardar en álbum
+                        </button>
+                        <button id="btn-next-queued-pack" onclick="openNextQueuedPack()" class="hidden px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-cyan-400 to-amber-300 hover:from-cyan-300 hover:to-amber-200 text-slate-950 transition shadow-lg">
+                            Abrir siguiente sobre
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner de opción de sobres restantes cuando se compraron varios -->
+                <div id="multi-pack-queue-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-cyan-950/70 via-slate-900 to-amber-950/60 border border-cyan-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-slate-200">
+                        <span class="font-black text-cyan-300">Opción de sobres en fila:</span>
+                        <span id="multi-pack-queue-text" class="ml-1">Tenés sobres comprados esperando turno.</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openNextQueuedPack()" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
+                            Abrir siguiente (1 por 1)
+                        </button>
+                        <button onclick="openAllRemainingQueuedPacks()" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/40 transition">
+                            Abrir todos los restantes
                         </button>
                     </div>
                 </div>
@@ -564,9 +663,9 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <input id="account-name-input" type="text" maxlength="20" placeholder="Nombre de jugador"
                             class="bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3 py-2 text-xs font-bold text-white w-36">
-                        <input id="account-email-input" type="email" placeholder="correo@ejemplo.com"
+                        <input id="account-email-input" type="email" autocomplete="email" placeholder="correo@ejemplo.com"
                             class="bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3 py-2 text-xs font-bold text-white w-44">
-                        <input id="account-password-input" type="password" minlength="6" placeholder="Contraseña (mín. 6)"
+                        <input id="account-password-input" type="password" autocomplete="current-password" minlength="6" placeholder="Contraseña (mín. 6)"
                             class="bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3 py-2 text-xs font-bold text-white w-36">
                         <button onclick="registerPlayerAccount()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
                             Crear cuenta
@@ -722,8 +821,6 @@
         /**
          * =====================================================================
          * MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API)
-         * Genera efectos de clic, rasgado de sobre, volteo de carta y rarezas
-         * sin depender de archivos de audio externos.
          * =====================================================================
          */
         const AudioEngine = (() => {
@@ -765,6 +862,10 @@
             }
 
             return {
+                playIntro() {
+                    tone(261.63, 0.35, 'triangle', 0.06, 0.05, 523.25);
+                    tone(392.00, 0.42, 'sine', 0.06, 0.16, 783.99);
+                },
                 playPackOpen() {
                     tone(180, 0.16, 'sawtooth', 0.07, 0, 520);
                     tone(360, 0.22, 'triangle', 0.08, 0.12, 840);
@@ -796,9 +897,33 @@
         })();
 
         /**
+         * Control de intro "SANTI 22 PRODUCTION"
+         */
+        let introDismissTimer = null;
+
+        function dismissIntroSplash() {
+            clearTimeout(introDismissTimer);
+            const splash = document.getElementById('intro-splash');
+            if (!splash || splash.dataset.dismissed === '1') return;
+            splash.dataset.dismissed = '1';
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                splash.classList.add('hidden');
+            }, 450);
+        }
+
+        function initIntroSplash() {
+            const splash = document.getElementById('intro-splash');
+            if (!splash) return;
+            AudioEngine.playIntro();
+            introDismissTimer = setTimeout(() => {
+                dismissIntroSplash();
+            }, 2650);
+        }
+
+        /**
          * =====================================================================
          * CATÁLOGO DE 40 CARTAS ORIGINALES (20 POCKET BEASTS + 20 AURA FIGHTERS)
-         * Incluye 10 cartas secretas Top 10 valuadas entre $250 y $1,200 USD.
          * =====================================================================
          */
         const EXPANSIONS = {
@@ -845,7 +970,6 @@
         };
 
         const CARDS_CATALOG = [
-            // --- POCKET BEASTS (20 cartas) ---
             { id: 'pb-01', expansion: 'pocket_beasts', name: 'Chispita de Pradera', element: 'Chispa', rarity: 'common', commonStyle: 0, price: 0.45, artType: 'spark_fox' },
             { id: 'pb-02', expansion: 'pocket_beasts', name: 'Brotín Musgoso', element: 'Brote', rarity: 'common', commonStyle: 1, price: 0.40, artType: 'sprout_turtle' },
             { id: 'pb-03', expansion: 'pocket_beasts', name: 'Brasita Ascua', element: 'Brasa', rarity: 'common', commonStyle: 2, price: 0.50, artType: 'ember_lizard' },
@@ -868,11 +992,9 @@
             { id: 'pb-17', expansion: 'pocket_beasts', name: 'Titán Rayo Prisma', element: 'Chispa', rarity: 'ultra_rare', price: 68.00, artType: 'prism_titan' },
             { id: 'pb-18', expansion: 'pocket_beasts', name: 'Quimera Esmeralda Real', element: 'Brote', rarity: 'ultra_rare', price: 75.00, artType: 'emerald_chimera' },
 
-            // Top 10 Pocket Beasts (3 cartas)
             { id: 'pb-19', expansion: 'pocket_beasts', name: 'Voltirón Ilustrador Dorado', element: 'Chispa Suprema', rarity: 'top10', price: 850.00, artType: 'golden_volt_king' },
             { id: 'pb-20', expansion: 'pocket_beasts', name: 'Pyrodrake Cristal Negro', element: 'Llama Astral', rarity: 'top10', price: 620.00, artType: 'black_crystal_drake' },
 
-            // --- AURA FIGHTERS (20 cartas) ---
             { id: 'af-01', expansion: 'aura_fighters', name: 'Kenshi Aprendiz', element: 'Aura Base', rarity: 'common', commonStyle: 0, price: 0.50, artType: 'novice_monk' },
             { id: 'af-02', expansion: 'aura_fighters', name: 'Ráfaga de Puño', element: 'Cinética', rarity: 'common', commonStyle: 1, price: 0.45, artType: 'fist_burst' },
             { id: 'af-03', expansion: 'aura_fighters', name: 'Guardia de Hierro', element: 'Defensa', rarity: 'common', commonStyle: 2, price: 0.55, artType: 'iron_guard' },
@@ -895,13 +1017,10 @@
             { id: 'af-17', expansion: 'aura_fighters', name: 'Soberano Supernova', element: 'Supernova', rarity: 'ultra_rare', price: 82.00, artType: 'supernova_sovereign' },
             { id: 'af-18', expansion: 'aura_fighters', name: 'Cronos Guerrero Astral', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 90.00, artType: 'astral_chrono_fighter' },
 
-            // Top 10 Aura Fighters (8 cartas restantes para completar exactamente 10 en el juego)
             { id: 'af-19', expansion: 'aura_fighters', name: 'Kairo Instinto Plateado', element: 'Instinto Supremo', rarity: 'top10', price: 1200.00, artType: 'silver_instinct_kairo' },
             { id: 'af-20', expansion: 'aura_fighters', name: 'Zenon Dios del Multiverso', element: 'Origen Cósmico', rarity: 'top10', price: 1050.00, artType: 'multiverse_zenon' }
         ];
 
-        // Completamos exactamente las 10 cartas más valiosas combinando los Top 10 de ambas expansiones
-        // y promoviendo las más altas hasta sumar 10 cartas exclusivas Top 10.
         (function ensureExactTop10Count() {
             const top10Ids = new Set([
                 'pb-19', 'pb-20', 'af-19', 'af-20',
@@ -940,7 +1059,6 @@
         /**
          * =====================================================================
          * GENERADOR DE ILUSTRACIONES SVG DETALLADAS PARA LAS 40 CARTAS
-         * Cada carta tiene su propia ilustración temática integrada en su marco.
          * =====================================================================
          */
         function renderCardIllustrationSVG(card) {
@@ -965,7 +1083,6 @@
                 emerald_chimera: ['#34d399', '#facc15', '#c084fc'],
                 golden_volt_king: ['#fde047', '#f59e0b', '#ffffff'],
                 black_crystal_drake: ['#facc15', '#a855f7', '#f43f5e'],
-
                 novice_monk: ['#fb923c', '#ea580c', '#fed7aa'],
                 fist_burst: ['#60a5fa', '#2563eb', '#dbeafe'],
                 iron_guard: ['#cbd5e1', '#475569', '#f8fafc'],
@@ -1009,25 +1126,20 @@
                     ${variant === 1 ? `<circle cx="42" cy="28" r="10" fill="${c1}" opacity="0.3"/><circle cx="158" cy="30" r="14" fill="${c2}" opacity="0.3"/>` : ''}
                     ${variant === 2 ? `<path d="M20 96 Q100 74 180 96" fill="none" stroke="${c3}" stroke-width="2" opacity="0.45"/>` : ''}
                     ${variant === 3 ? `<polygon points="100,12 152,62 100,110 48,62" fill="none" stroke="${c3}" stroke-width="1.5" opacity="0.4"/>` : ''}
-                    <!-- Cuerpo estilizado de criatura elemental -->
                     <ellipse cx="100" cy="68" rx="34" ry="26" fill="${c2}" stroke="${c1}" stroke-width="2.5"/>
                     <ellipse cx="100" cy="72" rx="20" ry="15" fill="${c3}" opacity="0.35"/>
-                    <!-- Cabeza y orejas/cuernos -->
                     <circle cx="100" cy="42" r="21" fill="${c1}" stroke="#0f172a" stroke-width="2"/>
                     <polygon points="82,28 74,10 92,22" fill="${c2}" stroke="${c3}" stroke-width="1.5"/>
                     <polygon points="118,28 126,10 108,22" fill="${c2}" stroke="${c3}" stroke-width="1.5"/>
-                    <!-- Ojos expresivos -->
                     <circle cx="92" cy="41" r="4.2" fill="#090d16"/>
                     <circle cx="108" cy="41" r="4.2" fill="#090d16"/>
                     <circle cx="90.8" cy="39.5" r="1.5" fill="#ffffff"/>
                     <circle cx="106.8" cy="39.5" r="1.5" fill="#ffffff"/>
-                    <!-- Cola / Aleta energética -->
                     <path d="M132 72 Q162 56 156 34 Q142 46 132 62" fill="${c1}" stroke="${c3}" stroke-width="1.8"/>
                     <path d="M68 72 Q42 64 46 44 Q58 54 68 64" fill="${c2}" stroke="${c1}" stroke-width="1.5"/>
                 </svg>`;
             }
 
-            // Ilustración de Guerrero Cósmico de Artes Marciales (Aura Fighters)
             return `
             <svg viewBox="0 0 200 120" class="w-full h-full object-cover" aria-hidden="true">
                 <defs>
@@ -1038,34 +1150,19 @@
                     </radialGradient>
                 </defs>
                 <rect width="200" height="120" fill="url(#aura-${card.id})"/>
-                <!-- Ondas de aura -->
                 <path d="M55 104 Q42 56 76 22 Q100 8 124 22 Q158 56 145 104" fill="none" stroke="${c1}" stroke-width="3" opacity="0.65"/>
                 <path d="M66 104 Q56 62 82 32 Q100 18 118 32 Q144 62 134 104" fill="none" stroke="${c3}" stroke-width="2" stroke-dasharray="5 3" opacity="0.8"/>
-                <!-- Destello marcial -->
                 <polygon points="100,10 105,22 117,22 107,29 111,41 100,34 89,41 93,29 83,22 95,22" fill="${c3}" opacity="0.9"/>
-                <!-- Torso y hombreras de combate -->
                 <polygon points="74,56 126,56 118,98 82,98" fill="${c2}" stroke="${c1}" stroke-width="2"/>
                 <polygon points="62,54 78,50 78,66 64,64" fill="${c1}" stroke="${c3}" stroke-width="1.5"/>
                 <polygon points="138,54 122,50 122,66 136,64" fill="${c1}" stroke="${c3}" stroke-width="1.5"/>
-                <!-- Cabeza y cabello/cresta de energía -->
                 <circle cx="100" cy="39" r="13" fill="#fde68a" stroke="#0f172a" stroke-width="1.8"/>
                 <polygon points="86,34 74,20 92,26 98,12 106,26 126,20 114,34" fill="${c1}" stroke="${c3}" stroke-width="1.4"/>
-                <!-- Mirada decidida -->
                 <line x1="92" y1="38" x2="97" y2="40" stroke="#090d16" stroke-width="2.2" stroke-linecap="round"/>
                 <line x1="108" y1="38" x2="103" y2="40" stroke="#090d16" stroke-width="2.2" stroke-linecap="round"/>
             </svg>`;
         }
 
-        /**
-         * =====================================================================
-         * RENDERIZADOR DE CARTA COMPLETA (FRENTE Y DORSO)
-         * Aplica:
-         * - 5 estilos fijos en Comunes (commonStyle 0..4)
-         * - Marco ornamental elaborado en Raras
-         * - Brillo animado con paleta violeta y amarilla en Épicas
-         * - Efectos holográficos y dorados en Ultra Raras y Top 10
-         * =====================================================================
-         */
         function getCardFrameClass(card) {
             if (card.rarity === 'common') {
                 return `common-style-${card.commonStyle % 5}`;
@@ -1091,13 +1188,9 @@
 
             const innerContent = `
                 <div class="h-full w-full rounded-[14px] ${isTop10 ? 'bg-slate-950/95' : ''} p-3 flex flex-col justify-between relative overflow-hidden">
-                    <!-- Brillo animado violeta y amarillo en cartas Épicas -->
                     ${card.rarity === 'epic' ? `<div class="pointer-events-none absolute inset-0 w-1/2 h-full epic-shine-sweep z-20"></div>` : ''}
-
-                    <!-- Efecto holográfico en Ultra Raras y Top 10 -->
                     ${(card.rarity === 'ultra_rare' || isTop10) ? `<div class="pointer-events-none absolute inset-0 holo-overlay opacity-75 z-10 mix-blend-screen"></div>` : ''}
 
-                    <!-- Encabezado de la carta -->
                     <div class="relative z-20 flex items-start justify-between gap-1.5">
                         <div class="min-w-0">
                             <span class="block text-[9px] uppercase tracking-wider font-extrabold text-slate-300/80 truncate">
@@ -1112,7 +1205,6 @@
                         </span>
                     </div>
 
-                    <!-- Marco de ilustración SVG -->
                     <div class="relative z-20 my-2.5 h-28 sm:h-32 w-full rounded-xl overflow-hidden border ${
                         card.rarity === 'rare' ? 'border-amber-400/70 ring-2 ring-sky-400/30'
                         : card.rarity === 'epic' ? 'border-yellow-300/80 ring-2 ring-purple-500/50'
@@ -1132,7 +1224,6 @@
                         ` : ''}
                     </div>
 
-                    <!-- Pie con precio en USD y acciones -->
                     <div class="relative z-20 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                         <div>
                             <span class="block text-[9px] uppercase font-bold text-slate-400">Valor</span>
@@ -1184,19 +1275,22 @@
          * =====================================================================
          */
         const STORAGE_KEY = 'santi_tcg_pocket_aura_v1';
+        const LAST_EMAIL_KEY = 'santi_tcg_last_account_email_v1';
         const INITIAL_BALANCE = 25.00;
         const MIN_PACK_PRICE = Math.min(...Object.values(EXPANSIONS).map(e => e.price));
 
-        // El Ranking Online arranca vacío de momento sin jugadores ficticios ni bots precargados.
         const GLOBAL_ONLINE_PLAYERS = [];
 
         function createDefaultState() {
             return {
                 balance: INITIAL_BALANCE,
                 packsOpened: 0,
-                pityCounter: 0, // 0 a 49; al llegar a 50 garantiza una carta Top 10 y reinicia a 0
-                album: {}, // { [cardId]: count }
+                pityCounter: 0,
+                album: {},
                 playerName: 'Santi',
+                lastDailyRewardDay: null,
+                dailyStreakCount: 0,
+                claimedSevenDayHolo: false,
                 activeTab: 'sobres',
                 albumFilter: 'all',
                 rankingMode: 'online',
@@ -1210,9 +1304,98 @@
         }
 
         let gameState = createDefaultState();
-        let currentPull = null; // { expansionId, cards: [...], flipped: [...], guaranteedTop10: boolean }
+        let currentPull = null;
+        let pendingPackQueue = [];
         let selectedTradeOfferedIds = [];
         let selectedTradeRequestedIds = [];
+
+        function getTodayDayKey(offsetDays = 0) {
+            const dObj = new Date();
+            dObj.setDate(dObj.getDate() + offsetDays);
+            const y = dObj.getFullYear();
+            const m = String(dObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getEffectiveDailyStreak() {
+            const today = getTodayDayKey(0);
+            const yesterday = getTodayDayKey(-1);
+            if (gameState.lastDailyRewardDay === today || gameState.lastDailyRewardDay === yesterday) {
+                return Number(gameState.dailyStreakCount) || 0;
+            }
+            return 0;
+        }
+
+        function isDailyRewardAvailable() {
+            return gameState.lastDailyRewardDay !== getTodayDayKey(0);
+        }
+
+        function claimDailyReward() {
+            const today = getTodayDayKey(0);
+            const yesterday = getTodayDayKey(-1);
+
+            if (gameState.lastDailyRewardDay === today) {
+                const curStreak = getEffectiveDailyStreak();
+                const extraMsg = !gameState.claimedSevenDayHolo
+                    ? ` Racha actual: ${curStreak}/7 días (al llegar a 7 días seguidos ganás una holográfica).`
+                    : ` Racha actual: ${curStreak} día(s).`;
+                showToast(`Ya reclamaste tu recompensa diaria de hoy. Volvé mañana.${extraMsg}`, 'info');
+                return;
+            }
+
+            const prevStreak = gameState.lastDailyRewardDay === yesterday
+                ? (Number(gameState.dailyStreakCount) || 0)
+                : 0;
+            const newStreak = prevStreak + 1;
+
+            gameState.lastDailyRewardDay = today;
+            gameState.dailyStreakCount = newStreak;
+
+            if (newStreak >= 7 && !gameState.claimedSevenDayHolo) {
+                gameState.claimedSevenDayHolo = true;
+                const holoCandidates = CARDS_CATALOG.filter(c => c.rarity === 'ultra_rare' || c.rarity === 'top10');
+                const holoCard = holoCandidates[Math.floor(Math.random() * holoCandidates.length)] || CARDS_CATALOG[0];
+                gameState.album[holoCard.id] = (gameState.album[holoCard.id] || 0) + 1;
+
+                saveGameState();
+                scheduleCloudProgressSave();
+                updateHUD();
+                if (gameState.activeTab === 'album') renderAlbumView();
+                if (gameState.activeTab === 'top10') renderTop10View();
+                AudioEngine.playFlip(holoCard.rarity);
+                showToast(`¡Racha de 7 días completada! Ganaste tu carta holográfica garantizada: "${holoCard.name}" (${RARITY_CONFIG[holoCard.rarity].label}).`, 'success');
+                return;
+            }
+
+            const roll = Math.random();
+            const streakHint = !gameState.claimedSevenDayHolo
+                ? ` (Racha ${newStreak}/7 hacia carta holográfica)`
+                : ` (Racha: ${newStreak} días)`;
+
+            if (roll < 0.65) {
+                const cashOptions = [2.50, 4.50, 5.00, 7.50, 10.00, 15.00];
+                const prizeCash = cashOptions[Math.floor(Math.random() * cashOptions.length)];
+                gameState.balance = Number((gameState.balance + prizeCash).toFixed(2));
+                saveGameState();
+                scheduleCloudProgressSave();
+                updateHUD();
+                AudioEngine.playCoin();
+                showToast(`¡Recompensa diaria! +$${prizeCash.toFixed(2)} USD en tu saldo.${streakHint}`, 'success');
+            } else {
+                const rarityPool = roll < 0.90 ? ['common', 'rare'] : ['epic', 'ultra_rare', 'top10'];
+                const candidates = CARDS_CATALOG.filter(c => rarityPool.includes(c.rarity));
+                const giftCard = candidates[Math.floor(Math.random() * candidates.length)] || CARDS_CATALOG[0];
+                gameState.album[giftCard.id] = (gameState.album[giftCard.id] || 0) + 1;
+                saveGameState();
+                scheduleCloudProgressSave();
+                updateHUD();
+                if (gameState.activeTab === 'album') renderAlbumView();
+                if (gameState.activeTab === 'top10') renderTop10View();
+                AudioEngine.playFlip(giftCard.rarity);
+                showToast(`¡Recompensa diaria! Ganaste "${giftCard.name}" (${RARITY_CONFIG[giftCard.rarity].label}).${streakHint}`, 'success');
+            }
+        }
 
         function loadGameState() {
             try {
@@ -1277,25 +1460,13 @@
             return Object.values(gameState.album).some(count => count > 0);
         }
 
-        function buyAndOpenPack(expansionId) {
-            const expansion = EXPANSIONS[expansionId];
-            if (!expansion) return;
-
-            if (gameState.balance + 1e-9 < expansion.price) {
-                showToast(`Saldo insuficiente para abrir ${expansion.name} ($${expansion.price.toFixed(2)}).`, 'error');
-                updateBankruptBanner();
-                return;
-            }
-
-            // Descontar precio del sobre (única forma de gastar saldo en sobres)
-            gameState.balance = Number((gameState.balance - expansion.price).toFixed(2));
+        function generateSinglePackPull(expansionId, packNumber = 1, totalInBatch = 1) {
             gameState.packsOpened += 1;
             gameState.pityCounter += 1;
 
             let guaranteedTop10 = false;
             const drawnCards = [];
 
-            // Verificar garantía cada 50 sobres abiertos
             if (gameState.pityCounter >= 50) {
                 guaranteedTop10 = true;
                 gameState.pityCounter = 0;
@@ -1313,19 +1484,24 @@
                 }
             }
 
-            currentPull = {
+            return {
                 expansionId,
                 cards: drawnCards,
                 flipped: [false, false, false, false, false],
                 guaranteedTop10,
-                resolved: false
+                resolved: false,
+                packNumber,
+                totalInBatch
             };
+        }
 
+        function triggerPackRevealAnimation(pullObj) {
+            currentPull = pullObj;
             saveGameState();
+            scheduleCloudProgressSave();
             updateHUD();
             AudioEngine.playPackOpen();
 
-            // Mostrar animación de rasgado antes de revelar las 5 cartas
             const emptyState = document.getElementById('stage-empty-state');
             const grid = document.getElementById('pull-cards-grid');
             const actions = document.getElementById('stage-actions');
@@ -1337,21 +1513,117 @@
             grid.innerHTML = '';
 
             tearVisual.className = `w-28 h-40 rounded-2xl border-2 border-white/80 flex items-center justify-center font-black text-xs shadow-2xl pack-opening-anim ${
-                expansionId === 'pocket_beasts'
+                pullObj.expansionId === 'pocket_beasts'
                     ? 'bg-gradient-to-br from-emerald-400 via-teal-600 to-slate-950 text-white'
                     : 'bg-gradient-to-br from-cyan-400 via-fuchsia-600 to-indigo-950 text-white'
             }`;
-            tearVisual.textContent = expansionId === 'pocket_beasts' ? 'POCKET BEASTS' : 'AURA FIGHTERS';
+            tearVisual.textContent = pullObj.totalInBatch > 1
+                ? `SOBRE ${pullObj.packNumber}/${pullObj.totalInBatch}`
+                : (pullObj.expansionId === 'pocket_beasts' ? 'POCKET BEASTS' : 'AURA FIGHTERS');
             tearAnim.classList.remove('hidden');
 
             setTimeout(() => {
                 tearAnim.classList.add('hidden');
                 renderCurrentPull();
-            }, 620);
+            }, 520);
+        }
+
+        function buyAndOpenPack(expansionId, count = 1) {
+            const expansion = EXPANSIONS[expansionId];
+            const packCount = Math.max(1, Number(count) || 1);
+            if (!expansion) return;
+
+            const totalCost = Number((expansion.price * packCount).toFixed(2));
+            if (gameState.balance + 1e-9 < totalCost) {
+                showToast(`Saldo insuficiente para ${packCount} sobre(s) de ${expansion.name} ($${totalCost.toFixed(2)}).`, 'error');
+                updateBankruptBanner();
+                return;
+            }
+
+            gameState.balance = Number((gameState.balance - totalCost).toFixed(2));
+            pendingPackQueue = [];
+
+            for (let i = 2; i <= packCount; i++) {
+                pendingPackQueue.push({
+                    expansionId,
+                    packNumber: i,
+                    totalInBatch: packCount
+                });
+            }
+
+            const firstPull = generateSinglePackPull(expansionId, 1, packCount);
+            triggerPackRevealAnimation(firstPull);
+        }
+
+        function openNextQueuedPack() {
+            if (!pendingPackQueue.length) {
+                showToast('No hay más sobres en espera.', 'info');
+                return;
+            }
+            const nextItem = pendingPackQueue.shift();
+            const nextPull = generateSinglePackPull(nextItem.expansionId, nextItem.packNumber, nextItem.totalInBatch);
+            triggerPackRevealAnimation(nextPull);
+        }
+
+        function openAllRemainingQueuedPacks() {
+            if (!pendingPackQueue.length) return;
+            let addedCards = 0;
+            while (pendingPackQueue.length > 0) {
+                const item = pendingPackQueue.shift();
+                const batchPull = generateSinglePackPull(item.expansionId, item.packNumber, item.totalInBatch);
+                batchPull.cards.forEach(card => {
+                    gameState.album[card.id] = (gameState.album[card.id] || 0) + 1;
+                    addedCards += 1;
+                });
+            }
+            saveGameState();
+            scheduleCloudProgressSave();
+            updateHUD();
+            renderCurrentPull();
+            AudioEngine.playCoin();
+            showToast(`Abriste todos los sobres restantes y sumaste ${addedCards} cartas directo a tu Álbum.`, 'success');
+        }
+
+        function updateQueueBannerUI() {
+            const banner = document.getElementById('multi-pack-queue-banner');
+            const textEl = document.getElementById('multi-pack-queue-text');
+            const nextBtn = document.getElementById('btn-next-queued-pack');
+            const queuePill = document.getElementById('stage-queue-pill');
+
+            const remaining = pendingPackQueue.length;
+            if (queuePill) {
+                if (currentPull && currentPull.totalInBatch > 1) {
+                    queuePill.textContent = `Sobre ${currentPull.packNumber} de ${currentPull.totalInBatch}`;
+                    queuePill.classList.remove('hidden');
+                } else {
+                    queuePill.classList.add('hidden');
+                }
+            }
+
+            if (banner && textEl) {
+                if (remaining > 0) {
+                    const nextExpName = EXPANSIONS[pendingPackQueue[0].expansionId]?.name || 'Sobre';
+                    textEl.textContent = `Te quedan ${remaining} sobre(s) por abrir (${nextExpName}).`;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            if (nextBtn) {
+                if (remaining > 0 && currentPull && currentPull.resolved) {
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.add('hidden');
+                }
+            }
         }
 
         function renderCurrentPull() {
-            if (!currentPull) return;
+            if (!currentPull) {
+                updateQueueBannerUI();
+                return;
+            }
             const expansion = EXPANSIONS[currentPull.expansionId];
             const grid = document.getElementById('pull-cards-grid');
             const actions = document.getElementById('stage-actions');
@@ -1359,10 +1631,15 @@
             const stageSubtitle = document.getElementById('stage-subtitle');
             const pityBadge = document.getElementById('stage-pity-badge');
 
-            stageTitle.textContent = `${expansion.name} — 5 Cartas`;
-            stageSubtitle.textContent = currentPull.resolved
-                ? 'Esta tirada ya fue procesada. Podés abrir otro sobre o revisar tu Álbum.'
-                : 'Tocá cada carta para voltearla. Al terminar podés vender las 5 cartas o guardarlas en tu álbum.';
+            const batchLabel = currentPull.totalInBatch > 1 ? ` (Sobre ${currentPull.packNumber}/${currentPull.totalInBatch})` : '';
+            stageTitle.textContent = `${expansion.name}${batchLabel} — 5 Cartas`;
+            if (currentPull.resolved) {
+                stageSubtitle.textContent = pendingPackQueue.length > 0
+                    ? `Sobre listo. Tocá "Abrir siguiente (1 por 1)" para continuar con el próximo sobre (${pendingPackQueue.length} restante(s)).`
+                    : 'Esta tirada ya fue procesada. Podés abrir otro sobre o revisar tu Álbum.';
+            } else {
+                stageSubtitle.textContent = 'Tocá cada carta para voltearla. Al terminar podés vender las 5 cartas o guardarlas en tu álbum.';
+            }
 
             if (currentPull.guaranteedTop10) {
                 pityBadge.classList.remove('hidden');
@@ -1385,17 +1662,18 @@
 
             actions.classList.remove('hidden');
             actions.classList.add('flex');
+            updateQueueBannerUI();
 
             grid.innerHTML = currentPull.cards.map((card, idx) => {
-                const isFlipped = currentPull.flipped[idx];
+                const isFlipped = Boolean(currentPull.flipped[idx]);
                 return `
-                    <div class="perspective-1200 h-[310px]" onclick="flipPullCard(${idx})">
-                        <div id="pull-card-3d-${idx}" class="card-3d relative w-full h-full ${isFlipped ? 'is-flipped' : ''}">
-                            <div class="card-face card-back absolute inset-0">
-                                ${renderCardBackHTML(card)}
-                            </div>
+                    <div class="perspective-1200 h-[315px]" onclick="flipPackCard(${idx})">
+                        <div class="card-3d relative w-full h-full ${isFlipped ? 'is-flipped' : ''}">
                             <div class="card-face card-front absolute inset-0">
                                 ${renderCardFrontHTML(card)}
+                            </div>
+                            <div class="card-face absolute inset-0">
+                                ${renderCardBackHTML(card)}
                             </div>
                         </div>
                     </div>
@@ -1403,30 +1681,29 @@
             }).join('');
         }
 
-        function flipPullCard(index) {
+        function flipPackCard(index) {
             if (!currentPull || index < 0 || index >= currentPull.cards.length) return;
-            if (!currentPull.flipped[index]) {
-                currentPull.flipped[index] = true;
-                const el = document.getElementById(`pull-card-3d-${index}`);
-                if (el) el.classList.add('is-flipped');
-                AudioEngine.playFlip(currentPull.cards[index].rarity);
-            }
+            if (currentPull.flipped[index]) return;
+            currentPull.flipped[index] = true;
+            const targetCard = currentPull.cards[index];
+            AudioEngine.playFlip(targetCard ? targetCard.rarity : 'common');
+            renderCurrentPull();
         }
 
         function flipAllPackCards() {
             if (!currentPull) return;
-            currentPull.cards.forEach((card, idx) => {
-                if (!currentPull.flipped[idx]) {
-                    currentPull.flipped[idx] = true;
-                    const el = document.getElementById(`pull-card-3d-${idx}`);
-                    if (el) el.classList.add('is-flipped');
+            let anyNew = false;
+            currentPull.flipped = currentPull.flipped.map((wasFlipped, idx) => {
+                if (!wasFlipped) {
+                    anyNew = true;
+                    const c = currentPull.cards[idx];
+                    if (c) AudioEngine.playFlip(c.rarity);
                 }
+                return true;
             });
-            const highest = currentPull.cards.some(c => c.rarity === 'top10') ? 'top10'
-                : currentPull.cards.some(c => c.rarity === 'ultra_rare') ? 'ultra_rare'
-                : currentPull.cards.some(c => c.rarity === 'epic') ? 'epic'
-                : currentPull.cards.some(c => c.rarity === 'rare') ? 'rare' : 'common';
-            AudioEngine.playFlip(highest);
+            if (anyNew) {
+                renderCurrentPull();
+            }
         }
 
         function sellCurrentPull() {
@@ -1437,10 +1714,11 @@
             currentPull.flipped = [true, true, true, true, true];
 
             saveGameState();
+            scheduleCloudProgressSave();
             updateHUD();
             renderCurrentPull();
             AudioEngine.playCoin();
-            showToast(`Vendiste las 5 cartas de la tirada por +$${totalValue.toFixed(2)} USD.`, 'success');
+            showToast(`Vendiste las 5 cartas del sobre por +$${totalValue.toFixed(2)} USD.`, 'success');
         }
 
         function keepCurrentPullInAlbum() {
@@ -1452,27 +1730,11 @@
             currentPull.flipped = [true, true, true, true, true];
 
             saveGameState();
+            scheduleCloudProgressSave();
             updateHUD();
             renderCurrentPull();
             AudioEngine.playCoin();
-            showToast('Las 5 cartas se agregaron a tu Álbum.', 'success');
-        }
-
-        /**
-         * =====================================================================
-         * ÁLBUM Y VENTA DE CARTAS (ÚNICA FUENTE DE INGRESOS TRAS EL INICIO)
-         * =====================================================================
-         */
-        function setAlbumFilter(filterKey) {
-            gameState.albumFilter = filterKey;
-            saveGameState();
-            document.querySelectorAll('.album-filter-btn').forEach(btn => {
-                const active = btn.dataset.albumFilter === filterKey;
-                btn.className = active
-                    ? 'album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950'
-                    : 'album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800';
-            });
-            renderAlbumView();
+            showToast('Guardaste las 5 cartas del sobre en tu Álbum.', 'success');
         }
 
         function sellSingleAlbumCard(cardId) {
@@ -1487,6 +1749,7 @@
             gameState.balance = Number((gameState.balance + card.price).toFixed(2));
 
             saveGameState();
+            scheduleCloudProgressSave();
             updateHUD();
             renderAlbumView();
             AudioEngine.playCoin();
@@ -1516,10 +1779,23 @@
             gameState.balance = Number((gameState.balance + totalEarned).toFixed(2));
 
             saveGameState();
+            scheduleCloudProgressSave();
             updateHUD();
             renderAlbumView();
             AudioEngine.playCoin();
             showToast(`Vendiste ${totalSoldCount} carta(s) repetida(s) por +$${totalEarned.toFixed(2)} USD.`, 'success');
+        }
+
+        function setAlbumFilter(filterName) {
+            gameState.albumFilter = filterName;
+            saveGameState();
+            document.querySelectorAll('.album-filter-btn').forEach(btn => {
+                const isActive = btn.dataset.albumFilter === filterName;
+                btn.className = isActive
+                    ? 'album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950'
+                    : 'album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800';
+            });
+            renderAlbumView();
         }
 
         function renderAlbumView() {
@@ -1567,7 +1843,6 @@
                     `;
                 }
 
-                // Espacio vacío / no obtenida en el álbum
                 return `
                     <div class="h-[315px] rounded-2xl bg-slate-900/45 border border-dashed border-slate-800 p-4 flex flex-col items-center justify-center text-center gap-2 opacity-75">
                         <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400">
@@ -1583,11 +1858,6 @@
             }).join('');
         }
 
-        /**
-         * =====================================================================
-         * VISTA TOP 10 (LAS 10 CARTAS MÁS VALIOSAS + GARANTÍA CADA 50 SOBRES)
-         * =====================================================================
-         */
         function renderTop10View() {
             const grid = document.getElementById('top10-cards-grid');
             if (!grid) return;
@@ -1622,14 +1892,6 @@
             }).join('');
         }
 
-        /**
-         * =====================================================================
-         * RANKING HÍBRIDO ONLINE / OFFLINE
-         * - El ranking online arranca vacío de momento sin jugadores ficticios.
-         * - Soporta adaptador remoto opcional: window.TCG_RANKING_REMOTE_ADAPTER
-         * - Si no hay adaptador o no hay conexión, guarda en cola pendiente.
-         * =====================================================================
-         */
         function hasRemoteAdapter() {
             return Boolean(
                 window.TCG_RANKING_REMOTE_ADAPTER &&
@@ -1677,11 +1939,33 @@
             showToast(`Nombre actualizado a "${cleanName}".`, 'success');
         }
 
-        /**
-         * =====================================================================
-         * CUENTAS DE JUGADOR Y GUARDADO DE PROGRESO EN LA NUBE
-         * =====================================================================
-         */
+        function setRankingMode(mode) {
+            gameState.rankingMode = mode === 'offline' ? 'offline' : 'online';
+            saveGameState();
+            updateRankingModeButtons();
+            renderRankingView();
+        }
+
+        function updateRankingModeButtons() {
+            const onlineBtn = document.getElementById('btn-mode-online');
+            const offlineBtn = document.getElementById('btn-mode-offline');
+            if (!onlineBtn || !offlineBtn) return;
+
+            if (gameState.rankingMode === 'offline') {
+                offlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition';
+                onlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+            } else {
+                onlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-cyan-400 text-slate-950 transition';
+                offlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+            }
+        }
+
+        function setRankingMetric(metric) {
+            gameState.rankingMetric = metric || 'netWorth';
+            saveGameState();
+            renderRankingView();
+        }
+
         let cloudAuthMod = null;
         let cloudAuthInstance = null;
         let currentAccountUser = null;
@@ -1700,18 +1984,26 @@
             const desc = document.getElementById('account-status-desc');
             const logoutBtn = document.getElementById('btn-logout-account');
             const accNameInput = document.getElementById('account-name-input');
+            const accEmailInput = document.getElementById('account-email-input');
 
             if (accNameInput && document.activeElement !== accNameInput && !accNameInput.value) {
                 accNameInput.value = gameState.playerName || 'Santi';
             }
 
+            if (accEmailInput && document.activeElement !== accEmailInput && !accEmailInput.value) {
+                try {
+                    const savedEmail = currentAccountUser?.email || localStorage.getItem(LAST_EMAIL_KEY) || '';
+                    if (savedEmail) accEmailInput.value = savedEmail;
+                } catch (_) {}
+            }
+
             if (currentAccountUser && !currentAccountUser.isAnonymous) {
                 if (badge) {
                     badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-                    badge.textContent = `Cuenta activa: ${gameState.playerName}`;
+                    badge.textContent = `Sesión iniciada: ${gameState.playerName}`;
                 }
                 if (desc) {
-                    desc.textContent = `Sesión iniciada como ${currentAccountUser.email || gameState.playerName}. Tu saldo, álbum y sobres se guardan automáticamente en la nube.`;
+                    desc.textContent = `Sesión persistente activa para ${currentAccountUser.email || gameState.playerName}. Queda guardada aunque cierres o recargues la página.`;
                 }
                 if (logoutBtn) logoutBtn.classList.remove('hidden');
             } else {
@@ -1720,7 +2012,7 @@
                     badge.textContent = 'Sesión local / invitada';
                 }
                 if (desc) {
-                    desc.textContent = 'Creá una cuenta o iniciá sesión con tu correo para guardar tu progreso, saldo, álbum y nombre en la nube desde cualquier dispositivo.';
+                    desc.textContent = 'Creá una cuenta o iniciá sesión con tu correo para que tu sesión y tu progreso queden guardados en la nube.';
                 }
                 if (logoutBtn) logoutBtn.classList.add('hidden');
             }
@@ -1732,6 +2024,9 @@
                 balance: Number(gameState.balance) || 0,
                 packsOpened: Number(gameState.packsOpened) || 0,
                 pityCounter: Number(gameState.pityCounter) || 0,
+                lastDailyRewardDay: gameState.lastDailyRewardDay || null,
+                dailyStreakCount: Number(gameState.dailyStreakCount) || 0,
+                claimedSevenDayHolo: Boolean(gameState.claimedSevenDayHolo),
                 album: gameState.album || {},
                 localRecords: gameState.localRecords || [],
                 updatedAtMs: Date.now()
@@ -1753,7 +2048,6 @@
                     email: currentAccountUser.email || ''
                 }, { merge: true });
 
-                // Mantener también sincronizado su nombre en el ranking online si ya publicó o existe su ficha
                 const rankingId = normalizeCloudPlayerId(payload.playerName);
                 const stats = computePlayerStats();
                 await cloudFns.setDoc(
@@ -1795,6 +2089,9 @@
                     if (typeof data.balance === 'number') gameState.balance = Number(data.balance.toFixed(2));
                     if (typeof data.packsOpened === 'number') gameState.packsOpened = data.packsOpened;
                     if (typeof data.pityCounter === 'number') gameState.pityCounter = data.pityCounter;
+                    if (typeof data.lastDailyRewardDay === 'string') gameState.lastDailyRewardDay = data.lastDailyRewardDay;
+                    if (typeof data.dailyStreakCount === 'number') gameState.dailyStreakCount = data.dailyStreakCount;
+                    if (typeof data.claimedSevenDayHolo === 'boolean') gameState.claimedSevenDayHolo = data.claimedSevenDayHolo;
                     if (data.album && typeof data.album === 'object') gameState.album = { ...data.album };
                     if (Array.isArray(data.localRecords)) gameState.localRecords = data.localRecords;
                     saveGameState();
@@ -1836,7 +2133,10 @@
                 return;
             }
             if (!cloudAuthMod || !cloudAuthInstance) {
-                showToast('El sistema de cuentas en la nube todavía se está inicializando.', 'info');
+                await initCloudMultiplayer();
+            }
+            if (!cloudAuthMod || !cloudAuthInstance) {
+                showToast('No se pudo conectar con Firebase Auth. Verificá tu conexión o dominios autorizados.', 'error');
                 return;
             }
 
@@ -1845,22 +2145,27 @@
                 cloudAuthUser = cred.user;
                 currentAccountUser = cred.user;
                 gameState.playerName = chosenName;
+                try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
                 const mainNameInput = document.getElementById('player-name-input');
                 if (mainNameInput) mainNameInput.value = chosenName;
                 if (passInput) passInput.value = '';
 
                 saveGameState();
                 await saveProgressToCloud(false);
+                subscribeCloudCollections();
                 updateAccountUI();
                 updateHUD();
                 renderRankingView();
                 AudioEngine.playCoin();
-                showToast(`¡Cuenta creada! Bienvenido, ${chosenName}. Tu progreso está guardado.`, 'success');
+                showToast(`¡Cuenta creada y sesión guardada! Bienvenido, ${chosenName}.`, 'success');
             } catch (err) {
                 console.error('Error al crear cuenta:', err);
-                const msg = err?.code === 'auth/email-already-in-use'
+                const code = err?.code || '';
+                const msg = code === 'auth/email-already-in-use'
                     ? 'Ese correo ya tiene una cuenta registrada. Probá "Iniciar sesión".'
-                    : 'No se pudo crear la cuenta. Verificá los datos o el método Correo/Contraseña en Firebase.';
+                    : code === 'auth/unauthorized-domain'
+                    ? `Agregá "${window.location.hostname}" en Firebase > Authentication > Configuración > Dominios autorizados.`
+                    : `No se pudo crear la cuenta (${code || 'error de red'}).`;
                 showToast(msg, 'error');
             }
         }
@@ -1879,7 +2184,10 @@
                 return;
             }
             if (!cloudAuthMod || !cloudAuthInstance) {
-                showToast('El sistema de cuentas en la nube todavía se está inicializando.', 'info');
+                await initCloudMultiplayer();
+            }
+            if (!cloudAuthMod || !cloudAuthInstance) {
+                showToast('No se pudo conectar con Firebase Auth. Verificá tu conexión o dominios autorizados.', 'error');
                 return;
             }
 
@@ -1887,15 +2195,21 @@
                 const cred = await cloudAuthMod.signInWithEmailAndPassword(cloudAuthInstance, email, password);
                 cloudAuthUser = cred.user;
                 currentAccountUser = cred.user;
+                try { localStorage.setItem(LAST_EMAIL_KEY, email); } catch (_) {}
                 if (passInput) passInput.value = '';
                 await loadProgressFromCloud(cred.user.uid, overrideName || null);
+                subscribeCloudCollections();
                 const mainNameInput = document.getElementById('player-name-input');
                 if (mainNameInput) mainNameInput.value = gameState.playerName;
                 AudioEngine.playCoin();
-                showToast(`Sesión iniciada como ${gameState.playerName}. Progreso recuperado.`, 'success');
+                showToast(`Sesión iniciada como ${gameState.playerName}. Quedará guardada al recargar.`, 'success');
             } catch (err) {
                 console.error('Error al iniciar sesión:', err);
-                showToast('Correo o contraseña incorrectos.', 'error');
+                const code = err?.code || '';
+                const msg = code === 'auth/unauthorized-domain'
+                    ? `Agregá "${window.location.hostname}" en Firebase > Authentication > Configuración > Dominios autorizados.`
+                    : 'Correo o contraseña incorrectos.';
+                showToast(msg, 'error');
             }
         }
 
@@ -2059,8 +2373,6 @@
                     }
                 ];
             } else {
-                // El ranking online arranca vacío de momento sin jugadores ficticios ni bots precargados.
-                // Solo muestra registros confirmados si existe un adaptador remoto conectado.
                 const synced = hasRemoteAdapter()
                     ? gameState.onlineRecords.filter(r => r.statusText === 'Online')
                     : [];
@@ -2123,13 +2435,6 @@
             `).join('');
         }
 
-        /**
-         * =====================================================================
-         * SISTEMA DE INTERCAMBIOS ENTRE JUGADORES
-         * Soporta flujo local completo, simulación de oferta entrante y hook
-         * remoto opcional en window.TCG_TRADE_REMOTE_ADAPTER.
-         * =====================================================================
-         */
         function hasTradeRemoteAdapter() {
             return Boolean(
                 window.TCG_TRADE_REMOTE_ADAPTER &&
@@ -2195,7 +2500,6 @@
                 return;
             }
 
-            // Verificar disponibilidad real antes de enviar
             for (const id of selectedTradeOfferedIds) {
                 if (getAvailableCopiesForTrade(id) <= 0) {
                     showToast('Una de las cartas seleccionadas ya no tiene copias disponibles.', 'error');
@@ -2267,7 +2571,6 @@
             const trade = gameState.trades.find(t => t.id === tradeId);
             if (!trade || trade.status !== 'pending' || trade.direction !== 'incoming') return;
 
-            // Verificar que el jugador tenga las cartas solicitadas por el ofertante
             const neededCounts = {};
             (trade.requestedCardIds || []).forEach(id => {
                 neededCounts[id] = (neededCounts[id] || 0) + 1;
@@ -2290,7 +2593,6 @@
                 }
             }
 
-            // Descontar cartas entregadas y sumar cartas recibidas
             (trade.requestedCardIds || []).forEach(id => {
                 const cur = gameState.album[id] || 0;
                 if (cur <= 1) delete gameState.album[id];
@@ -2303,6 +2605,7 @@
 
             trade.status = 'accepted';
             saveGameState();
+            scheduleCloudProgressSave();
             updateHUD();
             renderTradesView();
             AudioEngine.playCoin();
@@ -2389,7 +2692,6 @@
             document.getElementById('trade-offered-counter').textContent = `${selectedTradeOfferedIds.length} / 3 seleccionadas`;
             document.getElementById('trade-requested-counter').textContent = `${selectedTradeRequestedIds.length} / 3 seleccionadas`;
 
-            // Selector de cartas propias disponibles
             const ownedContainer = document.getElementById('trade-owned-selector');
             const ownedCardIds = CARDS_CATALOG.filter(c => (gameState.album[c.id] || 0) > 0);
             if (ownedContainer) {
@@ -2419,7 +2721,6 @@
                 }
             }
 
-            // Selector de cartas del catálogo solicitadas
             const catalogContainer = document.getElementById('trade-catalog-selector');
             if (catalogContainer) {
                 catalogContainer.innerHTML = CARDS_CATALOG.map(card => {
@@ -2441,7 +2742,6 @@
                 }).join('');
             }
 
-            // Bandeja Recibidas y Enviadas
             const incoming = gameState.trades.filter(t => t.direction === 'incoming');
             const outgoing = gameState.trades.filter(t => t.direction !== 'incoming');
 
@@ -2513,11 +2813,6 @@
             }
         }
 
-        /**
-         * =====================================================================
-         * NAVEGACIÓN, HUD, REINICIO SIN DINERO GRATIS Y UTILIDADES
-         * =====================================================================
-         */
         function switchTab(tabName) {
             gameState.activeTab = tabName;
             saveGameState();
@@ -2543,16 +2838,6 @@
             if (tabName === 'intercambios') renderTradesView();
         }
 
-        /**
-         * =====================================================================
-         * CONEXIÓN REAL A BASE DE DATOS COMPARTIDA (FIREBASE FIRESTORE)
-         * Permite que múltiples jugadores vean el mismo ranking global y se
-         * envíen o acepten ofertas de intercambio en tiempo real.
-         *
-         * Completá CLOUD_DB_CONFIG con los datos de tu proyecto en
-         * console.firebase.google.com para activar la sincronización global.
-         * =====================================================================
-         */
         const CLOUD_DB_CONFIG = {
             apiKey: "AIzaSyCvt9J4CS5GsaUlIceCvdKgLW1lxrmSnNM",
             authDomain: "tcg-online-26ca4.firebaseapp.com",
@@ -2592,45 +2877,25 @@
             }
 
             try {
-                const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+                const [appMod, authMod, fsMod] = await Promise.all([
                     import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
                     import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
                     import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
                 ]);
 
-                const app = initializeApp(CLOUD_DB_CONFIG);
+                const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(CLOUD_DB_CONFIG);
                 const auth = authMod.getAuth(app);
                 const db = fsMod.getFirestore(app);
+
+                if (authMod.setPersistence && authMod.browserLocalPersistence) {
+                    await authMod.setPersistence(auth, authMod.browserLocalPersistence).catch(() => {});
+                }
 
                 cloudAuthMod = authMod;
                 cloudAuthInstance = auth;
                 cloudDbInstance = db;
                 cloudFns = fsMod;
 
-                let activeUser = auth.currentUser;
-                if (!activeUser) {
-                    const cred = await authMod.signInAnonymously(auth);
-                    activeUser = cred.user;
-                }
-                cloudAuthUser = activeUser;
-                currentAccountUser = activeUser;
-
-                authMod.onAuthStateChanged(auth, async (user) => {
-                    if (user) {
-                        cloudAuthUser = user;
-                        currentAccountUser = user;
-                        if (!user.isAnonymous) {
-                            await loadProgressFromCloud(user.uid);
-                        }
-                    }
-                    updateAccountUI();
-                });
-
-                if (activeUser && !activeUser.isAnonymous) {
-                    await loadProgressFromCloud(activeUser.uid);
-                }
-
-                // Adaptador de Ranking Online conectado a Firestore
                 window.TCG_RANKING_REMOTE_ADAPTER = {
                     async pushRecord(record) {
                         if (!cloudAuthUser || !cloudDbInstance || !cloudFns) {
@@ -2649,7 +2914,6 @@
                     }
                 };
 
-                // Adaptador de Intercambios Online conectado a Firestore
                 window.TCG_TRADE_REMOTE_ADAPTER = {
                     async fetchTrades() {
                         if (!cloudAuthUser || !cloudDbInstance || !cloudFns) return gameState.trades;
@@ -2694,11 +2958,55 @@
                     }
                 };
 
-                subscribeCloudCollections();
                 updateConnectionPill();
+                renderTradesView();
+
+                authMod.onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        cloudAuthUser = user;
+                        currentAccountUser = user;
+                        if (!user.isAnonymous) {
+                            if (user.email) {
+                                try { localStorage.setItem(LAST_EMAIL_KEY, user.email); } catch (_) {}
+                            }
+                            await loadProgressFromCloud(user.uid);
+                            const mainNameInput = document.getElementById('player-name-input');
+                            if (mainNameInput) mainNameInput.value = gameState.playerName;
+                        }
+                        subscribeCloudCollections();
+                    }
+                    updateAccountUI();
+                });
+
+                if (auth.authStateReady) {
+                    await auth.authStateReady();
+                }
+
+                let activeUser = auth.currentUser;
+                if (!activeUser) {
+                    const cred = await authMod.signInAnonymously(auth);
+                    activeUser = cred.user;
+                }
+                cloudAuthUser = activeUser;
+                currentAccountUser = activeUser;
+
+                if (activeUser && !activeUser.isAnonymous) {
+                    if (activeUser.email) {
+                        try { localStorage.setItem(LAST_EMAIL_KEY, activeUser.email); } catch (_) {}
+                    }
+                    await loadProgressFromCloud(activeUser.uid);
+                }
+
+                subscribeCloudCollections();
+                updateAccountUI();
+                updateConnectionPill();
+                renderRankingView();
                 renderTradesView();
             } catch (err) {
                 console.error("Error inicializando multijugador en la nube:", err);
+                if (err?.code === "auth/unauthorized-domain") {
+                    showToast(`Agregá "${window.location.hostname}" en Firebase > Authentication > Configuración > Dominios autorizados.`, "error");
+                }
                 updateConnectionPill();
             }
         }
@@ -2729,7 +3037,6 @@
             if (cloudSubscriptionsStarted || !cloudDbInstance || !cloudFns || !cloudAuthUser) return;
             cloudSubscriptionsStarted = true;
 
-            // Escuchar Ranking Global en tiempo real
             cloudFns.onSnapshot(
                 cloudFns.collection(cloudDbInstance, "tcg_online_ranking"),
                 (snap) => {
@@ -2754,7 +3061,6 @@
                 }
             );
 
-            // Escuchar Intercambios Globales en tiempo real
             cloudFns.onSnapshot(
                 cloudFns.collection(cloudDbInstance, "tcg_online_trades"),
                 (snap) => {
@@ -2798,6 +3104,9 @@
             const pityText = document.getElementById('hud-pity-text');
             const pityBar = document.getElementById('hud-pity-bar');
             const totalPacksEl = document.getElementById('stat-total-packs');
+            const dailyBtn = document.getElementById('btn-daily-reward');
+            const dailyLabel = document.getElementById('daily-reward-label');
+            const dailyStreakSub = document.getElementById('daily-streak-sublabel');
 
             if (bDesk) bDesk.textContent = balanceFmt;
             if (bMob) bMob.textContent = balanceFmt;
@@ -2805,6 +3114,27 @@
             if (pityText) pityText.textContent = `${gameState.pityCounter} / 50`;
             if (pityBar) pityBar.style.width = `${Math.min(100, (gameState.pityCounter / 50) * 100)}%`;
             if (totalPacksEl) totalPacksEl.textContent = String(gameState.packsOpened);
+
+            if (dailyBtn && dailyLabel) {
+                const streak = getEffectiveDailyStreak();
+                const available = isDailyRewardAvailable();
+                if (available) {
+                    dailyBtn.disabled = false;
+                    dailyBtn.classList.remove('opacity-65');
+                    dailyLabel.textContent = (!gameState.claimedSevenDayHolo && streak === 6)
+                        ? '¡Día 7: Carta Holo!'
+                        : 'Recompensa diaria';
+                } else {
+                    dailyBtn.disabled = false;
+                    dailyBtn.classList.add('opacity-65');
+                    dailyLabel.textContent = 'Reclamada hoy';
+                }
+                if (dailyStreakSub) {
+                    dailyStreakSub.textContent = !gameState.claimedSevenDayHolo
+                        ? `Racha: ${Math.min(7, streak)}/7 · Día 7 = Holo`
+                        : `Racha: ${streak} día(s) · Holo obtenida`;
+                }
+            }
 
             const uniqueOwned = CARDS_CATALOG.filter(c => (gameState.album[c.id] || 0) > 0).length;
             const top10Owned = TOP_10_CARDS.filter(c => (gameState.album[c.id] || 0) > 0).length;
@@ -2834,15 +3164,26 @@
                 }
             }
 
-            // Habilitar / deshabilitar botones de compra según saldo actual
             document.querySelectorAll('.btn-buy-pocket').forEach(btn => {
                 const ok = gameState.balance + 1e-9 >= EXPANSIONS.pocket_beasts.price;
                 btn.disabled = !ok;
                 btn.classList.toggle('opacity-40', !ok);
                 btn.classList.toggle('cursor-not-allowed', !ok);
             });
+            document.querySelectorAll('.btn-buy-pocket-4').forEach(btn => {
+                const ok = gameState.balance + 1e-9 >= Number((EXPANSIONS.pocket_beasts.price * 4).toFixed(2));
+                btn.disabled = !ok;
+                btn.classList.toggle('opacity-40', !ok);
+                btn.classList.toggle('cursor-not-allowed', !ok);
+            });
             document.querySelectorAll('.btn-buy-aura').forEach(btn => {
                 const ok = gameState.balance + 1e-9 >= EXPANSIONS.aura_fighters.price;
+                btn.disabled = !ok;
+                btn.classList.toggle('opacity-40', !ok);
+                btn.classList.toggle('cursor-not-allowed', !ok);
+            });
+            document.querySelectorAll('.btn-buy-aura-4').forEach(btn => {
+                const ok = gameState.balance + 1e-9 >= Number((EXPANSIONS.aura_fighters.price * 4).toFixed(2));
                 btn.disabled = !ok;
                 btn.classList.toggle('opacity-40', !ok);
                 btn.classList.toggle('cursor-not-allowed', !ok);
@@ -2866,6 +3207,7 @@
             gameState = createDefaultState();
             gameState.playerName = keepName;
             currentPull = null;
+            pendingPackQueue = [];
             saveGameState();
             closeResetModal();
 
@@ -2877,6 +3219,7 @@
             document.getElementById('stage-pity-badge').classList.add('hidden');
 
             updateHUD();
+            updateQueueBannerUI();
             renderAlbumView();
             renderTop10View();
             renderRankingView();
@@ -2916,7 +3259,6 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Eventos de red para el ranking híbrido Online / Offline
         window.addEventListener('online', () => {
             updateConnectionPill();
             renderRankingView();
@@ -2929,9 +3271,10 @@
             showToast('Estás sin conexión: el modo Offline y la cola pendiente siguen activos.', 'info');
         });
 
-        // Inicialización al cargar la página
         window.addEventListener('DOMContentLoaded', () => {
+            initIntroSplash();
             loadGameState();
+            setAlbumFilter(gameState.albumFilter || 'all');
             updateHUD();
             updateAccountUI();
             switchTab(gameState.activeTab || 'sobres');

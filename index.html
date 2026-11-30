@@ -133,6 +133,19 @@
             transform: rotateY(180deg);
         }
 
+        /* Carta única: holografía roja y relieve 3D */
+        .unique-red-frame {
+            background: linear-gradient(145deg, #2b050b 0%, #8f071c 28%, #ef233c 52%, #5b0714 78%, #190308 100%);
+            border: 2px solid #ff6b81;
+            box-shadow: 0 0 18px rgba(239,35,60,.75), inset 0 0 18px rgba(255,210,220,.22);
+        }
+        .unique-red-holo {
+            background: linear-gradient(115deg, transparent 8%, rgba(255,255,255,.08) 20%, rgba(255,70,100,.72) 36%, rgba(255,220,225,.48) 50%, rgba(180,0,35,.55) 66%, transparent 88%);
+            background-size: 260% 260%; animation: holoShift 2.2s ease infinite;
+        }
+        .unique-art-3d { transform: perspective(500px) rotateX(8deg) rotateY(-9deg); filter: drop-shadow(0 12px 8px rgba(0,0,0,.7)); animation: uniqueFloat 3s ease-in-out infinite; }
+        @keyframes uniqueFloat { 0%,100% { transform: perspective(500px) rotateX(8deg) rotateY(-9deg) translateY(0) } 50% { transform: perspective(500px) rotateX(12deg) rotateY(9deg) translateY(-5px) } }
+
         /* Brillo holográfico para cartas Épicas, Legendarias y Top 10 */
         @keyframes holoShift {
             0% { background-position: 0% 50%; }
@@ -906,6 +919,10 @@
             { id: 'af-40', expansion: 'aura_fighters', name: 'Cronos Supremo del Set', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 92.00, artType: 'quantum_fighter' }
         ];
 
+        // Carta secreta única: puede salir una sola vez por partida, con probabilidad 1/300 por sobre.
+        const UNIQUE_RED_CARD = { id: 'unique-001', expansion: 'pocket_beasts', name: 'PACK OPENING', element: 'Fuego Carmesí', rarity: 'unique', price: 1000000, artType: 'unique_red_dragon' };
+        CARDS_CATALOG.push(UNIQUE_RED_CARD);
+
         // Configuración de las 10 cartas secretas Top 10
         (function setupTop10() {
             const top10Ids = [
@@ -942,6 +959,7 @@
             balance: INITIAL_BALANCE,
             collection: {},
             packsOpened: 0,
+            uniqueRedCardFound: false,
             pityCounter: 0,
             dailyStreak: 0,
             lastDailyClaimDate: null,
@@ -1053,6 +1071,7 @@
                         ...parsed,
                         balance: typeof parsed.balance === 'number' ? parsed.balance : INITIAL_BALANCE,
                         collection: parsed.collection || {},
+                        uniqueRedCardFound: Boolean(parsed.uniqueRedCardFound || (parsed.collection && parsed.collection['unique-001'])),
                         onlineRanking: Array.isArray(parsed.onlineRanking) ? parsed.onlineRanking : [],
                         offlineRanking: Array.isArray(parsed.offlineRanking) ? parsed.offlineRanking : [],
                         pendingSyncQueue: Array.isArray(parsed.pendingSyncQueue) ? parsed.pendingSyncQueue : [],
@@ -1242,7 +1261,8 @@
                 epic: 'Épica',
                 ultra_rare: 'Ultra Rara',
                 legendary: 'Legendaria',
-                top10: 'TOP 10'
+                top10: 'TOP 10',
+                unique: 'ÚNICA • 1/300'
             }[r] || 'Común';
         }
 
@@ -1254,7 +1274,8 @@
                 epic: 'epic-frame',
                 ultra_rare: 'ultra-rare-frame',
                 legendary: 'legendary-frame',
-                top10: 'top10-frame'
+                top10: 'top10-frame',
+                unique: 'unique-red-frame'
             }[r] || 'common-frame';
         }
 
@@ -1268,6 +1289,19 @@
         // Ilustraciones SVG festivas y de criaturas/luchadores según artType
         function renderCardIllustrationSVG(card) {
             const t = card.artType || '';
+
+            if (t === 'unique_red_dragon') {
+                return `<svg viewBox="0 0 120 110" class="w-full h-full unique-art-3d" role="img" aria-label="Dragón Rubí tridimensional">
+                    <defs><linearGradient id="rubyBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1f2"/><stop offset=".22" stop-color="#fb7185"/><stop offset=".55" stop-color="#dc1235"/><stop offset="1" stop-color="#450a16"/></linearGradient><linearGradient id="rubyWing"><stop stop-color="#ffb4c1"/><stop offset=".55" stop-color="#e11d48"/><stop offset="1" stop-color="#4c0519"/></linearGradient><radialGradient id="rubyGlow"><stop stop-color="#ffccd5" stop-opacity=".9"/><stop offset="1" stop-color="#ef123c" stop-opacity="0"/></radialGradient></defs>
+                    <ellipse cx="60" cy="57" rx="55" ry="49" fill="url(#rubyGlow)"/>
+                    <path d="M53 53 Q22 8 10 25 Q16 50 42 68 Q24 67 18 87 Q47 83 60 69 Q76 88 104 82 Q94 62 77 63 Q106 42 99 18 Q75 24 66 51Z" fill="url(#rubyWing)" stroke="#ffd1da" stroke-width="2"/>
+                    <path d="M38 62 Q35 39 53 29 L61 13 L69 30 Q88 35 83 61 L72 79 L55 84Z" fill="url(#rubyBody)" stroke="#fff1f2" stroke-width="2"/>
+                    <path d="M48 40 L39 23 L57 32 M70 32 L87 20 L79 43" fill="#9f1239" stroke="#fecdd3" stroke-width="2"/>
+                    <path d="M48 53 L57 57 M68 57 L77 53" stroke="#450a16" stroke-width="4" stroke-linecap="round"/><path d="M55 68 Q62 74 70 67" fill="none" stroke="#fff1f2" stroke-width="2"/>
+                    <path d="M58 82 L48 101 L65 91 L77 103 L72 80" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5"/>
+                    <path d="M18 16 L21 23 L28 26 L21 29 L18 37 L15 29 L8 26 L15 23Z M99 75 L102 82 L109 85 L102 88 L99 96 L96 88 L89 85 L96 82Z" fill="#fff1f2"/>
+                </svg>`;
+            }
 
             if (t.startsWith('xmas_')) {
                 const icons = {
@@ -1493,7 +1527,7 @@
         }
 
         function renderCardFaceHTML(card, opts = {}) {
-            const isHolo = card.rarity === 'top10' || card.rarity === 'legendary' || card.rarity === 'epic';
+            const isHolo = card.rarity === 'top10' || card.rarity === 'legendary' || card.rarity === 'epic' || card.rarity === 'unique';
             const frameClass = getRarityFrameClass(card.rarity);
             const qtyBadge = opts.qtyBadge
                 ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-950/90 text-emerald-300 border border-emerald-400/40">x${opts.qtyBadge}</span>`
@@ -1504,7 +1538,7 @@
 
             return `
                 <div class="relative w-full h-full rounded-2xl p-3 flex flex-col justify-between overflow-hidden select-none ${frameClass}">
-                    ${isHolo ? `<div class="pointer-events-none absolute inset-0 holo-shimmer opacity-65"></div><div class="pointer-events-none absolute inset-y-0 w-1/2 holo-foil-bar"></div>` : ''}
+                    ${isHolo ? `<div class="pointer-events-none absolute inset-0 ${card.rarity === 'unique' ? 'unique-red-holo' : 'holo-shimmer'} opacity-75"></div><div class="pointer-events-none absolute inset-y-0 w-1/2 holo-foil-bar"></div>` : ''}
                     <div class="relative z-10 flex items-center justify-between gap-1">
                         <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950/85 text-amber-200 border border-white/10">
                             ${getRarityLabel(card.rarity)}
@@ -1570,6 +1604,17 @@
             showToast('Sobre listo en la mesa.', 'success');
         }
 
+        function maybeDropUniqueRedCard(cards) {
+            if (gameState.uniqueRedCardFound || Number(gameState.collection['unique-001'] || 0) > 0) return false;
+            if (Math.random() >= (1 / 300)) return false;
+            gameState.uniqueRedCardFound = true;
+            // Reemplaza una de las cinco cartas para mantener el tamaño habitual del sobre.
+            const replaceAt = cards.length ? cards.length - 1 : 0;
+            if (cards.length) cards[replaceAt] = { card: UNIQUE_RED_CARD, revealed: false };
+            else cards.push({ card: UNIQUE_RED_CARD, revealed: false });
+            return true;
+        }
+
         function createPack(expansion) {
             gameState.packsOpened += 1;
             // Se conserva por compatibilidad con partidas guardadas antiguas; ya no activa garantías.
@@ -1606,10 +1651,13 @@
                     const picked = choices[Math.floor(Math.random() * choices.length)];
                     cards.push({ card: picked, revealed: false });
                 }
+                const hitUnique = maybeDropUniqueRedCard(cards);
+                if (hitUnique) showToast('¡CARTA ÚNICA! Encontraste PACK OPENING.', 'success');
                 return {
                     packNumber: gameState.packsOpened,
                     expansion,
                     cards,
+                    hitUnique,
                     hitTop10: cards.some(item => item.card.rarity === 'top10'),
                     hitLeg: cards.some(item => item.card.rarity === 'legendary')
                 };
@@ -1650,12 +1698,15 @@
                 cards.push({ card: picked, revealed: false });
             }
 
+            const hitUnique = maybeDropUniqueRedCard(cards);
+            if (hitUnique) showToast('¡CARTA ÚNICA! Encontraste PACK OPENING.', 'success');
             const hitTop10 = cards.some(item => item.card.rarity === 'top10');
             const hitLeg = cards.some(item => item.card.rarity === 'legendary');
             return {
                 packNumber: gameState.packsOpened,
                 expansion,
                 cards,
+                hitUnique,
                 hitTop10,
                 hitLeg
             };

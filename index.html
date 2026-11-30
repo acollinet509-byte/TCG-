@@ -24,9 +24,64 @@
         /* Estilos generales y animaciones 3D del simulador */
         body {
             font-family: 'Inter', system-ui, sans-serif;
-            background-color: #060913;
+            background-color: #060b14;
+            background-image:
+                radial-gradient(circle at 15% 12%, rgba(239, 68, 68, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 85% 16%, rgba(16, 185, 129, 0.14) 0%, transparent 44%),
+                radial-gradient(circle at 50% 85%, rgba(250, 204, 21, 0.08) 0%, transparent 50%);
             color: #f8fafc;
             overflow-x: hidden;
+        }
+
+        /* Decoración navideña sutil: copos y guirnalda de luces */
+        @keyframes snowDrift {
+            0% {
+                transform: translateY(-12vh) translateX(0px);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.75;
+            }
+            85% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(108vh) translateX(24px);
+                opacity: 0;
+            }
+        }
+
+        .xmas-snow-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+            background-image:
+                radial-gradient(2.5px 2.5px at 12% 18%, rgba(255, 255, 255, 0.55) 50%, transparent 55%),
+                radial-gradient(2px 2px at 34% 8%, rgba(254, 240, 138, 0.5) 50%, transparent 55%),
+                radial-gradient(3px 3px at 58% 22%, rgba(255, 255, 255, 0.45) 50%, transparent 55%),
+                radial-gradient(2px 2px at 78% 12%, rgba(167, 243, 208, 0.45) 50%, transparent 55%),
+                radial-gradient(2.5px 2.5px at 91% 26%, rgba(255, 255, 255, 0.5) 50%, transparent 55%);
+            animation: snowDrift 18s linear infinite;
+        }
+
+        @keyframes bulbGlow {
+            0%, 100% {
+                opacity: 0.45;
+                transform: scale(0.92);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.12);
+            }
+        }
+
+        .xmas-bulb {
+            width: 8px;
+            height: 11px;
+            border-radius: 9999px;
+            animation: bulbGlow 1.8s ease-in-out infinite;
         }
 
         /* Intro SANTI 22 PRODUCTION */
@@ -204,47 +259,65 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#060913] text-slate-100 selection:bg-amber-400 selection:text-slate-950">
+<body class="min-h-screen flex flex-col bg-[#060b14] text-slate-100 selection:bg-amber-400 selection:text-slate-950">
+    <!-- Capa decorativa navideña de fondo -->
+    <div class="xmas-snow-layer" aria-hidden="true"></div>
 
     <!-- Pantalla de Intro Animada: SANTI 22 PRODUCTION -->
-    <div id="intro-splash" class="fixed inset-0 z-[100] bg-[#04060d] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(250,204,21,0.14)_0%,rgba(168,85,247,0.10)_38%,transparent_72%)]"></div>
+    <div id="intro-splash" class="fixed inset-0 z-[100] bg-[#04070f] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.16)_0%,rgba(16,185,129,0.12)_38%,rgba(250,204,21,0.08)_58%,transparent_75%)]"></div>
 
         <div class="relative z-10 intro-title-anim max-w-3xl">
-            <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.35em] text-amber-300/90 mb-3">
-                PRESENTA
+            <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.35em] text-amber-300 mb-2">
+                EDICIÓN NAVIDEÑA · PRESENTA
             </p>
-            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-wider bg-gradient-to-r from-amber-300 via-white to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(250,204,21,0.35)]">
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-wider bg-gradient-to-r from-rose-400 via-amber-200 to-emerald-300 bg-clip-text text-transparent drop-shadow-[0_0_28px_rgba(250,204,21,0.35)]">
                 SANTI 22 PRODUCTION
             </h1>
-            <div class="mt-5 h-[2px] w-48 sm:w-72 mx-auto bg-gradient-to-r from-transparent via-amber-400 to-transparent intro-line-anim"></div>
-            <p class="mt-4 text-xs sm:text-sm font-semibold text-slate-400">
-                Pocket Beasts &amp; Aura Fighters
+            <div class="mt-5 h-[2px] w-48 sm:w-72 mx-auto bg-gradient-to-r from-rose-500 via-amber-300 to-emerald-400 intro-line-anim"></div>
+            <p class="mt-4 text-xs sm:text-sm font-semibold text-emerald-200/85">
+                Pocket Beasts &amp; Aura Fighters · Especial Fiestas
             </p>
         </div>
 
-        <button type="button" onclick="dismissIntroSplash()" class="relative z-10 mt-10 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
+        <button type="button" onclick="dismissIntroSplash()" class="relative z-10 mt-10 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900/90 hover:bg-slate-800 text-amber-200 border border-amber-400/40 transition">
             Saltar intro
         </button>
     </div>
 
     <!-- Barra Superior / HUD Principal -->
-    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-emerald-500/25">
+        <!-- Guirnalda navideña superior -->
+        <div class="max-w-7xl mx-auto px-4 pt-1.5 flex items-center justify-between gap-2 opacity-90" aria-hidden="true">
+            <span class="xmas-bulb bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]" style="animation-delay: 0s;"></span>
+            <span class="xmas-bulb bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.8)]" style="animation-delay: 0.25s;"></span>
+            <span class="xmas-bulb bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" style="animation-delay: 0.5s;"></span>
+            <span class="xmas-bulb bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.8)]" style="animation-delay: 0.75s;"></span>
+            <span class="xmas-bulb bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]" style="animation-delay: 1s;"></span>
+            <span class="xmas-bulb bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.8)]" style="animation-delay: 1.25s;"></span>
+            <span class="xmas-bulb bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" style="animation-delay: 1.5s;"></span>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-3">
             <!-- Marca y Título -->
             <div class="flex items-center justify-between w-full lg:w-auto gap-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-fuchsia-500 to-cyan-400 p-[2px] shadow-lg shadow-amber-500/20">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-amber-300 to-emerald-400 p-[2px] shadow-lg shadow-rose-500/20">
                         <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-black text-amber-300 text-sm">
                             ST
                         </div>
                     </div>
                     <div>
-                        <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
-                            Santi TCG
-                        </h1>
-                        <p class="text-[11px] font-medium text-slate-400">
-                            Pocket Beasts &amp; Aura Fighters
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+                                Santi TCG
+                            </h1>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40">
+                                Navidad
+                            </span>
+                        </div>
+                        <p class="text-[11px] font-medium text-emerald-200/75">
+                            Pocket Beasts &amp; Aura Fighters · Edición Festiva
                         </p>
                     </div>
                 </div>
@@ -273,11 +346,11 @@
                     <span id="hud-balance-desktop" class="text-base font-black text-emerald-400">$25.00</span>
                 </div>
 
-                <!-- Contador Garantía cada 50 sobres -->
-                <div class="flex items-center gap-2.5 bg-slate-900/90 border border-amber-500/35 px-3.5 py-2 rounded-xl min-w-[195px]">
+                <!-- Contador Garantía cada 50 sobres (Legendaria + Top 10) -->
+                <div class="flex items-center gap-2.5 bg-slate-900/90 border border-amber-500/35 px-3.5 py-2 rounded-xl min-w-[215px]">
                     <div class="flex-1">
                         <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-                            <span class="text-amber-300">Garantía Top 10</span>
+                            <span class="text-amber-300">Pity 50 (Leg / Top 10)</span>
                             <span id="hud-pity-text" class="text-white font-black">0 / 50</span>
                         </div>
                         <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -301,7 +374,7 @@
             </button>
             <button data-tab="album" onclick="switchTab('album')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
                 <span>Álbum</span>
-                <span id="nav-album-count" class="px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-amber-300 font-black">0/40</span>
+                <span id="nav-album-count" class="px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-amber-300 font-black">0/88</span>
             </button>
             <button data-tab="top10" onclick="switchTab('top10')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
                 <span>Top 10</span>
@@ -372,7 +445,7 @@
                     <div>
                         <h2 class="text-xl sm:text-2xl font-black text-white">Tienda de Sobres (5 cartas por sobre)</h2>
                         <p class="text-xs sm:text-sm text-slate-400">
-                            Cada sobre incluye 5 cartas originales. Cada 50 sobres abiertos se garantiza al menos una de las 10 cartas más valiosas.
+                            Cada sobre incluye 5 cartas originales (80 en total). Cada 50 sobres abiertos se garantiza 1 Legendaria (de 5) y al menos 1 carta del Top 10.
                         </p>
                     </div>
                     <div class="text-xs font-bold text-slate-300 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl self-start sm:self-auto">
@@ -410,7 +483,7 @@
                         </div>
 
                         <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3 relative z-10">
-                            <span class="text-xs text-slate-400">20 cartas en la expansión</span>
+                            <span class="text-xs text-slate-400">40 cartas en la expansión</span>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button onclick="buyAndOpenPack('pocket_beasts', 1)" class="btn-buy-pocket px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition shadow-lg shadow-emerald-500/20">
                                     1 sobre ($4.50)
@@ -448,7 +521,7 @@
                         </div>
 
                         <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3 relative z-10">
-                            <span class="text-xs text-slate-400">20 cartas en la expansión</span>
+                            <span class="text-xs text-slate-400">40 cartas en la expansión</span>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button onclick="buyAndOpenPack('aura_fighters', 1)" class="btn-buy-aura px-4 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-cyan-400 to-fuchsia-400 hover:from-cyan-300 hover:to-fuchsia-300 text-slate-950 transition shadow-lg shadow-fuchsia-500/20">
                                     1 sobre ($5.00)
@@ -472,7 +545,7 @@
                                 Sobre 1 de 4
                             </span>
                             <span id="stage-pity-badge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/50">
-                                Garantía de 50 sobres activada
+                                Garantía 50 sobres: Legendaria + Top 10
                             </span>
                         </div>
                         <p id="stage-subtitle" class="text-xs text-slate-400 mt-0.5">
@@ -562,7 +635,7 @@
             <!-- Filtros del álbum -->
             <div class="flex flex-wrap items-center gap-2">
                 <button data-album-filter="all" onclick="setAlbumFilter('all')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950">
-                    Todas (40)
+                    Todas (80)
                 </button>
                 <button data-album-filter="owned" onclick="setAlbumFilter('owned')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
                     Obtenidas
@@ -573,8 +646,14 @@
                 <button data-album-filter="aura_fighters" onclick="setAlbumFilter('aura_fighters')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
                     Aura Fighters
                 </button>
+                <button data-album-filter="legendary" onclick="setAlbumFilter('legendary')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
+                    Legendarias (5)
+                </button>
                 <button data-album-filter="top10" onclick="setAlbumFilter('top10')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
                     Top 10 Secreta
+                </button>
+                <button data-album-filter="xmas" onclick="setAlbumFilter('xmas')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-950/70 text-rose-200 border border-rose-500/40 hover:bg-rose-900/70">
+                    Cromos Navidad (8)
                 </button>
             </div>
 
@@ -711,6 +790,9 @@
                         </button>
                     </div>
                 </div>
+                <p id="ranking-cloud-diagnostic" class="text-[11px] text-slate-400">
+                    Estado de la nube: verificando conexión y sesión...
+                </p>
             </div>
 
             <!-- Tabla de posiciones -->
@@ -882,6 +964,11 @@
                         tone(587.33, 0.15, 'sine', 0.09, 0.04);
                         tone(880, 0.18, 'triangle', 0.09, 0.12);
                         tone(1174.66, 0.3, 'sine', 0.1, 0.21);
+                    } else if (rarity === 'legendary') {
+                        tone(440, 0.16, 'triangle', 0.1, 0.0);
+                        tone(659.25, 0.18, 'triangle', 0.1, 0.09);
+                        tone(880, 0.22, 'sine', 0.11, 0.18);
+                        tone(1318.51, 0.38, 'sine', 0.12, 0.27);
                     } else if (rarity === 'top10') {
                         tone(523.25, 0.16, 'triangle', 0.1, 0.0);
                         tone(659.25, 0.16, 'triangle', 0.1, 0.09);
@@ -923,7 +1010,8 @@
 
         /**
          * =====================================================================
-         * CATÁLOGO DE 40 CARTAS ORIGINALES (20 POCKET BEASTS + 20 AURA FIGHTERS)
+         * CATÁLOGO DE 80 CARTAS ORIGINALES (40 POCKET BEASTS + 40 AURA FIGHTERS)
+         * Incluye 5 cartas Legendarias (1 garantizada cada 50 sobres abiertos)
          * =====================================================================
          */
         const EXPANSIONS = {
@@ -945,12 +1033,12 @@
             common: {
                 label: 'Común',
                 badgeClass: 'bg-slate-700/80 text-slate-200 border-slate-500/50',
-                weight: 56
+                weight: 54.5
             },
             rare: {
                 label: 'Rara',
                 badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/50',
-                weight: 24
+                weight: 23.5
             },
             epic: {
                 label: 'Épica',
@@ -961,6 +1049,11 @@
                 label: 'Ultra Rara',
                 badgeClass: 'bg-pink-500/20 text-pink-200 border-pink-400/60',
                 weight: 6.2
+            },
+            legendary: {
+                label: 'Legendaria',
+                badgeClass: 'bg-orange-500/25 text-amber-200 border-orange-400/80',
+                weight: 2.0
             },
             top10: {
                 label: 'Top 10 Secreta',
@@ -995,6 +1088,30 @@
             { id: 'pb-19', expansion: 'pocket_beasts', name: 'Voltirón Ilustrador Dorado', element: 'Chispa Suprema', rarity: 'top10', price: 850.00, artType: 'golden_volt_king' },
             { id: 'pb-20', expansion: 'pocket_beasts', name: 'Pyrodrake Cristal Negro', element: 'Llama Astral', rarity: 'top10', price: 620.00, artType: 'black_crystal_drake' },
 
+            { id: 'pb-21', expansion: 'pocket_beasts', name: 'Topo Excavador', element: 'Roca', rarity: 'common', commonStyle: 0, price: 0.45, artType: 'rock_golem' },
+            { id: 'pb-22', expansion: 'pocket_beasts', name: 'Medusa Lunar', element: 'Marea', rarity: 'common', commonStyle: 1, price: 0.55, artType: 'tide_fin' },
+            { id: 'pb-23', expansion: 'pocket_beasts', name: 'Erizo Chispeante', element: 'Chispa', rarity: 'common', commonStyle: 2, price: 0.50, artType: 'volt_hare' },
+            { id: 'pb-24', expansion: 'pocket_beasts', name: 'Polilla de Bruma', element: 'Viento', rarity: 'common', commonStyle: 3, price: 0.55, artType: 'breeze_bird' },
+            { id: 'pb-25', expansion: 'pocket_beasts', name: 'Salamandra Ámbar', element: 'Brasa', rarity: 'common', commonStyle: 4, price: 0.65, artType: 'ember_lizard' },
+            { id: 'pb-26', expansion: 'pocket_beasts', name: 'Brote de Cristal', element: 'Brote', rarity: 'common', commonStyle: 0, price: 0.60, artType: 'sprout_turtle' },
+            { id: 'pb-27', expansion: 'pocket_beasts', name: 'Cuervo Ceniza', element: 'Sombra', rarity: 'common', commonStyle: 1, price: 0.65, artType: 'shadow_bat' },
+            { id: 'pb-28', expansion: 'pocket_beasts', name: 'Nutria Rápida', element: 'Marea', rarity: 'common', commonStyle: 2, price: 0.60, artType: 'tide_fin' },
+            { id: 'pb-29', expansion: 'pocket_beasts', name: 'Cachorro de Chispas', element: 'Chispa', rarity: 'common', commonStyle: 3, price: 0.70, artType: 'spark_fox' },
+            { id: 'pb-30', expansion: 'pocket_beasts', name: 'Escarabajo Forja', element: 'Brasa', rarity: 'common', commonStyle: 4, price: 0.75, artType: 'ash_wolf' },
+
+            { id: 'pb-31', expansion: 'pocket_beasts', name: 'Grifo de Ciclón', element: 'Viento', rarity: 'rare', price: 7.20, artType: 'storm_phoenix' },
+            { id: 'pb-32', expansion: 'pocket_beasts', name: 'Hydra de Pantano', element: 'Brote', rarity: 'rare', price: 8.20, artType: 'ancient_stag' },
+            { id: 'pb-33', expansion: 'pocket_beasts', name: 'Mantarraya Abisal', element: 'Marea', rarity: 'rare', price: 7.80, artType: 'reef_tortoise' },
+            { id: 'pb-34', expansion: 'pocket_beasts', name: 'Pantera de Ébano', element: 'Sombra', rarity: 'rare', price: 8.80, artType: 'obsidian_hound' },
+
+            { id: 'pb-35', expansion: 'pocket_beasts', name: 'Behemoth de Magma', element: 'Brasa', rarity: 'epic', price: 27.50, artType: 'volcanic_dragon' },
+            { id: 'pb-36', expansion: 'pocket_beasts', name: 'Serpiente de Aurora', element: 'Chispa', rarity: 'epic', price: 29.00, artType: 'abyss_leviathan' },
+
+            { id: 'pb-37', expansion: 'pocket_beasts', name: 'Coloso Diamante', element: 'Roca', rarity: 'ultra_rare', price: 78.00, artType: 'prism_titan' },
+            { id: 'pb-38', expansion: 'pocket_beasts', name: 'Fénix Solar Legendario', element: 'Chispa Legendaria', rarity: 'legendary', price: 320.00, artType: 'storm_phoenix' },
+            { id: 'pb-39', expansion: 'pocket_beasts', name: 'Dragón del Alba Legendario', element: 'Brasa Legendaria', rarity: 'legendary', price: 350.00, artType: 'volcanic_dragon' },
+            { id: 'pb-40', expansion: 'pocket_beasts', name: 'Soberano del Abismo Legendario', element: 'Marea Legendaria', rarity: 'legendary', price: 380.00, artType: 'abyss_leviathan' },
+
             { id: 'af-01', expansion: 'aura_fighters', name: 'Kenshi Aprendiz', element: 'Aura Base', rarity: 'common', commonStyle: 0, price: 0.50, artType: 'novice_monk' },
             { id: 'af-02', expansion: 'aura_fighters', name: 'Ráfaga de Puño', element: 'Cinética', rarity: 'common', commonStyle: 1, price: 0.45, artType: 'fist_burst' },
             { id: 'af-03', expansion: 'aura_fighters', name: 'Guardia de Hierro', element: 'Defensa', rarity: 'common', commonStyle: 2, price: 0.55, artType: 'iron_guard' },
@@ -1018,7 +1135,42 @@
             { id: 'af-18', expansion: 'aura_fighters', name: 'Cronos Guerrero Astral', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 90.00, artType: 'astral_chrono_fighter' },
 
             { id: 'af-19', expansion: 'aura_fighters', name: 'Kairo Instinto Plateado', element: 'Instinto Supremo', rarity: 'top10', price: 1200.00, artType: 'silver_instinct_kairo' },
-            { id: 'af-20', expansion: 'aura_fighters', name: 'Zenon Dios del Multiverso', element: 'Origen Cósmico', rarity: 'top10', price: 1050.00, artType: 'multiverse_zenon' }
+            { id: 'af-20', expansion: 'aura_fighters', name: 'Zenon Dios del Multiverso', element: 'Origen Cósmico', rarity: 'top10', price: 1050.00, artType: 'multiverse_zenon' },
+
+            { id: 'af-21', expansion: 'aura_fighters', name: 'Discípulo del Trueno', element: 'Energía', rarity: 'common', commonStyle: 0, price: 0.50, artType: 'martial_spark' },
+            { id: 'af-22', expansion: 'aura_fighters', name: 'Patada Cometa', element: 'Cinética', rarity: 'common', commonStyle: 1, price: 0.55, artType: 'fist_burst' },
+            { id: 'af-23', expansion: 'aura_fighters', name: 'Monje de Jade', element: 'Barrera', rarity: 'common', commonStyle: 2, price: 0.60, artType: 'ki_shield' },
+            { id: 'af-24', expansion: 'aura_fighters', name: 'Duelo de Sables de Ki', element: 'Solar', rarity: 'common', commonStyle: 3, price: 0.65, artType: 'light_lance' },
+            { id: 'af-25', expansion: 'aura_fighters', name: 'Acróbata del Vacío', element: 'Sigilo', rarity: 'common', commonStyle: 4, price: 0.60, artType: 'dojo_shadow' },
+            { id: 'af-26', expansion: 'aura_fighters', name: 'Cinturón de Acero', element: 'Defensa', rarity: 'common', commonStyle: 0, price: 0.70, artType: 'iron_guard' },
+            { id: 'af-27', expansion: 'aura_fighters', name: 'Pulso de Choque', element: 'Choque', rarity: 'common', commonStyle: 1, price: 0.65, artType: 'ring_flash' },
+            { id: 'af-28', expansion: 'aura_fighters', name: 'Corredor de Meteoro', element: 'Velocidad', rarity: 'common', commonStyle: 2, price: 0.70, artType: 'wind_runner' },
+            { id: 'af-29', expansion: 'aura_fighters', name: 'Estratega de Gravedad', element: 'Gravedad', rarity: 'common', commonStyle: 3, price: 0.75, artType: 'gravity_strike' },
+            { id: 'af-30', expansion: 'aura_fighters', name: 'Luchador de Arena', element: 'Aura Base', rarity: 'common', commonStyle: 4, price: 0.80, artType: 'novice_monk' },
+
+            { id: 'af-31', expansion: 'aura_fighters', name: 'Guardián de Quásar', element: 'Cósmico', rarity: 'rare', price: 8.40, artType: 'nebula_valkyrie' },
+            { id: 'af-32', expansion: 'aura_fighters', name: 'Acólito del Cometa', element: 'Estelar', rarity: 'rare', price: 7.90, artType: 'star_wave_fighter' },
+            { id: 'af-33', expansion: 'aura_fighters', name: 'Titán de Mil Golpes', element: 'Cinética', rarity: 'rare', price: 9.00, artType: 'hundred_strike_master' },
+            { id: 'af-34', expansion: 'aura_fighters', name: 'Asesino de Penumbra', element: 'Eclipse', rarity: 'rare', price: 9.20, artType: 'eclipse_sentinel' },
+
+            { id: 'af-35', expansion: 'aura_fighters', name: 'Solarius Aura Carmesí', element: 'Aura Solar', rarity: 'epic', price: 29.50, artType: 'golden_aura_kairo' },
+            { id: 'af-36', expansion: 'aura_fighters', name: 'Nyxar Hoja Estelar', element: 'Pulso Vacío', rarity: 'epic', price: 31.00, artType: 'violet_pulse_vexar' },
+
+            { id: 'af-37', expansion: 'aura_fighters', name: 'Heraldo de Galaxia', element: 'Supernova', rarity: 'ultra_rare', price: 88.00, artType: 'supernova_sovereign' },
+            { id: 'af-38', expansion: 'aura_fighters', name: 'Aurelio Aura Legendaria', element: 'Aura Legendaria', rarity: 'legendary', price: 390.00, artType: 'golden_aura_kairo' },
+            { id: 'af-39', expansion: 'aura_fighters', name: 'Valkor Señor Legendario', element: 'Cosmos Legendario', rarity: 'legendary', price: 420.00, artType: 'silver_instinct_kairo' },
+            { id: 'af-40', expansion: 'aura_fighters', name: 'Cronos Supremo del Set', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 95.00, artType: 'astral_chrono_fighter' },
+
+            // 8 Cromos Navideños Exclusivos (4 en Pocket Beasts + 4 en Aura Fighters)
+            { id: 'xm-01', expansion: 'pocket_beasts', name: 'Cromo Renito de Muérdago', element: 'Chispa Festiva', rarity: 'rare', exclusiveXmas: true, price: 14.50, artType: 'xmas_reindeer' },
+            { id: 'xm-02', expansion: 'pocket_beasts', name: 'Cromo Pingüino Campana', element: 'Marea Invernal', rarity: 'rare', exclusiveXmas: true, price: 15.00, artType: 'xmas_penguin' },
+            { id: 'xm-03', expansion: 'pocket_beasts', name: 'Cromo Pino de Escarcha', element: 'Brote Nevado', rarity: 'epic', exclusiveXmas: true, price: 42.00, artType: 'xmas_pine' },
+            { id: 'xm-04', expansion: 'pocket_beasts', name: 'Cromo Dragón Nochebuena', element: 'Brasa Dorada', rarity: 'legendary', exclusiveXmas: true, price: 360.00, artType: 'xmas_dragon' },
+
+            { id: 'xm-05', expansion: 'aura_fighters', name: 'Cromo Guardián del Trineo', element: 'Aura de Nieve', rarity: 'rare', exclusiveXmas: true, price: 16.00, artType: 'xmas_sleigh' },
+            { id: 'xm-06', expansion: 'aura_fighters', name: 'Cromo Estrellita de Belén', element: 'Luz Festiva', rarity: 'rare', exclusiveXmas: true, price: 16.50, artType: 'xmas_star' },
+            { id: 'xm-07', expansion: 'aura_fighters', name: 'Cromo Maestro Acebo', element: 'Ki Invernal', rarity: 'epic', exclusiveXmas: true, price: 46.00, artType: 'xmas_holly' },
+            { id: 'xm-08', expansion: 'aura_fighters', name: 'Cromo Soberano Solsticio', element: 'Aura Navideña', rarity: 'legendary', exclusiveXmas: true, price: 410.00, artType: 'xmas_solstice' }
         ];
 
         (function ensureExactTop10Count() {
@@ -1049,7 +1201,7 @@
                 }
             });
         })();
-
+        const LEGENDARY_CARDS = CARDS_CATALOG.filter(c => c.rarity === 'legendary');
         const TOP_10_CARDS = CARDS_CATALOG
             .filter(c => c.rarity === 'top10')
             .sort((a, b) => b.price - a.price);
@@ -1102,10 +1254,42 @@
                 supernova_sovereign: ['#facc15', '#f472b6', '#38bdf8'],
                 astral_chrono_fighter: ['#67e8f9', '#c084fc', '#fde047'],
                 silver_instinct_kairo: ['#f8fafc', '#94a3b8', '#fde047'],
-                multiverse_zenon: ['#fde047', '#e879f9', '#22d3ee']
+                multiverse_zenon: ['#fde047', '#e879f9', '#22d3ee'],
+                xmas_reindeer: ['#f87171', '#facc15', '#34d399'],
+                xmas_penguin: ['#38bdf8', '#f87171', '#fef08a'],
+                xmas_pine: ['#34d399', '#fde047', '#f87171'],
+                xmas_dragon: ['#f43f5e', '#fde047', '#34d399'],
+                xmas_sleigh: ['#fde047', '#f43f5e', '#38bdf8'],
+                xmas_star: ['#fef08a', '#f59e0b', '#34d399'],
+                xmas_holly: ['#34d399', '#ef4444', '#fef08a'],
+                xmas_solstice: ['#fde047', '#ef4444', '#22d3ee']
             };
 
             const [c1, c2, c3] = palettes[card.artType] || ['#38bdf8', '#818cf8', '#fde047'];
+            if (card.exclusiveXmas) {
+                return `
+                <svg viewBox="0 0 200 120" class="w-full h-full object-cover" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="xmas-${card.id}" cx="50%" cy="45%" r="70%">
+                            <stop offset="0%" stop-color="${c2}" stop-opacity="0.45"/>
+                            <stop offset="55%" stop-color="${c1}" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#07111e" stop-opacity="0.96"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="200" height="120" fill="url(#xmas-${card.id})"/>
+                    <circle cx="34" cy="24" r="2.2" fill="#ffffff" opacity="0.8"/>
+                    <circle cx="168" cy="22" r="2.5" fill="#fef08a" opacity="0.85"/>
+                    <circle cx="156" cy="94" r="2" fill="#ffffff" opacity="0.7"/>
+                    <circle cx="42" cy="92" r="2.2" fill="#a7f3d0" opacity="0.75"/>
+                    <polygon points="100,14 106,28 121,28 109,37 114,51 100,42 86,51 91,37 79,28 94,28" fill="${c3}" stroke="#ffffff" stroke-width="1.2"/>
+                    <polygon points="100,42 134,88 66,88" fill="${c2 === '#f43f5e' ? '#065f46' : '#047857'}" stroke="${c3}" stroke-width="2"/>
+                    <polygon points="100,56 124,96 76,96" fill="#064e3b" stroke="#fde047" stroke-width="1.5"/>
+                    <circle cx="100" cy="64" r="3.5" fill="#f43f5e"/>
+                    <circle cx="88" cy="80" r="3.5" fill="#fde047"/>
+                    <circle cx="112" cy="80" r="3.5" fill="#38bdf8"/>
+                    <rect x="93" y="96" width="14" height="12" rx="2" fill="#92400e"/>
+                </svg>`;
+            }
             const isBeast = card.expansion === 'pocket_beasts';
             const hash = card.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
             const variant = hash % 4;
@@ -1176,6 +1360,9 @@
             if (card.rarity === 'ultra_rare') {
                 return 'ultra-rare-frame';
             }
+            if (card.rarity === 'legendary') {
+                return 'top10-gold-frame p-[2px] epic-glow-card';
+            }
             return 'top10-gold-frame p-[2px]';
         }
 
@@ -1189,7 +1376,7 @@
             const innerContent = `
                 <div class="h-full w-full rounded-[14px] ${isTop10 ? 'bg-slate-950/95' : ''} p-3 flex flex-col justify-between relative overflow-hidden">
                     ${card.rarity === 'epic' ? `<div class="pointer-events-none absolute inset-0 w-1/2 h-full epic-shine-sweep z-20"></div>` : ''}
-                    ${(card.rarity === 'ultra_rare' || isTop10) ? `<div class="pointer-events-none absolute inset-0 holo-overlay opacity-75 z-10 mix-blend-screen"></div>` : ''}
+                    ${(card.rarity === 'ultra_rare' || card.rarity === 'legendary' || isTop10) ? `<div class="pointer-events-none absolute inset-0 holo-overlay opacity-75 z-10 mix-blend-screen"></div>` : ''}
 
                     <div class="relative z-20 flex items-start justify-between gap-1.5">
                         <div class="min-w-0">
@@ -1212,6 +1399,11 @@
                         : 'border-white/15'
                     } bg-slate-950/80">
                         ${renderCardIllustrationSVG(card)}
+                        ${card.exclusiveXmas ? `
+                            <span class="absolute top-1.5 right-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-rose-600 text-amber-200 border border-amber-300/60 shadow">
+                                CROMO NAVIDAD
+                            </span>
+                        ` : ''}
                         ${isTop10 && showTop10Tag ? `
                             <span class="absolute top-1.5 left-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 shadow">
                                 TOP 10
@@ -1456,6 +1648,12 @@
             return source[Math.floor(Math.random() * source.length)];
         }
 
+        function pickGuaranteedLegendaryForExpansion(expansionId) {
+            const expLeg = LEGENDARY_CARDS.filter(c => c.expansion === expansionId);
+            const source = expLeg.length ? expLeg : LEGENDARY_CARDS;
+            return source[Math.floor(Math.random() * source.length)];
+        }
+
         function hasAnyAlbumCards() {
             return Object.values(gameState.album).some(count => count > 0);
         }
@@ -1470,9 +1668,15 @@
             if (gameState.pityCounter >= 50) {
                 guaranteedTop10 = true;
                 gameState.pityCounter = 0;
-                const slotIndex = Math.floor(Math.random() * 5);
+
+                const indexes = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5);
+                const legSlot = indexes[0];
+                const top10Slot = indexes[1];
+
                 for (let i = 0; i < 5; i++) {
-                    if (i === slotIndex) {
+                    if (i === legSlot) {
+                        drawnCards.push(pickGuaranteedLegendaryForExpansion(expansionId));
+                    } else if (i === top10Slot) {
                         drawnCards.push(pickGuaranteedTop10ForExpansion(expansionId));
                     } else {
                         drawnCards.push(pickWeightedCard(expansionId));
@@ -1826,7 +2030,9 @@
                 if (filter === 'owned') return owned > 0;
                 if (filter === 'pocket_beasts') return card.expansion === 'pocket_beasts';
                 if (filter === 'aura_fighters') return card.expansion === 'aura_fighters';
+                if (filter === 'legendary') return card.rarity === 'legendary';
                 if (filter === 'top10') return card.rarity === 'top10';
+                if (filter === 'xmas') return Boolean(card.exclusiveXmas);
                 return true;
             });
 
@@ -2248,6 +2454,55 @@
             }
         }
 
+        function setRankingDiagnostic(msg, tone = 'neutral') {
+            const el = document.getElementById('ranking-cloud-diagnostic');
+            if (!el) return;
+            const cls = tone === 'ok'
+                ? 'text-[11px] font-semibold text-emerald-300'
+                : tone === 'warn'
+                ? 'text-[11px] font-semibold text-amber-300'
+                : 'text-[11px] text-slate-400';
+            el.className = cls;
+            el.textContent = msg;
+        }
+
+        async function ensureRankingCloudReady() {
+            if (!cloudDbInstance || !cloudAuthInstance || !cloudFns) {
+                await initCloudMultiplayer();
+            }
+            if (cloudAuthInstance && cloudAuthMod && !cloudAuthInstance.currentUser) {
+                try {
+                    const cred = await cloudAuthMod.signInAnonymously(cloudAuthInstance);
+                    cloudAuthUser = cred.user;
+                    currentAccountUser = cred.user;
+                } catch (err) {
+                    console.warn('No se pudo iniciar sesión anónima:', err);
+                }
+            }
+            if (cloudAuthInstance?.currentUser) {
+                cloudAuthUser = cloudAuthInstance.currentUser;
+                currentAccountUser = cloudAuthInstance.currentUser;
+            }
+            return Boolean(cloudDbInstance && cloudFns && cloudAuthUser);
+        }
+
+        async function pushRecordDirectlyToFirestore(record) {
+            const ready = await ensureRankingCloudReady();
+            if (!ready) {
+                throw new Error('auth/no-session');
+            }
+            const docId = normalizeCloudPlayerId(record.name);
+            const ref = cloudFns.doc(cloudDbInstance, 'tcg_online_ranking', docId);
+            await cloudFns.setDoc(ref, {
+                name: record.name,
+                netWorth: Number(record.netWorth) || 0,
+                top10Count: Number(record.top10Count) || 0,
+                packsOpened: Number(record.packsOpened) || 0,
+                ownerUid: cloudAuthUser.uid,
+                updatedAt: Date.now()
+            }, { merge: true });
+        }
+
         async function publishMyRecord() {
             const stats = computePlayerStats();
             upsertLocalRecord(stats, 'Guardado local');
@@ -2257,37 +2512,193 @@
                 queuedAt: new Date().toISOString()
             };
 
-            if (navigator.onLine && hasRemoteAdapter()) {
+            const isOnline = navigator.onLine !== false;
+
+            if (isOnline) {
                 try {
-                    await window.TCG_RANKING_REMOTE_ADAPTER.pushRecord(payload);
+                    if (hasRemoteAdapter()) {
+                        await window.TCG_RANKING_REMOTE_ADAPTER.pushRecord(payload);
+                    } else {
+                        await pushRecordDirectlyToFirestore(payload);
+                    }
+
                     upsertOnlineRecord(stats, 'Online');
+                    gameState.pendingSyncQueue = gameState.pendingSyncQueue.filter(
+                        item => String(item.name || '').toLowerCase() !== stats.name.toLowerCase()
+                    );
                     gameState.lastSyncLabel = `Sincronizado ${stats.updatedAt}`;
                     saveGameState();
                     updateHUD();
                     renderRankingView();
+                    setRankingDiagnostic(`Último envío online OK (${stats.name} · $${stats.netWorth.toFixed(2)}) a las ${stats.updatedAt}.`, 'ok');
                     AudioEngine.playCoin();
-                    showToast(`Récord de ${stats.name} publicado en el ranking online.`, 'success');
+                    showToast(`¡Récord de ${stats.name} publicado en el ranking online!`, 'success');
+                    return;
                 } catch (err) {
+                    console.error('Error al publicar récord online:', err);
+                    const code = err?.code || err?.message || 'error';
                     gameState.pendingSyncQueue.push(payload);
-                    upsertOnlineRecord(stats, 'En cola');
+                    upsertOnlineRecord(stats, 'Pendiente');
                     saveGameState();
                     updateHUD();
                     renderRankingView();
-                    showToast('No se pudo contactar al servidor; envío agregado a la cola pendiente.', 'info');
+
+                    if (code === 'permission-denied') {
+                        setRankingDiagnostic('Firestore rechazó la escritura (permission-denied). Revisá las reglas de Firestore o activá Anonymous/Email en Authentication.', 'warn');
+                        showToast('Permiso denegado en Firestore al publicar. Quedó en cola pendiente.', 'error');
+                    } else if (code === 'auth/no-session') {
+                        setRankingDiagnostic('No se pudo autenticar con Firebase. Verificá que Authentication esté habilitado en el proyecto.', 'warn');
+                        showToast('Sin sesión con el servidor; envío guardado en cola pendiente.', 'info');
+                    } else {
+                        setRankingDiagnostic(`Error al publicar (${code}). Quedó guardado en la cola pendiente para reintentar.`, 'warn');
+                        showToast(`No se pudo publicar al instante (${code}); se agregó a la cola pendiente.`, 'info');
+                    }
+                    return;
+                }
+            }
+
+            gameState.pendingSyncQueue.push(payload);
+            upsertOnlineRecord(stats, 'Pendiente (Offline)');
+            saveGameState();
+            updateHUD();
+            renderRankingView();
+            setRankingDiagnostic('Sin conexión a internet: envío guardado en la cola pendiente.', 'warn');
+            AudioEngine.playCoin();
+            showToast('Sin conexión: el envío quedó en la cola pendiente y guardado en local.', 'info');
+        }
+
+        function saveLocalSnapshot() {
+            const stats = computePlayerStats();
+            upsertLocalRecord(stats, 'Snapshot local');
+            saveGameState();
+            renderRankingView();
+            AudioEngine.playCoin();
+            showToast(`Snapshot local guardado para "${stats.name}".`, 'success');
+        }
+
+        async function syncPendingRankingQueue() {
+            if (navigator.onLine === false) {
+                showToast('No tenés conexión a internet para sincronizar.', 'error');
+                return;
+            }
+            if (!gameState.pendingSyncQueue.length) {
+                showToast('No hay envíos pendientes por sincronizar.', 'info');
+                return;
+            }
+
+            const remaining = [];
+            let syncedCount = 0;
+            let lastErrorCode = '';
+
+            for (const item of gameState.pendingSyncQueue) {
+                try {
+                    if (hasRemoteAdapter()) {
+                        await window.TCG_RANKING_REMOTE_ADAPTER.pushRecord(item);
+                    } else {
+                        await pushRecordDirectlyToFirestore(item);
+                    }
+                    upsertOnlineRecord(item, 'Online');
+                    syncedCount += 1;
+                } catch (err) {
+                    console.error('Error sincronizando item pendiente:', err);
+                    lastErrorCode = err?.code || err?.message || 'error';
+                    remaining.push(item);
+                }
+            }
+
+            gameState.pendingSyncQueue = remaining;
+            if (syncedCount > 0) {
+                gameState.lastSyncLabel = `Sincronizado ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            }
+            saveGameState();
+            updateHUD();
+            renderRankingView();
+
+            if (syncedCount > 0 && remaining.length === 0) {
+                setRankingDiagnostic(`Se sincronizaron ${syncedCount} envío(s) pendientes al ranking online.`, 'ok');
+                AudioEngine.playCoin();
+                showToast(`¡Se sincronizaron ${syncedCount} registro(s) pendientes!`, 'success');
+            } else if (syncedCount > 0) {
+                setRankingDiagnostic(`Sincronizados ${syncedCount}; quedan ${remaining.length} pendientes (${lastErrorCode}).`, 'warn');
+                showToast(`Se sincronizaron ${syncedCount} y quedaron ${remaining.length} pendientes.`, 'info');
+            } else {
+                setRankingDiagnostic(`No se pudo sincronizar (${lastErrorCode}). Revisá reglas de Firestore o métodos de acceso en Firebase.`, 'warn');
+                showToast(`No se pudieron sincronizar los pendientes (${lastErrorCode}).`, 'error');
+            }
+        }
+
+        function updateConnectionPill() {
+            const pill = document.getElementById('connection-status-pill');
+            if (!pill) return;
+            if (navigator.onLine !== false) {
+                pill.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+                pill.textContent = cloudAuthUser ? 'Online · Listo para publicar' : 'Online · Conectando';
+                if (cloudAuthUser) {
+                    setRankingDiagnostic(`Conectado a Firebase (UID: ${cloudAuthUser.uid.slice(0, 8)}...). Ya podés publicar o sincronizar.`, 'ok');
                 }
             } else {
-                gameState.pendingSyncQueue.push(payload);
-                upsertOnlineRecord(stats, !navigator.onLine ? 'Pendiente (Offline)' : 'Pendiente (Sin servidor)');
-                saveGameState();
-                updateHUD();
+                pill.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35';
+                pill.textContent = 'Offline · Modo local';
+                setRankingDiagnostic('Modo sin conexión: los récords se guardan en local y en la cola pendiente.', 'warn');
+            }
+        }
+
+        function saveLocalSnapshot() {
+            const stats = computePlayerStats();
+            upsertLocalRecord(stats, 'Snapshot local');
+            saveGameState();
+            renderRankingView();
+            AudioEngine.playCoin();
+            showToast(`Snapshot local guardado para "${stats.name}".`, 'success');
+        }
+
+        async function syncPendingRankingQueue() {
+            if (!navigator.onLine) {
+                showToast('No tenés conexión a internet para sincronizar.', 'error');
+                return;
+            }
+            if (!cloudDbInstance || !cloudAuthUser) {
+                await initCloudMultiplayer();
+            }
+            if (!hasRemoteAdapter() || !cloudAuthUser) {
+                showToast('No hay sesión activa con el servidor de ranking. Probá crear cuenta o iniciar sesión primero.', 'info');
                 renderRankingView();
+                return;
+            }
+            if (!gameState.pendingSyncQueue.length) {
+                showToast('No hay envíos pendientes por sincronizar.', 'info');
+                return;
+            }
+
+            const remaining = [];
+            let syncedCount = 0;
+
+            for (const item of gameState.pendingSyncQueue) {
+                try {
+                    await window.TCG_RANKING_REMOTE_ADAPTER.pushRecord(item);
+                    upsertOnlineRecord(item, 'Online');
+                    syncedCount += 1;
+                } catch (err) {
+                    console.error('Error sincronizando item pendiente:', err);
+                    remaining.push(item);
+                }
+            }
+
+            gameState.pendingSyncQueue = remaining;
+            if (syncedCount > 0) {
+                gameState.lastSyncLabel = `Sincronizado ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            }
+            saveGameState();
+            updateHUD();
+            renderRankingView();
+
+            if (syncedCount > 0 && remaining.length === 0) {
                 AudioEngine.playCoin();
-                showToast(
-                    !navigator.onLine
-                        ? 'Sin conexión: el envío quedó en la cola pendiente y guardado en local.'
-                        : 'Sin servidor online conectado: envío agregado a la cola pendiente.',
-                    'info'
-                );
+                showToast(`Se sincronizaron ${syncedCount} registro(s) pendientes.`, 'success');
+            } else if (syncedCount > 0) {
+                showToast(`Se sincronizaron ${syncedCount} y quedaron ${remaining.length} pendientes (revisá reglas de Firestore o dominio).`, 'info');
+            } else {
+                showToast('No se pudieron sincronizar los pendientes. Revisá en Firebase que "Anonymous" o tu correo estén habilitados y que acollinet509-byte.github.io esté en Dominios autorizados.', 'error');
             }
         }
 
@@ -2373,9 +2784,7 @@
                     }
                 ];
             } else {
-                const synced = hasRemoteAdapter()
-                    ? gameState.onlineRecords.filter(r => r.statusText === 'Online')
-                    : [];
+                const synced = gameState.onlineRecords.filter(r => r.statusText === 'Online');
                 rows = [
                     ...GLOBAL_ONLINE_PLAYERS,
                     ...synced.map(r => ({ ...r, isCurrent: r.name.toLowerCase() === stats.name.toLowerCase() }))
@@ -3144,7 +3553,7 @@
             const navQueue = document.getElementById('nav-queue-badge');
             const navTrades = document.getElementById('nav-trades-badge');
 
-            if (navAlbum) navAlbum.textContent = `${uniqueOwned}/40`;
+            if (navAlbum) navAlbum.textContent = `${uniqueOwned}/${CARDS_CATALOG.length}`;
             if (navTop10) navTop10.textContent = `${top10Owned}/10`;
             if (navQueue) {
                 if (gameState.pendingSyncQueue.length > 0) {

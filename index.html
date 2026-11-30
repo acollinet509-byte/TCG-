@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santi TCG: Pocket Beasts & Aura Fighters</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Estilos generales y animaciones 3D del simulador */
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #060913;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .perspective-1200 {
+            perspective: 1200px;
+        }
+
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+
+        .card-3d.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+        }
+
+        @keyframes packTear {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.04) rotate(-2deg); }
+            50% { transform: scale(1.07) rotate(2deg); }
+            75% { transform: scale(1.12) translateY(-8px); filter: brightness(1.45); }
+            100% { transform: scale(0.85) translateY(-28px); opacity: 0; filter: brightness(2.2); }
+        }
+
+        .pack-opening-anim {
+            animation: packTear 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes epicPulse {
+            0%, 100% {
+                box-shadow: 0 0 18px rgba(168, 85, 247, 0.65), 0 0 32px rgba(250, 204, 21, 0.38);
+                border-color: #eab308;
+            }
+            50% {
+                box-shadow: 0 0 28px rgba(250, 204, 21, 0.8), 0 0 42px rgba(192, 132, 252, 0.65);
+                border-color: #c084fc;
+            }
+        }
+
+        @keyframes epicShimmer {
+            0% { transform: translateX(-140%) skewX(-24deg); }
+            55%, 100% { transform: translateX(240%) skewX(-24deg); }
+        }
+
+        .epic-glow-card {
+            animation: epicPulse 2.4s ease-in-out infinite;
+        }
+
+        .epic-shine-sweep {
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(192, 132, 252, 0.25) 30%,
+                rgba(254, 240, 138, 0.55) 50%,
+                rgba(192, 132, 252, 0.25) 70%,
+                transparent 100%
+            );
+            animation: epicShimmer 2.8s infinite ease-in-out;
+        }
+
+        @keyframes holoShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .holo-overlay {
+            background: linear-gradient(
+                125deg,
+                rgba(255, 0, 128, 0.22),
+                rgba(255, 221, 0, 0.24),
+                rgba(0, 255, 195, 0.22),
+                rgba(120, 119, 255, 0.25),
+                rgba(255, 0, 128, 0.22)
+            );
+            background-size: 300% 300%;
+            animation: holoShift 4s ease infinite;
+        }
+
+        .top10-gold-frame {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 32%, #fef08a 55%, #d97706 80%, #fde047 100%);
+            background-size: 250% 250%;
+            animation: holoShift 3.2s ease infinite;
+        }
+
+        /* 5 diseños fijos para marcos de cartas Comunes */
+        .common-style-0 {
+            background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #64748b;
+        }
+        .common-style-1 {
+            background: linear-gradient(160deg, #172554 0%, #0f172a 100%);
+            border: 2px dashed #60a5fa;
+        }
+        .common-style-2 {
+            background: linear-gradient(160deg, #064e3b 0%, #0f172a 100%);
+            border: 2px double #34d399;
+        }
+        .common-style-3 {
+            background: linear-gradient(160deg, #451a03 0%, #18181b 100%);
+            border: 2px solid #d97706;
+            outline: 1px solid rgba(251, 191, 36, 0.35);
+            outline-offset: -4px;
+        }
+        .common-style-4 {
+            background: linear-gradient(160deg, #312e81 0%, #111827 100%);
+            border: 2px solid #818cf8;
+            box-shadow: inset 0 0 0 2px rgba(148, 163, 184, 0.2);
+        }
+
+        /* Marco ornamental elaborado para cartas Raras */
+        .rare-ornamental-frame {
+            background: linear-gradient(155deg, #0c4a6e 0%, #1e1b4b 55%, #090d16 100%);
+            border: 2px solid #38bdf8;
+            box-shadow: inset 0 0 0 2px #f59e0b, inset 0 0 0 4px rgba(56, 189, 248, 0.28), 0 0 18px rgba(56, 189, 248, 0.28);
+        }
+
+        /* Marco Épico violeta y amarillo */
+        .epic-va-frame {
+            background: linear-gradient(155deg, #3b0764 0%, #4c1d95 45%, #713f12 100%);
+            border: 2px solid #facc15;
+        }
+
+        /* Marco Ultra Raro */
+        .ultra-rare-frame {
+            background: linear-gradient(155deg, #500724 0%, #1e1b4b 50%, #083344 100%);
+            border: 2px solid #f472b6;
+            box-shadow: 0 0 22px rgba(244, 114, 182, 0.35), inset 0 0 12px rgba(103, 232, 249, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#060913] text-slate-100 selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- Barra Superior / HUD Principal -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+            <!-- Marca y Título -->
+            <div class="flex items-center justify-between w-full lg:w-auto gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-fuchsia-500 to-cyan-400 p-[2px] shadow-lg shadow-amber-500/20">
+                        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-black text-amber-300 text-sm">
+                            ST
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+                            Santi TCG
+                        </h1>
+                        <p class="text-[11px] font-medium text-slate-400">
+                            Pocket Beasts &amp; Aura Fighters
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Saldo en móvil -->
+                <div class="flex lg:hidden items-center gap-2 bg-slate-900 border border-emerald-500/30 px-3 py-1.5 rounded-xl">
+                    <span class="text-[10px] uppercase font-bold text-emerald-400/80">Saldo</span>
+                    <span id="hud-balance-mobile" class="text-sm font-black text-emerald-400">$25.00</span>
+                </div>
+            </div>
+
+            <!-- Indicadores clave: Saldo, Pity 50 sobres y Patrimonio -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 sm:gap-3 w-full lg:w-auto">
+                <!-- Saldo disponible -->
+                <div class="hidden lg:flex items-center gap-2 bg-slate-900/90 border border-emerald-500/35 px-3.5 py-2 rounded-xl">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Saldo</span>
+                    <span id="hud-balance-desktop" class="text-base font-black text-emerald-400">$25.00</span>
+                </div>
+
+                <!-- Contador Garantía cada 50 sobres -->
+                <div class="flex items-center gap-2.5 bg-slate-900/90 border border-amber-500/35 px-3.5 py-2 rounded-xl min-w-[195px]">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                            <span class="text-amber-300">Garantía Top 10</span>
+                            <span id="hud-pity-text" class="text-white font-black">0 / 50</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="hud-pity-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-fuchsia-500 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patrimonio total -->
+                <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 px-3.5 py-2 rounded-xl">
+                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Patrimonio</span>
+                    <span id="hud-networth" class="text-sm sm:text-base font-black text-amber-300">$25.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navegación de Pestañas Principales -->
+        <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+            <button data-tab="sobres" onclick="switchTab('sobres')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow-md shadow-amber-400/20">
+                <span>Sobres</span>
+            </button>
+            <button data-tab="album" onclick="switchTab('album')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                <span>Álbum</span>
+                <span id="nav-album-count" class="px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-amber-300 font-black">0/40</span>
+            </button>
+            <button data-tab="top10" onclick="switchTab('top10')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                <span>Top 10</span>
+                <span id="nav-top10-count" class="px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-yellow-300 font-black">0/10</span>
+            </button>
+            <button data-tab="ranking" onclick="switchTab('ranking')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                <span>Ranking</span>
+                <span id="nav-queue-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 font-black">0</span>
+            </button>
+            <button data-tab="intercambios" onclick="switchTab('intercambios')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800">
+                <span>Intercambios</span>
+                <span id="nav-trades-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-black">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Notificación Toast no intrusiva -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+    <!-- Modal de Reinicio de Partida -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-lg font-black text-white mb-2">¿Reiniciar partida desde cero?</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+                Se borrará tu saldo actual, tu álbum de cartas, el contador de sobres abiertos y los registros locales guardados, volviendo a empezar con <strong class="text-emerald-400">$25.00 USD</strong>.
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+                    Cancelar
+                </button>
+                <button onclick="confirmHardReset()" class="px-4 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-400 text-white transition shadow-lg shadow-rose-500/25">
+                    Sí, reiniciar desde cero
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+        <!-- ========================================================= -->
+        <!-- VISTA 1: SOBRES                                           -->
+        <!-- ========================================================= -->
+        <section id="view-sobres" class="space-y-8">
+            <!-- Aviso crítico si no hay saldo para el sobre más barato ($4.50) y no hay cartas para vender -->
+            <div id="bankrupt-banner" class="hidden bg-gradient-to-r from-rose-950/90 via-slate-900 to-rose-950/90 border-2 border-rose-500/60 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <span class="inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                            Sin fondos y sin cartas para vender
+                        </span>
+                        <h2 class="text-xl font-black text-white">
+                            No tenés saldo suficiente ni cartas en tu álbum para conseguir dinero
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-300">
+                            El sobre más económico cuesta <strong class="text-amber-300">$4.50 USD</strong> y no hay recarga gratuita de saldo. Podés reiniciar la partida desde cero para comenzar nuevamente con <strong class="text-emerald-400">$25.00 USD</strong>.
+                        </p>
+                    </div>
+                    <button onclick="openResetModal()" class="px-5 py-3 rounded-xl text-xs sm:text-sm font-black bg-rose-500 hover:bg-rose-400 text-white shadow-lg shadow-rose-500/30 transition shrink-0">
+                        Reiniciar partida desde cero
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selección de Expansiones -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-white">Tienda de Sobres (5 cartas por sobre)</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            Cada sobre incluye 5 cartas originales. Cada 50 sobres abiertos se garantiza al menos una de las 10 cartas más valiosas.
+                        </p>
+                    </div>
+                    <div class="text-xs font-bold text-slate-300 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                        Sobres abiertos en total: <span id="stat-total-packs" class="text-amber-300 font-black">0</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Expansión 1: Pocket Beasts -->
+                    <div class="relative rounded-2xl bg-gradient-to-br from-emerald-950/70 via-slate-900 to-slate-950 border border-emerald-500/35 p-5 sm:p-6 flex flex-col justify-between overflow-hidden shadow-xl">
+                        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none"></div>
+                        <div class="flex items-start gap-4 sm:gap-5 relative z-10">
+                            <!-- Arte del sobre Pocket Beasts -->
+                            <div class="w-24 sm:w-28 h-36 sm:h-40 rounded-2xl bg-gradient-to-b from-emerald-500 via-teal-600 to-slate-950 border-2 border-amber-300/70 shadow-2xl flex flex-col items-center justify-between p-2.5 shrink-0 select-none">
+                                <span class="text-[9px] font-black uppercase tracking-wider bg-slate-950/80 text-amber-300 px-2 py-0.5 rounded-full">5 Cartas</span>
+                                <svg viewBox="0 0 80 80" class="w-14 h-14">
+                                    <circle cx="40" cy="40" r="32" fill="#064e3b" stroke="#fde047" stroke-width="3"/>
+                                    <path d="M12 40 H68" stroke="#fde047" stroke-width="3"/>
+                                    <circle cx="40" cy="40" r="11" fill="#fde047" stroke="#064e3b" stroke-width="3"/>
+                                    <path d="M24 22 L30 12 L37 22 Z" fill="#34d399"/>
+                                    <path d="M43 22 L50 12 L56 22 Z" fill="#34d399"/>
+                                </svg>
+                                <span class="text-[10px] font-black text-white text-center leading-tight">POCKET BEASTS</span>
+                            </div>
+
+                            <div class="space-y-2 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">Expansión I</span>
+                                    <span class="text-lg font-black text-emerald-400">$4.50 USD</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-black text-white">Pocket Beasts: Chispas Eternas</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Criaturas elementales de bolsillo con afinidades de chispa, brasa, marea, brote y sombra. Incluye 5 cartas del set en cada apertura.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3 relative z-10">
+                            <span class="text-xs text-slate-400">20 cartas en la expansión</span>
+                            <button onclick="buyAndOpenPack('pocket_beasts')" class="btn-buy-pocket px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition shadow-lg shadow-emerald-500/20">
+                                Abrir sobre ($4.50)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Expansión 2: Aura Fighters -->
+                    <div class="relative rounded-2xl bg-gradient-to-br from-indigo-950/75 via-slate-900 to-slate-950 border border-indigo-400/35 p-5 sm:p-6 flex flex-col justify-between overflow-hidden shadow-xl">
+                        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-fuchsia-500/15 blur-2xl pointer-events-none"></div>
+                        <div class="flex items-start gap-4 sm:gap-5 relative z-10">
+                            <!-- Arte del sobre Aura Fighters -->
+                            <div class="w-24 sm:w-28 h-36 sm:h-40 rounded-2xl bg-gradient-to-b from-indigo-600 via-fuchsia-700 to-slate-950 border-2 border-cyan-300/70 shadow-2xl flex flex-col items-center justify-between p-2.5 shrink-0 select-none">
+                                <span class="text-[9px] font-black uppercase tracking-wider bg-slate-950/80 text-cyan-300 px-2 py-0.5 rounded-full">5 Cartas</span>
+                                <svg viewBox="0 0 80 80" class="w-14 h-14">
+                                    <polygon points="40,8 48,30 72,30 52,44 60,68 40,53 20,68 28,44 8,30 32,30" fill="#facc15" stroke="#ffffff" stroke-width="2.5"/>
+                                    <circle cx="40" cy="40" r="10" fill="#38bdf8" opacity="0.85"/>
+                                </svg>
+                                <span class="text-[10px] font-black text-white text-center leading-tight">AURA FIGHTERS</span>
+                            </div>
+
+                            <div class="space-y-2 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-black uppercase tracking-wider text-cyan-300">Expansión II</span>
+                                    <span class="text-lg font-black text-emerald-400">$5.00 USD</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-black text-white">Aura Fighters: Impacto Cósmico</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Guerreros cósmicos de artes marciales que dominan ráfagas estelares, energía gravitatoria y estados de aura suprema. 5 cartas por sobre.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3 relative z-10">
+                            <span class="text-xs text-slate-400">20 cartas en la expansión</span>
+                            <button onclick="buyAndOpenPack('aura_fighters')" class="btn-buy-aura px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-cyan-400 to-fuchsia-400 hover:from-cyan-300 hover:to-fuchsia-300 text-slate-950 transition shadow-lg shadow-fuchsia-500/20">
+                                Abrir sobre ($5.00)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Escenario de Apertura de Sobre (5 Cartas) -->
+            <div id="pack-opening-stage" class="bg-slate-900/75 border border-slate-800 rounded-2xl p-4 sm:p-6 min-h-[340px]">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-6 border-b border-slate-800">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 id="stage-title" class="text-lg sm:text-xl font-black text-white">Mesa de Apertura</h3>
+                            <span id="stage-pity-badge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/50">
+                                Garantía de 50 sobres activada
+                            </span>
+                        </div>
+                        <p id="stage-subtitle" class="text-xs text-slate-400 mt-0.5">
+                            Elegí un sobre arriba para abrir 5 cartas. Tocá cada carta para voltearla o usá "Voltear todas".
+                        </p>
+                    </div>
+
+                    <!-- Acciones de la tirada actual -->
+                    <div id="stage-actions" class="hidden flex-wrap items-center gap-2">
+                        <button onclick="flipAllPackCards()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+                            Voltear todas
+                        </button>
+                        <button id="btn-sell-pull" onclick="sellCurrentPull()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-md shadow-emerald-500/20">
+                            Vender tirada ($0.00)
+                        </button>
+                        <button id="btn-keep-pull" onclick="keepCurrentPullInAlbum()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow-md shadow-amber-400/20">
+                            Guardar en álbum
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Animación previa al revelar las 5 cartas -->
+                <div id="pack-tear-animation" class="hidden py-10 flex flex-col items-center justify-center gap-3">
+                    <div id="tear-pack-visual" class="w-28 h-40 rounded-2xl bg-gradient-to-br from-amber-300 via-fuchsia-500 to-indigo-700 border-2 border-white/80 flex items-center justify-center font-black text-slate-950 text-xs shadow-2xl pack-opening-anim">
+                        ABRIENDO...
+                    </div>
+                    <p class="text-xs font-bold text-amber-300 tracking-wide">Rasgando el sobre y revelando 5 cartas...</p>
+                </div>
+
+                <!-- Estado vacío inicial -->
+                <div id="stage-empty-state" class="py-12 text-center space-y-2">
+                    <p class="text-sm font-bold text-slate-300">Todavía no abriste ningún sobre en esta sesión.</p>
+                    <p class="text-xs text-slate-500">Probá con <span class="text-emerald-400 font-semibold">Pocket Beasts ($4.50)</span> o <span class="text-cyan-400 font-semibold">Aura Fighters ($5.00)</span>.</p>
+                </div>
+
+                <!-- Contenedor de las 5 cartas -->
+                <div id="pull-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: ÁLBUM                                            -->
+        <!-- ========================================================= -->
+        <section id="view-album" class="hidden space-y-6">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Álbum de Colección</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Colección persistente en el navegador. Podés vender cartas individuales o vender todas las repetidas para obtener saldo.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl text-xs">
+                        <span class="text-slate-400">Valor del álbum:</span>
+                        <span id="album-total-value" class="font-black text-amber-300 ml-1">$0.00</span>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl text-xs">
+                        <span class="text-slate-400">Repetidas:</span>
+                        <span id="album-dupes-value" class="font-black text-emerald-400 ml-1">0 ($0.00)</span>
+                    </div>
+                    <button id="btn-sell-all-dupes" onclick="sellAllDuplicates()" class="px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+                        Vender repetidas
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros del álbum -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button data-album-filter="all" onclick="setAlbumFilter('all')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950">
+                    Todas (40)
+                </button>
+                <button data-album-filter="owned" onclick="setAlbumFilter('owned')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
+                    Obtenidas
+                </button>
+                <button data-album-filter="pocket_beasts" onclick="setAlbumFilter('pocket_beasts')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
+                    Pocket Beasts
+                </button>
+                <button data-album-filter="aura_fighters" onclick="setAlbumFilter('aura_fighters')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
+                    Aura Fighters
+                </button>
+                <button data-album-filter="top10" onclick="setAlbumFilter('top10')" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
+                    Top 10 Secreta
+                </button>
+            </div>
+
+            <!-- Grilla del álbum -->
+            <div id="album-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 3: TOP 10                                           -->
+        <!-- ========================================================= -->
+        <section id="view-top10" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-fuchsia-950/50 border border-amber-500/35 rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5 max-w-2xl">
+                    <span class="inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                        Garantía cada 50 sobres
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Las 10 Cartas Más Valiosas del Juego</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Valuadas entre <strong class="text-amber-300">$250.00 USD y $1,200.00 USD</strong>. Pueden salir con baja probabilidad en cualquier sobre, y <strong class="text-emerald-300">cada 50 sobres abiertos se garantiza al menos una carta de esta lista</strong>.
+                    </p>
+                </div>
+
+                <div class="bg-slate-950/90 border border-amber-400/30 rounded-2xl p-4 min-w-[240px]">
+                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                        <span class="text-slate-300">Progreso hacia garantía:</span>
+                        <span id="top10-pity-label" class="text-amber-300 font-black">0 / 50 sobres</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-2">
+                        <div id="top10-pity-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-fuchsia-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Desbloqueadas: <strong id="top10-unlocked-label" class="text-white">0 de 10</strong></span>
+                        <span id="top10-remaining-label" class="text-amber-300 font-semibold">Faltan 50</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="top10-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 4: RANKING (HÍBRIDO ONLINE / OFFLINE)                -->
+        <!-- ========================================================= -->
+        <section id="view-ranking" class="hidden space-y-6">
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <h2 class="text-xl sm:text-2xl font-black text-white">Ranking Híbrido Online / Offline</h2>
+                            <span id="connection-status-pill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                                Conectado
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            El ranking online arranca vacío de momento sin jugadores ficticios, listo para conectarse a un servidor real mediante <code class="text-cyan-300">window.TCG_RANKING_REMOTE_ADAPTER</code>. Si no hay servidor o estás sin conexión, tu envío va a la cola pendiente y podés guardar registros locales sin internet.
+                        </p>
+                    </div>
+
+                    <!-- Nombre editable del jugador -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <label class="text-xs font-bold text-slate-400">Tu nombre:</label>
+                        <div class="flex items-center gap-2">
+                            <input id="player-name-input" type="text" maxlength="20" value="Santi"
+                                class="bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold text-white w-36 sm:w-44">
+                            <button onclick="savePlayerName()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles de modo, ordenamiento y sincronización -->
+                <div class="pt-4 border-t border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-mode-online" onclick="setRankingMode('online')" class="px-4 py-2 rounded-xl text-xs font-black bg-cyan-400 text-slate-950 transition">
+                            Online (Global)
+                        </button>
+                        <button id="btn-mode-offline" onclick="setRankingMode('offline')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition">
+                            Offline (Local)
+                        </button>
+
+                        <select id="ranking-metric-select" onchange="setRankingMetric(this.value)" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200 outline-none">
+                            <option value="netWorth">Ordenar por: Patrimonio / Valor ($)</option>
+                            <option value="top10">Ordenar por: Cartas Top 10</option>
+                            <option value="packs">Ordenar por: Sobres Abiertos</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="publishMyRecord()" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                            Publicar récord
+                        </button>
+                        <button onclick="saveLocalSnapshot()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+                            Guardar snapshot local
+                        </button>
+                        <button onclick="syncPendingRankingQueue()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 transition">
+                            Sincronizar pendientes (<span id="sync-queue-count">0</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de posiciones -->
+            <div class="bg-slate-900/75 border border-slate-800 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] uppercase tracking-wider text-slate-400">
+                                <th class="py-3.5 px-4">#</th>
+                                <th class="py-3.5 px-4">Jugador</th>
+                                <th class="py-3.5 px-4">Patrimonio</th>
+                                <th class="py-3.5 px-4">Cartas Top 10</th>
+                                <th class="py-3.5 px-4">Sobres Abiertos</th>
+                                <th class="py-3.5 px-4">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking-table-body" class="divide-y divide-slate-800/70 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 5: INTERCAMBIOS ENTRE JUGADORES                     -->
+        <!-- ========================================================= -->
+        <section id="view-intercambios" class="hidden space-y-6">
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-xl sm:text-2xl font-black text-white">Centro de Intercambios</h2>
+                        <span id="trade-adapter-pill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+                            Modo Local + Hook Remoto
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Intercambiá cartas de tu álbum con otros jugadores (hasta 3 ofrecidas y hasta 3 solicitadas por oferta). Conectá <code class="text-cyan-300">window.TCG_TRADE_REMOTE_ADAPTER</code> para sincronizar con un servidor real.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="simulateIncomingTrade()" class="px-4 py-2.5 rounded-xl text-xs font-black bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 transition">
+                        Simular oferta entrante
+                    </button>
+                    <button onclick="refreshTradesFromAdapter()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        Actualizar bandeja
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Constructor de nueva oferta -->
+                <div class="lg:col-span-6 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <h3 class="text-lg font-black text-white">Crear Oferta de Intercambio</h3>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Nombre o ID del otro jugador</label>
+                        <input id="trade-target-input" type="text" maxlength="24" placeholder="Ej: Rival_Nova o JUG-104"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white">
+                    </div>
+
+                    <!-- Cartas propias disponibles para ofrecer -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-emerald-300">Tus cartas disponibles para ofrecer (máx. 3)</span>
+                            <span id="trade-offered-counter" class="text-[11px] font-black text-slate-400">0 / 3 seleccionadas</span>
+                        </div>
+                        <div id="trade-owned-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Cartas del catálogo solicitadas -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-amber-300">Cartas del catálogo que solicitás (máx. 3)</span>
+                            <span id="trade-requested-counter" class="text-[11px] font-black text-slate-400">0 / 3 seleccionadas</span>
+                        </div>
+                        <div id="trade-catalog-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <button onclick="sendTradeOffer()" class="w-full py-3 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 transition shadow-lg shadow-cyan-500/20">
+                        Enviar oferta de intercambio
+                    </button>
+                </div>
+
+                <!-- Bandeja de ofertas recibidas y enviadas -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base sm:text-lg font-black text-white">Ofertas Recibidas</h3>
+                            <span id="trade-incoming-count" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">0</span>
+                        </div>
+                        <div id="trade-incoming-list" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base sm:text-lg font-black text-white">Ofertas Enviadas e Historial</h3>
+                            <span id="trade-outgoing-count" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                        </div>
+                        <div id="trade-outgoing-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * =====================================================================
+         * MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API)
+         * Genera efectos de clic, rasgado de sobre, volteo de carta y rarezas
+         * sin depender de archivos de audio externos.
+         * =====================================================================
+         */
+        const AudioEngine = (() => {
+            let ctx = null;
+
+            function getContext() {
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        ctx = new AudioCtx();
+                    }
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function tone(freq, duration, type = 'sine', gainPeak = 0.08, delay = 0, endFreq = null) {
+                try {
+                    const ac = getContext();
+                    if (!ac) return;
+                    const now = ac.currentTime + delay;
+                    const osc = ac.createOscillator();
+                    const gain = ac.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (endFreq !== null) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+                    }
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ac.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.02);
+                } catch (_) {}
+            }
+
+            return {
+                playPackOpen() {
+                    tone(180, 0.16, 'sawtooth', 0.07, 0, 520);
+                    tone(360, 0.22, 'triangle', 0.08, 0.12, 840);
+                },
+                playFlip(rarity) {
+                    tone(420, 0.09, 'triangle', 0.06, 0, 660);
+                    if (rarity === 'rare') {
+                        tone(587.33, 0.18, 'sine', 0.07, 0.06, 880);
+                    } else if (rarity === 'epic') {
+                        tone(523.25, 0.16, 'triangle', 0.08, 0.05);
+                        tone(659.25, 0.18, 'triangle', 0.08, 0.12);
+                        tone(783.99, 0.25, 'sine', 0.09, 0.20);
+                    } else if (rarity === 'ultra_rare') {
+                        tone(587.33, 0.15, 'sine', 0.09, 0.04);
+                        tone(880, 0.18, 'triangle', 0.09, 0.12);
+                        tone(1174.66, 0.3, 'sine', 0.1, 0.21);
+                    } else if (rarity === 'top10') {
+                        tone(523.25, 0.16, 'triangle', 0.1, 0.0);
+                        tone(659.25, 0.16, 'triangle', 0.1, 0.09);
+                        tone(783.99, 0.18, 'triangle', 0.1, 0.18);
+                        tone(1046.5, 0.42, 'sine', 0.12, 0.27);
+                    }
+                },
+                playCoin() {
+                    tone(987.77, 0.09, 'sine', 0.08, 0);
+                    tone(1318.51, 0.22, 'sine', 0.09, 0.08);
+                }
+            };
+        })();
+
+        /**
+         * =====================================================================
+         * CATÁLOGO DE 40 CARTAS ORIGINALES (20 POCKET BEASTS + 20 AURA FIGHTERS)
+         * Incluye 10 cartas secretas Top 10 valuadas entre $250 y $1,200 USD.
+         * =====================================================================
+         */
+        const EXPANSIONS = {
+            pocket_beasts: {
+                id: 'pocket_beasts',
+                name: 'Pocket Beasts: Chispas Eternas',
+                price: 4.50,
+                accent: 'emerald'
+            },
+            aura_fighters: {
+                id: 'aura_fighters',
+                name: 'Aura Fighters: Impacto Cósmico',
+                price: 5.00,
+                accent: 'cyan'
+            }
+        };
+
+        const RARITY_CONFIG = {
+            common: {
+                label: 'Común',
+                badgeClass: 'bg-slate-700/80 text-slate-200 border-slate-500/50',
+                weight: 56
+            },
+            rare: {
+                label: 'Rara',
+                badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-400/50',
+                weight: 24
+            },
+            epic: {
+                label: 'Épica',
+                badgeClass: 'bg-purple-500/25 text-yellow-200 border-yellow-400/60',
+                weight: 12
+            },
+            ultra_rare: {
+                label: 'Ultra Rara',
+                badgeClass: 'bg-pink-500/20 text-pink-200 border-pink-400/60',
+                weight: 6.2
+            },
+            top10: {
+                label: 'Top 10 Secreta',
+                badgeClass: 'bg-amber-400/25 text-amber-200 border-amber-300/80',
+                weight: 1.8
+            }
+        };
+
+        const CARDS_CATALOG = [
+            // --- POCKET BEASTS (20 cartas) ---
+            { id: 'pb-01', expansion: 'pocket_beasts', name: 'Chispita de Pradera', element: 'Chispa', rarity: 'common', commonStyle: 0, price: 0.45, artType: 'spark_fox' },
+            { id: 'pb-02', expansion: 'pocket_beasts', name: 'Brotín Musgoso', element: 'Brote', rarity: 'common', commonStyle: 1, price: 0.40, artType: 'sprout_turtle' },
+            { id: 'pb-03', expansion: 'pocket_beasts', name: 'Brasita Ascua', element: 'Brasa', rarity: 'common', commonStyle: 2, price: 0.50, artType: 'ember_lizard' },
+            { id: 'pb-04', expansion: 'pocket_beasts', name: 'Gotita Coral', element: 'Marea', rarity: 'common', commonStyle: 3, price: 0.45, artType: 'tide_fin' },
+            { id: 'pb-05', expansion: 'pocket_beasts', name: 'Guijarro Rocoso', element: 'Roca', rarity: 'common', commonStyle: 4, price: 0.55, artType: 'rock_golem' },
+            { id: 'pb-06', expansion: 'pocket_beasts', name: 'Brisita Plumón', element: 'Viento', rarity: 'common', commonStyle: 0, price: 0.50, artType: 'breeze_bird' },
+            { id: 'pb-07', expansion: 'pocket_beasts', name: 'Sombrilla Nocturna', element: 'Sombra', rarity: 'common', commonStyle: 1, price: 0.60, artType: 'shadow_bat' },
+            { id: 'pb-08', expansion: 'pocket_beasts', name: 'Conejillo Voltio', element: 'Chispa', rarity: 'common', commonStyle: 2, price: 0.65, artType: 'volt_hare' },
+            { id: 'pb-09', expansion: 'pocket_beasts', name: 'Enredadera Espina', element: 'Brote', rarity: 'common', commonStyle: 3, price: 0.60, artType: 'thorn_viper' },
+            { id: 'pb-10', expansion: 'pocket_beasts', name: 'Zorro de Ceniza', element: 'Brasa', rarity: 'common', commonStyle: 4, price: 0.70, artType: 'ash_wolf' },
+
+            { id: 'pb-11', expansion: 'pocket_beasts', name: 'Tormenta Fénix', element: 'Chispa', rarity: 'rare', price: 6.50, artType: 'storm_phoenix' },
+            { id: 'pb-12', expansion: 'pocket_beasts', name: 'Tortuga Arrecife', element: 'Marea', rarity: 'rare', price: 7.00, artType: 'reef_tortoise' },
+            { id: 'pb-13', expansion: 'pocket_beasts', name: 'Ciervo Bosque Antiguo', element: 'Brote', rarity: 'rare', price: 7.50, artType: 'ancient_stag' },
+            { id: 'pb-14', expansion: 'pocket_beasts', name: 'Lobo de Obsidiana', element: 'Sombra', rarity: 'rare', price: 8.00, artType: 'obsidian_hound' },
+
+            { id: 'pb-15', expansion: 'pocket_beasts', name: 'Dragón Volcánico Ryugon', element: 'Brasa', rarity: 'epic', price: 24.00, artType: 'volcanic_dragon' },
+            { id: 'pb-16', expansion: 'pocket_beasts', name: 'Leviatán de las Fosas', element: 'Marea', rarity: 'epic', price: 26.50, artType: 'abyss_leviathan' },
+
+            { id: 'pb-17', expansion: 'pocket_beasts', name: 'Titán Rayo Prisma', element: 'Chispa', rarity: 'ultra_rare', price: 68.00, artType: 'prism_titan' },
+            { id: 'pb-18', expansion: 'pocket_beasts', name: 'Quimera Esmeralda Real', element: 'Brote', rarity: 'ultra_rare', price: 75.00, artType: 'emerald_chimera' },
+
+            // Top 10 Pocket Beasts (3 cartas)
+            { id: 'pb-19', expansion: 'pocket_beasts', name: 'Voltirón Ilustrador Dorado', element: 'Chispa Suprema', rarity: 'top10', price: 850.00, artType: 'golden_volt_king' },
+            { id: 'pb-20', expansion: 'pocket_beasts', name: 'Pyrodrake Cristal Negro', element: 'Llama Astral', rarity: 'top10', price: 620.00, artType: 'black_crystal_drake' },
+
+            // --- AURA FIGHTERS (20 cartas) ---
+            { id: 'af-01', expansion: 'aura_fighters', name: 'Kenshi Aprendiz', element: 'Aura Base', rarity: 'common', commonStyle: 0, price: 0.50, artType: 'novice_monk' },
+            { id: 'af-02', expansion: 'aura_fighters', name: 'Ráfaga de Puño', element: 'Cinética', rarity: 'common', commonStyle: 1, price: 0.45, artType: 'fist_burst' },
+            { id: 'af-03', expansion: 'aura_fighters', name: 'Guardia de Hierro', element: 'Defensa', rarity: 'common', commonStyle: 2, price: 0.55, artType: 'iron_guard' },
+            { id: 'af-04', expansion: 'aura_fighters', name: 'Chispa Marcial', element: 'Energía', rarity: 'common', commonStyle: 3, price: 0.50, artType: 'martial_spark' },
+            { id: 'af-05', expansion: 'aura_fighters', name: 'Corredor del Viento', element: 'Velocidad', rarity: 'common', commonStyle: 4, price: 0.60, artType: 'wind_runner' },
+            { id: 'af-06', expansion: 'aura_fighters', name: 'Lanza de Luz', element: 'Solar', rarity: 'common', commonStyle: 0, price: 0.55, artType: 'light_lance' },
+            { id: 'af-07', expansion: 'aura_fighters', name: 'Sombra del Dojo', element: 'Sigilo', rarity: 'common', commonStyle: 1, price: 0.65, artType: 'dojo_shadow' },
+            { id: 'af-08', expansion: 'aura_fighters', name: 'Golpe Gravitatorio', element: 'Gravedad', rarity: 'common', commonStyle: 2, price: 0.60, artType: 'gravity_strike' },
+            { id: 'af-09', expansion: 'aura_fighters', name: 'Escudo de Ki', element: 'Barrera', rarity: 'common', commonStyle: 3, price: 0.70, artType: 'ki_shield' },
+            { id: 'af-10', expansion: 'aura_fighters', name: 'Centella del Ring', element: 'Choque', rarity: 'common', commonStyle: 4, price: 0.75, artType: 'ring_flash' },
+
+            { id: 'af-11', expansion: 'aura_fighters', name: 'Bardo de Ondas Estelares', element: 'Estelar', rarity: 'rare', price: 7.50, artType: 'star_wave_fighter' },
+            { id: 'af-12', expansion: 'aura_fighters', name: 'Valkiria de Nebulosa', element: 'Cósmico', rarity: 'rare', price: 8.50, artType: 'nebula_valkyrie' },
+            { id: 'af-13', expansion: 'aura_fighters', name: 'Maestro de Cien Impactos', element: 'Cinética', rarity: 'rare', price: 8.00, artType: 'hundred_strike_master' },
+            { id: 'af-14', expansion: 'aura_fighters', name: 'Centinela de Eclipse', element: 'Eclipse', rarity: 'rare', price: 9.50, artType: 'eclipse_sentinel' },
+
+            { id: 'af-15', expansion: 'aura_fighters', name: 'Kairo Aura Dorada', element: 'Aura Dorada', rarity: 'epic', price: 28.00, artType: 'golden_aura_kairo' },
+            { id: 'af-16', expansion: 'aura_fighters', name: 'Vexar Pulso Violeta', element: 'Pulso Vacío', rarity: 'epic', price: 30.00, artType: 'violet_pulse_vexar' },
+
+            { id: 'af-17', expansion: 'aura_fighters', name: 'Soberano Supernova', element: 'Supernova', rarity: 'ultra_rare', price: 82.00, artType: 'supernova_sovereign' },
+            { id: 'af-18', expansion: 'aura_fighters', name: 'Cronos Guerrero Astral', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 90.00, artType: 'astral_chrono_fighter' },
+
+            // Top 10 Aura Fighters (8 cartas restantes para completar exactamente 10 en el juego)
+            { id: 'af-19', expansion: 'aura_fighters', name: 'Kairo Instinto Plateado', element: 'Instinto Supremo', rarity: 'top10', price: 1200.00, artType: 'silver_instinct_kairo' },
+            { id: 'af-20', expansion: 'aura_fighters', name: 'Zenon Dios del Multiverso', element: 'Origen Cósmico', rarity: 'top10', price: 1050.00, artType: 'multiverse_zenon' }
+        ];
+
+        // Completamos exactamente las 10 cartas más valiosas combinando los Top 10 de ambas expansiones
+        // y promoviendo las más altas hasta sumar 10 cartas exclusivas Top 10.
+        (function ensureExactTop10Count() {
+            const top10Ids = new Set([
+                'pb-19', 'pb-20', 'af-19', 'af-20',
+                'af-17', 'af-18', 'pb-17', 'pb-18',
+                'af-15', 'pb-15'
+            ]);
+            const top10Prices = {
+                'af-19': 1200.00,
+                'af-20': 1050.00,
+                'pb-19': 850.00,
+                'pb-20': 620.00,
+                'af-18': 540.00,
+                'af-17': 480.00,
+                'pb-18': 410.00,
+                'pb-17': 360.00,
+                'af-15': 295.00,
+                'pb-15': 250.00
+            };
+            CARDS_CATALOG.forEach(card => {
+                if (top10Ids.has(card.id)) {
+                    card.rarity = 'top10';
+                    card.price = top10Prices[card.id];
+                } else if (card.rarity === 'top10') {
+                    card.rarity = 'ultra_rare';
+                    card.price = 85.00;
+                }
+            });
+        })();
+
+        const TOP_10_CARDS = CARDS_CATALOG
+            .filter(c => c.rarity === 'top10')
+            .sort((a, b) => b.price - a.price);
+
+        const CARD_BY_ID = Object.fromEntries(CARDS_CATALOG.map(c => [c.id, c]));
+
+        /**
+         * =====================================================================
+         * GENERADOR DE ILUSTRACIONES SVG DETALLADAS PARA LAS 40 CARTAS
+         * Cada carta tiene su propia ilustración temática integrada en su marco.
+         * =====================================================================
+         */
+        function renderCardIllustrationSVG(card) {
+            const palettes = {
+                spark_fox: ['#facc15', '#f97316', '#fef08a'],
+                sprout_turtle: ['#4ade80', '#15803d', '#bbf7d0'],
+                ember_lizard: ['#fb7185', '#dc2626', '#fde047'],
+                tide_fin: ['#38bdf8', '#0284c7', '#bae6fd'],
+                rock_golem: ['#a8a29e', '#57534e', '#e7e5e4'],
+                breeze_bird: ['#67e8f9', '#0d9488', '#cffafe'],
+                shadow_bat: ['#a78bfa', '#4c1d95', '#ddd6fe'],
+                volt_hare: ['#fde047', '#ca8a04', '#fef9c3'],
+                thorn_viper: ['#22c55e', '#14532d', '#86efac'],
+                ash_wolf: ['#94a3b8', '#334155', '#f8fafc'],
+                storm_phoenix: ['#38bdf8', '#facc15', '#f43f5e'],
+                reef_tortoise: ['#2dd4bf', '#0369a1', '#fde68a'],
+                ancient_stag: ['#86efac', '#166534', '#fef08a'],
+                obsidian_hound: ['#c084fc', '#1e1b4b', '#38bdf8'],
+                volcanic_dragon: ['#facc15', '#c084fc', '#ef4444'],
+                abyss_leviathan: ['#fde047', '#a855f7', '#06b6d4'],
+                prism_titan: ['#f472b6', '#38bdf8', '#fde047'],
+                emerald_chimera: ['#34d399', '#facc15', '#c084fc'],
+                golden_volt_king: ['#fde047', '#f59e0b', '#ffffff'],
+                black_crystal_drake: ['#facc15', '#a855f7', '#f43f5e'],
+
+                novice_monk: ['#fb923c', '#ea580c', '#fed7aa'],
+                fist_burst: ['#60a5fa', '#2563eb', '#dbeafe'],
+                iron_guard: ['#cbd5e1', '#475569', '#f8fafc'],
+                martial_spark: ['#fbbf24', '#d97706', '#fef3c7'],
+                wind_runner: ['#34d399', '#059669', '#d1fae5'],
+                light_lance: ['#fef08a', '#eab308', '#ffffff'],
+                dojo_shadow: ['#818cf8', '#3730a3', '#e0e7ff'],
+                gravity_strike: ['#c084fc', '#6b21a8', '#f3e8ff'],
+                ki_shield: ['#22d3ee', '#0e7490', '#cffafe'],
+                ring_flash: ['#f472b6', '#be185d', '#fce7f3'],
+                star_wave_fighter: ['#38bdf8', '#818cf8', '#fde047'],
+                nebula_valkyrie: ['#e879f9', '#38bdf8', '#fef08a'],
+                hundred_strike_master: ['#fb923c', '#facc15', '#ffffff'],
+                eclipse_sentinel: ['#a855f7', '#0ea5e9', '#fde047'],
+                golden_aura_kairo: ['#fde047', '#c084fc', '#fffbeb'],
+                violet_pulse_vexar: ['#e879f9', '#facc15', '#7e22ce'],
+                supernova_sovereign: ['#facc15', '#f472b6', '#38bdf8'],
+                astral_chrono_fighter: ['#67e8f9', '#c084fc', '#fde047'],
+                silver_instinct_kairo: ['#f8fafc', '#94a3b8', '#fde047'],
+                multiverse_zenon: ['#fde047', '#e879f9', '#22d3ee']
+            };
+
+            const [c1, c2, c3] = palettes[card.artType] || ['#38bdf8', '#818cf8', '#fde047'];
+            const isBeast = card.expansion === 'pocket_beasts';
+            const hash = card.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+            const variant = hash % 4;
+
+            if (isBeast) {
+                return `
+                <svg viewBox="0 0 200 120" class="w-full h-full object-cover" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="bg-${card.id}" cx="50%" cy="45%" r="65%">
+                            <stop offset="0%" stop-color="${c1}" stop-opacity="0.45"/>
+                            <stop offset="70%" stop-color="${c2}" stop-opacity="0.22"/>
+                            <stop offset="100%" stop-color="#090d16" stop-opacity="0.95"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="200" height="120" fill="url(#bg-${card.id})"/>
+                    <circle cx="100" cy="62" r="42" fill="none" stroke="${c1}" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="${variant % 2 === 0 ? '6 4' : 'none'}"/>
+                    ${variant === 0 ? `<polygon points="100,14 112,34 88,34" fill="${c3}" opacity="0.85"/>` : ''}
+                    ${variant === 1 ? `<circle cx="42" cy="28" r="10" fill="${c1}" opacity="0.3"/><circle cx="158" cy="30" r="14" fill="${c2}" opacity="0.3"/>` : ''}
+                    ${variant === 2 ? `<path d="M20 96 Q100 74 180 96" fill="none" stroke="${c3}" stroke-width="2" opacity="0.45"/>` : ''}
+                    ${variant === 3 ? `<polygon points="100,12 152,62 100,110 48,62" fill="none" stroke="${c3}" stroke-width="1.5" opacity="0.4"/>` : ''}
+                    <!-- Cuerpo estilizado de criatura elemental -->
+                    <ellipse cx="100" cy="68" rx="34" ry="26" fill="${c2}" stroke="${c1}" stroke-width="2.5"/>
+                    <ellipse cx="100" cy="72" rx="20" ry="15" fill="${c3}" opacity="0.35"/>
+                    <!-- Cabeza y orejas/cuernos -->
+                    <circle cx="100" cy="42" r="21" fill="${c1}" stroke="#0f172a" stroke-width="2"/>
+                    <polygon points="82,28 74,10 92,22" fill="${c2}" stroke="${c3}" stroke-width="1.5"/>
+                    <polygon points="118,28 126,10 108,22" fill="${c2}" stroke="${c3}" stroke-width="1.5"/>
+                    <!-- Ojos expresivos -->
+                    <circle cx="92" cy="41" r="4.2" fill="#090d16"/>
+                    <circle cx="108" cy="41" r="4.2" fill="#090d16"/>
+                    <circle cx="90.8" cy="39.5" r="1.5" fill="#ffffff"/>
+                    <circle cx="106.8" cy="39.5" r="1.5" fill="#ffffff"/>
+                    <!-- Cola / Aleta energética -->
+                    <path d="M132 72 Q162 56 156 34 Q142 46 132 62" fill="${c1}" stroke="${c3}" stroke-width="1.8"/>
+                    <path d="M68 72 Q42 64 46 44 Q58 54 68 64" fill="${c2}" stroke="${c1}" stroke-width="1.5"/>
+                </svg>`;
+            }
+
+            // Ilustración de Guerrero Cósmico de Artes Marciales (Aura Fighters)
+            return `
+            <svg viewBox="0 0 200 120" class="w-full h-full object-cover" aria-hidden="true">
+                <defs>
+                    <radialGradient id="aura-${card.id}" cx="50%" cy="50%" r="65%">
+                        <stop offset="0%" stop-color="${c3}" stop-opacity="0.5"/>
+                        <stop offset="55%" stop-color="${c1}" stop-opacity="0.32"/>
+                        <stop offset="100%" stop-color="#060913" stop-opacity="0.96"/>
+                    </radialGradient>
+                </defs>
+                <rect width="200" height="120" fill="url(#aura-${card.id})"/>
+                <!-- Ondas de aura -->
+                <path d="M55 104 Q42 56 76 22 Q100 8 124 22 Q158 56 145 104" fill="none" stroke="${c1}" stroke-width="3" opacity="0.65"/>
+                <path d="M66 104 Q56 62 82 32 Q100 18 118 32 Q144 62 134 104" fill="none" stroke="${c3}" stroke-width="2" stroke-dasharray="5 3" opacity="0.8"/>
+                <!-- Destello marcial -->
+                <polygon points="100,10 105,22 117,22 107,29 111,41 100,34 89,41 93,29 83,22 95,22" fill="${c3}" opacity="0.9"/>
+                <!-- Torso y hombreras de combate -->
+                <polygon points="74,56 126,56 118,98 82,98" fill="${c2}" stroke="${c1}" stroke-width="2"/>
+                <polygon points="62,54 78,50 78,66 64,64" fill="${c1}" stroke="${c3}" stroke-width="1.5"/>
+                <polygon points="138,54 122,50 122,66 136,64" fill="${c1}" stroke="${c3}" stroke-width="1.5"/>
+                <!-- Cabeza y cabello/cresta de energía -->
+                <circle cx="100" cy="39" r="13" fill="#fde68a" stroke="#0f172a" stroke-width="1.8"/>
+                <polygon points="86,34 74,20 92,26 98,12 106,26 126,20 114,34" fill="${c1}" stroke="${c3}" stroke-width="1.4"/>
+                <!-- Mirada decidida -->
+                <line x1="92" y1="38" x2="97" y2="40" stroke="#090d16" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="108" y1="38" x2="103" y2="40" stroke="#090d16" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        /**
+         * =====================================================================
+         * RENDERIZADOR DE CARTA COMPLETA (FRENTE Y DORSO)
+         * Aplica:
+         * - 5 estilos fijos en Comunes (commonStyle 0..4)
+         * - Marco ornamental elaborado en Raras
+         * - Brillo animado con paleta violeta y amarilla en Épicas
+         * - Efectos holográficos y dorados en Ultra Raras y Top 10
+         * =====================================================================
+         */
+        function getCardFrameClass(card) {
+            if (card.rarity === 'common') {
+                return `common-style-${card.commonStyle % 5}`;
+            }
+            if (card.rarity === 'rare') {
+                return 'rare-ornamental-frame';
+            }
+            if (card.rarity === 'epic') {
+                return 'epic-va-frame epic-glow-card';
+            }
+            if (card.rarity === 'ultra_rare') {
+                return 'ultra-rare-frame';
+            }
+            return 'top10-gold-frame p-[2px]';
+        }
+
+        function renderCardFrontHTML(card, options = {}) {
+            const { ownedCount = null, sellButtonHandler = null, showTop10Tag = true } = options;
+            const rarityInfo = RARITY_CONFIG[card.rarity];
+            const expansionName = card.expansion === 'pocket_beasts' ? 'Pocket Beasts' : 'Aura Fighters';
+            const frameClass = getCardFrameClass(card);
+            const isTop10 = card.rarity === 'top10';
+
+            const innerContent = `
+                <div class="h-full w-full rounded-[14px] ${isTop10 ? 'bg-slate-950/95' : ''} p-3 flex flex-col justify-between relative overflow-hidden">
+                    <!-- Brillo animado violeta y amarillo en cartas Épicas -->
+                    ${card.rarity === 'epic' ? `<div class="pointer-events-none absolute inset-0 w-1/2 h-full epic-shine-sweep z-20"></div>` : ''}
+
+                    <!-- Efecto holográfico en Ultra Raras y Top 10 -->
+                    ${(card.rarity === 'ultra_rare' || isTop10) ? `<div class="pointer-events-none absolute inset-0 holo-overlay opacity-75 z-10 mix-blend-screen"></div>` : ''}
+
+                    <!-- Encabezado de la carta -->
+                    <div class="relative z-20 flex items-start justify-between gap-1.5">
+                        <div class="min-w-0">
+                            <span class="block text-[9px] uppercase tracking-wider font-extrabold text-slate-300/80 truncate">
+                                ${expansionName} · ${card.element}
+                            </span>
+                            <h4 class="text-xs sm:text-sm font-black text-white leading-tight truncate" title="${escapeHTML(card.name)}">
+                                ${escapeHTML(card.name)}
+                            </h4>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full border ${rarityInfo.badgeClass}">
+                            ${rarityInfo.label}
+                        </span>
+                    </div>
+
+                    <!-- Marco de ilustración SVG -->
+                    <div class="relative z-20 my-2.5 h-28 sm:h-32 w-full rounded-xl overflow-hidden border ${
+                        card.rarity === 'rare' ? 'border-amber-400/70 ring-2 ring-sky-400/30'
+                        : card.rarity === 'epic' ? 'border-yellow-300/80 ring-2 ring-purple-500/50'
+                        : isTop10 ? 'border-amber-300'
+                        : 'border-white/15'
+                    } bg-slate-950/80">
+                        ${renderCardIllustrationSVG(card)}
+                        ${isTop10 && showTop10Tag ? `
+                            <span class="absolute top-1.5 left-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 shadow">
+                                TOP 10
+                            </span>
+                        ` : ''}
+                        ${card.rarity === 'common' ? `
+                            <span class="absolute bottom-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-950/75 text-slate-300 border border-white/10">
+                                Marco #${(card.commonStyle % 5) + 1}
+                            </span>
+                        ` : ''}
+                    </div>
+
+                    <!-- Pie con precio en USD y acciones -->
+                    <div class="relative z-20 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-[9px] uppercase font-bold text-slate-400">Valor</span>
+                            <span class="text-sm font-black ${isTop10 ? 'text-amber-300' : 'text-emerald-400'}">
+                                $${card.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            ${ownedCount !== null ? `
+                                <span class="text-[10px] font-black px-2 py-1 rounded-lg bg-slate-950/80 text-slate-200 border border-white/15">
+                                    x${ownedCount}
+                                </span>
+                            ` : ''}
+                            ${sellButtonHandler ? `
+                                <button onclick="${sellButtonHandler}" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                                    Vender
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return `<div class="rounded-2xl ${frameClass} h-full">${innerContent}</div>`;
+        }
+
+        function renderCardBackHTML(card) {
+            const isBeast = card.expansion === 'pocket_beasts';
+            return `
+                <div class="h-full w-full rounded-2xl bg-gradient-to-br ${
+                    isBeast ? 'from-emerald-900 via-slate-900 to-teal-950 border-emerald-400/50'
+                    : 'from-indigo-900 via-slate-900 to-fuchsia-950 border-fuchsia-400/50'
+                } border-2 p-4 flex flex-col items-center justify-center text-center gap-2 shadow-xl cursor-pointer select-none">
+                    <div class="w-12 h-12 rounded-full bg-slate-950/80 border border-amber-300/50 flex items-center justify-center text-amber-300 font-black text-base">
+                        ST
+                    </div>
+                    <span class="text-xs font-black text-white">Tocar para revelar</span>
+                    <span class="text-[10px] font-semibold text-slate-300">
+                        ${isBeast ? 'Pocket Beasts' : 'Aura Fighters'}
+                    </span>
+                </div>
+            `;
+        }
+
+        /**
+         * =====================================================================
+         * ESTADO DEL JUEGO Y PERSISTENCIA EN LOCALSTORAGE
+         * =====================================================================
+         */
+        const STORAGE_KEY = 'santi_tcg_pocket_aura_v1';
+        const INITIAL_BALANCE = 25.00;
+        const MIN_PACK_PRICE = Math.min(...Object.values(EXPANSIONS).map(e => e.price));
+
+        // El Ranking Online arranca vacío de momento sin jugadores ficticios ni bots precargados.
+        const GLOBAL_ONLINE_PLAYERS = [];
+
+        function createDefaultState() {
+            return {
+                balance: INITIAL_BALANCE,
+                packsOpened: 0,
+                pityCounter: 0, // 0 a 49; al llegar a 50 garantiza una carta Top 10 y reinicia a 0
+                album: {}, // { [cardId]: count }
+                playerName: 'Santi',
+                activeTab: 'sobres',
+                albumFilter: 'all',
+                rankingMode: 'online',
+                rankingMetric: 'netWorth',
+                onlineRecords: [],
+                localRecords: [],
+                pendingSyncQueue: [],
+                lastSyncLabel: 'Sin sincronizar',
+                trades: []
+            };
+        }
+
+        let gameState = createDefaultState();
+        let currentPull = null; // { expansionId, cards: [...], flipped: [...], guaranteedTop10: boolean }
+        let selectedTradeOfferedIds = [];
+        let selectedTradeRequestedIds = [];
+
+        function loadGameState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    gameState = createDefaultState();
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                gameState = {
+                    ...createDefaultState(),
+                    ...parsed,
+                    album: parsed && typeof parsed.album === 'object' && parsed.album !== null ? parsed.album : {},
+                    onlineRecords: Array.isArray(parsed?.onlineRecords) ? parsed.onlineRecords : [],
+                    localRecords: Array.isArray(parsed?.localRecords) ? parsed.localRecords : [],
+                    pendingSyncQueue: Array.isArray(parsed?.pendingSyncQueue) ? parsed.pendingSyncQueue : [],
+                    trades: Array.isArray(parsed?.trades) ? parsed.trades : []
+                };
+            } catch (err) {
+                console.error('Error al cargar estado:', err);
+                gameState = createDefaultState();
+            }
+        }
+
+        function saveGameState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+            } catch (err) {
+                console.error('Error al guardar estado:', err);
+            }
+        }
+
+        /**
+         * =====================================================================
+         * LÓGICA DE APERTURA DE SOBRES (5 CARTAS + GARANTÍA CADA 50 SOBRES)
+         * =====================================================================
+         */
+        function pickWeightedCard(expansionId, allowedRarities = null) {
+            const pool = CARDS_CATALOG.filter(c => {
+                if (c.expansion !== expansionId) return false;
+                if (allowedRarities && !allowedRarities.includes(c.rarity)) return false;
+                return true;
+            });
+            const fallbackPool = pool.length ? pool : CARDS_CATALOG.filter(c => c.expansion === expansionId);
+            const totalWeight = fallbackPool.reduce((sum, c) => sum + RARITY_CONFIG[c.rarity].weight, 0);
+            let roll = Math.random() * totalWeight;
+
+            for (const card of fallbackPool) {
+                roll -= RARITY_CONFIG[card.rarity].weight;
+                if (roll <= 0) return card;
+            }
+            return fallbackPool[fallbackPool.length - 1];
+        }
+
+        function pickGuaranteedTop10ForExpansion(expansionId) {
+            const expTop10 = TOP_10_CARDS.filter(c => c.expansion === expansionId);
+            const source = expTop10.length ? expTop10 : TOP_10_CARDS;
+            return source[Math.floor(Math.random() * source.length)];
+        }
+
+        function hasAnyAlbumCards() {
+            return Object.values(gameState.album).some(count => count > 0);
+        }
+
+        function buyAndOpenPack(expansionId) {
+            const expansion = EXPANSIONS[expansionId];
+            if (!expansion) return;
+
+            if (gameState.balance + 1e-9 < expansion.price) {
+                showToast(`Saldo insuficiente para abrir ${expansion.name} ($${expansion.price.toFixed(2)}).`, 'error');
+                updateBankruptBanner();
+                return;
+            }
+
+            // Descontar precio del sobre (única forma de gastar saldo en sobres)
+            gameState.balance = Number((gameState.balance - expansion.price).toFixed(2));
+            gameState.packsOpened += 1;
+            gameState.pityCounter += 1;
+
+            let guaranteedTop10 = false;
+            const drawnCards = [];
+
+            // Verificar garantía cada 50 sobres abiertos
+            if (gameState.pityCounter >= 50) {
+                guaranteedTop10 = true;
+                gameState.pityCounter = 0;
+                const slotIndex = Math.floor(Math.random() * 5);
+                for (let i = 0; i < 5; i++) {
+                    if (i === slotIndex) {
+                        drawnCards.push(pickGuaranteedTop10ForExpansion(expansionId));
+                    } else {
+                        drawnCards.push(pickWeightedCard(expansionId));
+                    }
+                }
+            } else {
+                for (let i = 0; i < 5; i++) {
+                    drawnCards.push(pickWeightedCard(expansionId));
+                }
+            }
+
+            currentPull = {
+                expansionId,
+                cards: drawnCards,
+                flipped: [false, false, false, false, false],
+                guaranteedTop10,
+                resolved: false
+            };
+
+            saveGameState();
+            updateHUD();
+            AudioEngine.playPackOpen();
+
+            // Mostrar animación de rasgado antes de revelar las 5 cartas
+            const emptyState = document.getElementById('stage-empty-state');
+            const grid = document.getElementById('pull-cards-grid');
+            const actions = document.getElementById('stage-actions');
+            const tearAnim = document.getElementById('pack-tear-animation');
+            const tearVisual = document.getElementById('tear-pack-visual');
+
+            emptyState.classList.add('hidden');
+            actions.classList.add('hidden');
+            grid.innerHTML = '';
+
+            tearVisual.className = `w-28 h-40 rounded-2xl border-2 border-white/80 flex items-center justify-center font-black text-xs shadow-2xl pack-opening-anim ${
+                expansionId === 'pocket_beasts'
+                    ? 'bg-gradient-to-br from-emerald-400 via-teal-600 to-slate-950 text-white'
+                    : 'bg-gradient-to-br from-cyan-400 via-fuchsia-600 to-indigo-950 text-white'
+            }`;
+            tearVisual.textContent = expansionId === 'pocket_beasts' ? 'POCKET BEASTS' : 'AURA FIGHTERS';
+            tearAnim.classList.remove('hidden');
+
+            setTimeout(() => {
+                tearAnim.classList.add('hidden');
+                renderCurrentPull();
+            }, 620);
+        }
+
+        function renderCurrentPull() {
+            if (!currentPull) return;
+            const expansion = EXPANSIONS[currentPull.expansionId];
+            const grid = document.getElementById('pull-cards-grid');
+            const actions = document.getElementById('stage-actions');
+            const stageTitle = document.getElementById('stage-title');
+            const stageSubtitle = document.getElementById('stage-subtitle');
+            const pityBadge = document.getElementById('stage-pity-badge');
+
+            stageTitle.textContent = `${expansion.name} — 5 Cartas`;
+            stageSubtitle.textContent = currentPull.resolved
+                ? 'Esta tirada ya fue procesada. Podés abrir otro sobre o revisar tu Álbum.'
+                : 'Tocá cada carta para voltearla. Al terminar podés vender las 5 cartas o guardarlas en tu álbum.';
+
+            if (currentPull.guaranteedTop10) {
+                pityBadge.classList.remove('hidden');
+            } else {
+                pityBadge.classList.add('hidden');
+            }
+
+            const totalPullValue = currentPull.cards.reduce((sum, c) => sum + c.price, 0);
+            document.getElementById('btn-sell-pull').textContent = `Vender tirada ($${totalPullValue.toFixed(2)})`;
+            document.getElementById('btn-sell-pull').disabled = currentPull.resolved;
+            document.getElementById('btn-keep-pull').disabled = currentPull.resolved;
+
+            if (currentPull.resolved) {
+                document.getElementById('btn-sell-pull').classList.add('opacity-40', 'cursor-not-allowed');
+                document.getElementById('btn-keep-pull').classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                document.getElementById('btn-sell-pull').classList.remove('opacity-40', 'cursor-not-allowed');
+                document.getElementById('btn-keep-pull').classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+
+            actions.classList.remove('hidden');
+            actions.classList.add('flex');
+
+            grid.innerHTML = currentPull.cards.map((card, idx) => {
+                const isFlipped = currentPull.flipped[idx];
+                return `
+                    <div class="perspective-1200 h-[310px]" onclick="flipPullCard(${idx})">
+                        <div id="pull-card-3d-${idx}" class="card-3d relative w-full h-full ${isFlipped ? 'is-flipped' : ''}">
+                            <div class="card-face card-back absolute inset-0">
+                                ${renderCardBackHTML(card)}
+                            </div>
+                            <div class="card-face card-front absolute inset-0">
+                                ${renderCardFrontHTML(card)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function flipPullCard(index) {
+            if (!currentPull || index < 0 || index >= currentPull.cards.length) return;
+            if (!currentPull.flipped[index]) {
+                currentPull.flipped[index] = true;
+                const el = document.getElementById(`pull-card-3d-${index}`);
+                if (el) el.classList.add('is-flipped');
+                AudioEngine.playFlip(currentPull.cards[index].rarity);
+            }
+        }
+
+        function flipAllPackCards() {
+            if (!currentPull) return;
+            currentPull.cards.forEach((card, idx) => {
+                if (!currentPull.flipped[idx]) {
+                    currentPull.flipped[idx] = true;
+                    const el = document.getElementById(`pull-card-3d-${idx}`);
+                    if (el) el.classList.add('is-flipped');
+                }
+            });
+            const highest = currentPull.cards.some(c => c.rarity === 'top10') ? 'top10'
+                : currentPull.cards.some(c => c.rarity === 'ultra_rare') ? 'ultra_rare'
+                : currentPull.cards.some(c => c.rarity === 'epic') ? 'epic'
+                : currentPull.cards.some(c => c.rarity === 'rare') ? 'rare' : 'common';
+            AudioEngine.playFlip(highest);
+        }
+
+        function sellCurrentPull() {
+            if (!currentPull || currentPull.resolved) return;
+            const totalValue = Number(currentPull.cards.reduce((sum, c) => sum + c.price, 0).toFixed(2));
+            gameState.balance = Number((gameState.balance + totalValue).toFixed(2));
+            currentPull.resolved = true;
+            currentPull.flipped = [true, true, true, true, true];
+
+            saveGameState();
+            updateHUD();
+            renderCurrentPull();
+            AudioEngine.playCoin();
+            showToast(`Vendiste las 5 cartas de la tirada por +$${totalValue.toFixed(2)} USD.`, 'success');
+        }
+
+        function keepCurrentPullInAlbum() {
+            if (!currentPull || currentPull.resolved) return;
+            currentPull.cards.forEach(card => {
+                gameState.album[card.id] = (gameState.album[card.id] || 0) + 1;
+            });
+            currentPull.resolved = true;
+            currentPull.flipped = [true, true, true, true, true];
+
+            saveGameState();
+            updateHUD();
+            renderCurrentPull();
+            AudioEngine.playCoin();
+            showToast('Las 5 cartas se agregaron a tu Álbum.', 'success');
+        }
+
+        /**
+         * =====================================================================
+         * ÁLBUM Y VENTA DE CARTAS (ÚNICA FUENTE DE INGRESOS TRAS EL INICIO)
+         * =====================================================================
+         */
+        function setAlbumFilter(filterKey) {
+            gameState.albumFilter = filterKey;
+            saveGameState();
+            document.querySelectorAll('.album-filter-btn').forEach(btn => {
+                const active = btn.dataset.albumFilter === filterKey;
+                btn.className = active
+                    ? 'album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950'
+                    : 'album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800';
+            });
+            renderAlbumView();
+        }
+
+        function sellSingleAlbumCard(cardId) {
+            const card = CARD_BY_ID[cardId];
+            const count = gameState.album[cardId] || 0;
+            if (!card || count <= 0) return;
+
+            gameState.album[cardId] = count - 1;
+            if (gameState.album[cardId] === 0) {
+                delete gameState.album[cardId];
+            }
+            gameState.balance = Number((gameState.balance + card.price).toFixed(2));
+
+            saveGameState();
+            updateHUD();
+            renderAlbumView();
+            AudioEngine.playCoin();
+            showToast(`Vendiste "${card.name}" por +$${card.price.toFixed(2)} USD.`, 'success');
+        }
+
+        function sellAllDuplicates() {
+            let totalEarned = 0;
+            let totalSoldCount = 0;
+
+            CARDS_CATALOG.forEach(card => {
+                const owned = gameState.album[card.id] || 0;
+                if (owned > 1) {
+                    const dupes = owned - 1;
+                    totalSoldCount += dupes;
+                    totalEarned += dupes * card.price;
+                    gameState.album[card.id] = 1;
+                }
+            });
+
+            if (totalSoldCount === 0) {
+                showToast('No tenés cartas repetidas para vender.', 'info');
+                return;
+            }
+
+            totalEarned = Number(totalEarned.toFixed(2));
+            gameState.balance = Number((gameState.balance + totalEarned).toFixed(2));
+
+            saveGameState();
+            updateHUD();
+            renderAlbumView();
+            AudioEngine.playCoin();
+            showToast(`Vendiste ${totalSoldCount} carta(s) repetida(s) por +$${totalEarned.toFixed(2)} USD.`, 'success');
+        }
+
+        function renderAlbumView() {
+            const grid = document.getElementById('album-cards-grid');
+            if (!grid) return;
+
+            let albumValue = 0;
+            let dupesCount = 0;
+            let dupesValue = 0;
+
+            CARDS_CATALOG.forEach(card => {
+                const owned = gameState.album[card.id] || 0;
+                albumValue += owned * card.price;
+                if (owned > 1) {
+                    const d = owned - 1;
+                    dupesCount += d;
+                    dupesValue += d * card.price;
+                }
+            });
+
+            document.getElementById('album-total-value').textContent = `$${albumValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('album-dupes-value').textContent = `${dupesCount} ($${dupesValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
+            document.getElementById('btn-sell-all-dupes').disabled = dupesCount === 0;
+
+            const filter = gameState.albumFilter;
+            const filteredCards = CARDS_CATALOG.filter(card => {
+                const owned = gameState.album[card.id] || 0;
+                if (filter === 'owned') return owned > 0;
+                if (filter === 'pocket_beasts') return card.expansion === 'pocket_beasts';
+                if (filter === 'aura_fighters') return card.expansion === 'aura_fighters';
+                if (filter === 'top10') return card.rarity === 'top10';
+                return true;
+            });
+
+            grid.innerHTML = filteredCards.map(card => {
+                const owned = gameState.album[card.id] || 0;
+                if (owned > 0) {
+                    return `
+                        <div class="h-[315px]">
+                            ${renderCardFrontHTML(card, {
+                                ownedCount: owned,
+                                sellButtonHandler: `sellSingleAlbumCard('${card.id}')`
+                            })}
+                        </div>
+                    `;
+                }
+
+                // Espacio vacío / no obtenida en el álbum
+                return `
+                    <div class="h-[315px] rounded-2xl bg-slate-900/45 border border-dashed border-slate-800 p-4 flex flex-col items-center justify-center text-center gap-2 opacity-75">
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                            ${RARITY_CONFIG[card.rarity].label}
+                        </span>
+                        <h4 class="text-sm font-extrabold text-slate-400">${escapeHTML(card.name)}</h4>
+                        <p class="text-[11px] text-slate-500">
+                            ${card.expansion === 'pocket_beasts' ? 'Pocket Beasts' : 'Aura Fighters'} · $${card.price.toFixed(2)}
+                        </p>
+                        <span class="mt-1 text-[10px] font-bold text-slate-500">Aún no obtenida</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * =====================================================================
+         * VISTA TOP 10 (LAS 10 CARTAS MÁS VALIOSAS + GARANTÍA CADA 50 SOBRES)
+         * =====================================================================
+         */
+        function renderTop10View() {
+            const grid = document.getElementById('top10-cards-grid');
+            if (!grid) return;
+
+            const unlockedCount = TOP_10_CARDS.filter(c => (gameState.album[c.id] || 0) > 0).length;
+            const remainingForGuarantee = Math.max(1, 50 - gameState.pityCounter);
+            const pct = Math.min(100, (gameState.pityCounter / 50) * 100);
+
+            document.getElementById('top10-pity-label').textContent = `${gameState.pityCounter} / 50 sobres`;
+            document.getElementById('top10-pity-bar').style.width = `${pct}%`;
+            document.getElementById('top10-unlocked-label').textContent = `${unlockedCount} de 10`;
+            document.getElementById('top10-remaining-label').textContent = `Garantía en ${remainingForGuarantee} sobre(s)`;
+
+            grid.innerHTML = TOP_10_CARDS.map((card, idx) => {
+                const owned = gameState.album[card.id] || 0;
+                return `
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-black text-amber-300">#${idx + 1} del Juego</span>
+                            <span class="text-[11px] font-bold ${owned > 0 ? 'text-emerald-400' : 'text-slate-500'}">
+                                ${owned > 0 ? `En álbum (x${owned})` : 'No obtenida'}
+                            </span>
+                        </div>
+                        <div class="h-[315px] ${owned === 0 ? 'opacity-65 grayscale-[35%]' : ''}">
+                            ${renderCardFrontHTML(card, {
+                                ownedCount: owned > 0 ? owned : null,
+                                sellButtonHandler: owned > 0 ? `sellSingleAlbumCard('${card.id}')` : null
+                            })}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * =====================================================================
+         * RANKING HÍBRIDO ONLINE / OFFLINE
+         * - El ranking online arranca vacío de momento sin jugadores ficticios.
+         * - Soporta adaptador remoto opcional: window.TCG_RANKING_REMOTE_ADAPTER
+         * - Si no hay adaptador o no hay conexión, guarda en cola pendiente.
+         * =====================================================================
+         */
+        function hasRemoteAdapter() {
+            return Boolean(
+                window.TCG_RANKING_REMOTE_ADAPTER &&
+                typeof window.TCG_RANKING_REMOTE_ADAPTER.pushRecord === 'function'
+            );
+        }
+
+        function computePlayerStats() {
+            let albumVal = 0;
+            let top10Count = 0;
+
+            CARDS_CATALOG.forEach(card => {
+                const count = gameState.album[card.id] || 0;
+                albumVal += count * card.price;
+                if (card.rarity === 'top10') {
+                    top10Count += count;
+                }
+            });
+
+            const netWorth = Number((gameState.balance + albumVal).toFixed(2));
+            return {
+                name: (gameState.playerName || 'Santi').trim() || 'Santi',
+                netWorth,
+                top10Count,
+                packsOpened: gameState.packsOpened,
+                updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+        }
+
+        function savePlayerName() {
+            const input = document.getElementById('player-name-input');
+            const cleanName = (input.value || '').trim().slice(0, 20);
+            if (!cleanName) {
+                showToast('Ingresá un nombre válido para el ranking.', 'error');
+                return;
+            }
+            gameState.playerName = cleanName;
+            input.value = cleanName;
+            saveGameState();
+            renderRankingView();
+            AudioEngine.playCoin();
+            showToast(`Nombre actualizado a "${cleanName}".`, 'success');
+        }
+
+        function setRankingMode(mode) {
+            gameState.rankingMode = mode === 'offline' ? 'offline' : 'online';
+            saveGameState();
+            updateRankingModeButtons();
+            renderRankingView();
+        }
+
+        function setRankingMetric(metric) {
+            gameState.rankingMetric = metric;
+            saveGameState();
+            renderRankingView();
+        }
+
+        function updateRankingModeButtons() {
+            const onlineBtn = document.getElementById('btn-mode-online');
+            const offlineBtn = document.getElementById('btn-mode-offline');
+            if (!onlineBtn || !offlineBtn) return;
+
+            if (gameState.rankingMode === 'online') {
+                onlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-cyan-400 text-slate-950 transition';
+                offlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+            } else {
+                offlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition';
+                onlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+            }
+        }
+
+        function upsertLocalRecord(stats, statusText = 'Local') {
+            const idx = gameState.localRecords.findIndex(r => r.name.toLowerCase() === stats.name.toLowerCase());
+            const item = { ...stats, statusText };
+            if (idx >= 0) {
+                gameState.localRecords[idx] = item;
+            } else {
+                gameState.localRecords.push(item);
+            }
+        }
+
+        function upsertOnlineRecord(stats, statusText = 'Sincronizado') {
+            const idx = gameState.onlineRecords.findIndex(r => r.name.toLowerCase() === stats.name.toLowerCase());
+            const item = { ...stats, statusText };
+            if (idx >= 0) {
+                gameState.onlineRecords[idx] = item;
+            } else {
+                gameState.onlineRecords.push(item);
+            }
+        }
+
+        async function publishMyRecord() {
+            const stats = computePlayerStats();
+            upsertLocalRecord(stats, 'Guardado local');
+
+            const payload = {
+                ...stats,
+                queuedAt: new Date().toISOString()
+            };
+
+            if (navigator.onLine && hasRemoteAdapter()) {
+                try {
+                    await window.TCG_RANKING_REMOTE_ADAPTER.pushRecord(payload);
+                    upsertOnlineRecord(stats, 'Online');
+                    gameState.lastSyncLabel = `Sincronizado ${stats.updatedAt}`;
+                    saveGameState();
+                    updateHUD();
+                    renderRankingView();
+                    AudioEngine.playCoin();
+                    showToast(`Récord de ${stats.name} publicado en el ranking online.`, 'success');
+                } catch (err) {
+                    gameState.pendingSyncQueue.push(payload);
+                    upsertOnlineRecord(stats, 'En cola');
+                    saveGameState();
+                    updateHUD();
+                    renderRankingView();
+                    showToast('No se pudo contactar al servidor; envío agregado a la cola pendiente.', 'info');
+                }
+            } else {
+                gameState.pendingSyncQueue.push(payload);
+                upsertOnlineRecord(stats, !navigator.onLine ? 'Pendiente (Offline)' : 'Pendiente (Sin servidor)');
+                saveGameState();
+                updateHUD();
+                renderRankingView();
+                AudioEngine.playCoin();
+                showToast(
+                    !navigator.onLine
+                        ? 'Sin conexión: el envío quedó en la cola pendiente y guardado en local.'
+                        : 'Sin servidor online conectado: envío agregado a la cola pendiente.',
+                    'info'
+                );
+            }
+        }
+
+        function saveLocalSnapshot() {
+            const stats = computePlayerStats();
+            upsertLocalRecord(stats, 'Snapshot local');
+            saveGameState();
+            renderRankingView();
+            AudioEngine.playCoin();
+            showToast(`Snapshot local guardado para "${stats.name}".`, 'success');
+        }
+
+        async function syncPendingRankingQueue() {
+            if (!navigator.onLine) {
+                showToast('No tenés conexión a internet para sincronizar.', 'error');
+                return;
+            }
+            if (!hasRemoteAdapter()) {
+                showToast('No hay adaptador de servidor remoto configurado (window.TCG_RANKING_REMOTE_ADAPTER). Los envíos siguen en cola pendiente.', 'info');
+                renderRankingView();
+                return;
+            }
+            if (!gameState.pendingSyncQueue.length) {
+                showToast('No hay envíos pendientes por sincronizar.', 'info');
+                return;
+            }
+
+            const batch = [...gameState.pendingSyncQueue];
+            for (const item of batch) {
+                await window.TCG_RANKING_REMOTE_ADAPTER.pushRecord(item);
+                upsertOnlineRecord(item, 'Online');
+            }
+            gameState.pendingSyncQueue = [];
+            gameState.lastSyncLabel = `Sincronizado ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            saveGameState();
+            updateHUD();
+            renderRankingView();
+            AudioEngine.playCoin();
+            showToast(`Se sincronizaron ${batch.length} registro(s) pendientes.`, 'success');
+        }
+
+        function updateConnectionPill() {
+            const pill = document.getElementById('connection-status-pill');
+            if (!pill) return;
+            if (navigator.onLine) {
+                pill.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+                pill.textContent = hasRemoteAdapter() ? 'Online · Servidor conectado' : 'Online · Sin servidor externo';
+            } else {
+                pill.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35';
+                pill.textContent = 'Offline · Modo local';
+            }
+        }
+
+        function renderRankingView() {
+            updateConnectionPill();
+            updateRankingModeButtons();
+
+            const nameInput = document.getElementById('player-name-input');
+            if (nameInput && document.activeElement !== nameInput) {
+                nameInput.value = gameState.playerName;
+            }
+
+            const metricSelect = document.getElementById('ranking-metric-select');
+            if (metricSelect) {
+                metricSelect.value = gameState.rankingMetric;
+            }
+
+            document.getElementById('sync-queue-count').textContent = String(gameState.pendingSyncQueue.length);
+
+            const stats = computePlayerStats();
+            const tbody = document.getElementById('ranking-table-body');
+            if (!tbody) return;
+
+            let rows = [];
+            if (gameState.rankingMode === 'offline') {
+                const others = gameState.localRecords.filter(r => r.name.toLowerCase() !== stats.name.toLowerCase());
+                rows = [
+                    ...others.map(r => ({ ...r, isCurrent: false })),
+                    {
+                        ...stats,
+                        statusText: gameState.pendingSyncQueue.length > 0 ? 'Actual · Cola pendiente' : 'Actual · Local',
+                        isCurrent: true
+                    }
+                ];
+            } else {
+                // El ranking online arranca vacío de momento sin jugadores ficticios ni bots precargados.
+                // Solo muestra registros confirmados si existe un adaptador remoto conectado.
+                const synced = hasRemoteAdapter()
+                    ? gameState.onlineRecords.filter(r => r.statusText === 'Online')
+                    : [];
+                rows = [
+                    ...GLOBAL_ONLINE_PLAYERS,
+                    ...synced.map(r => ({ ...r, isCurrent: r.name.toLowerCase() === stats.name.toLowerCase() }))
+                ];
+            }
+
+            const metric = gameState.rankingMetric;
+            rows.sort((a, b) => {
+                if (metric === 'top10') {
+                    return (b.top10Count - a.top10Count) || (b.netWorth - a.netWorth);
+                }
+                if (metric === 'packs') {
+                    return (b.packsOpened - a.packsOpened) || (b.netWorth - a.netWorth);
+                }
+                return (b.netWorth - a.netWorth) || (b.top10Count - a.top10Count);
+            });
+
+            if (rows.length === 0) {
+                const queueInfo = gameState.pendingSyncQueue.length > 0
+                    ? `<div class="mt-2 inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                        Envíos en cola pendiente: ${gameState.pendingSyncQueue.length} (${escapeHTML(stats.name)} · $${stats.netWorth.toFixed(2)})
+                    </div>`
+                    : '';
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 px-4 text-center">
+                            <div class="max-w-lg mx-auto space-y-1.5">
+                                <p class="text-sm font-black text-slate-200">El ranking online está vacío de momento.</p>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    No hay jugadores ficticios ni bots precargados. Al pulsar <strong>Publicar récord</strong>, tu puntaje queda en la cola pendiente hasta conectar un servidor real o podés pasar a <strong>Offline (Local)</strong> para guardar snapshots en este dispositivo.
+                                </p>
+                                ${queueInfo}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((row, index) => `
+                <tr class="${row.isCurrent ? 'bg-amber-400/10' : 'hover:bg-slate-800/40'} transition">
+                    <td class="py-3.5 px-4 font-black text-amber-300">#${index + 1}</td>
+                    <td class="py-3.5 px-4 font-extrabold text-white">
+                        ${escapeHTML(row.name)}
+                        ${row.isCurrent ? '<span class="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">VOS</span>' : ''}
+                    </td>
+                    <td class="py-3.5 px-4 font-black text-emerald-400">$${Number(row.netWorth).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-200">${row.top10Count}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-200">${row.packsOpened}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">
+                            ${escapeHTML(row.statusText || 'Local')}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * =====================================================================
+         * SISTEMA DE INTERCAMBIOS ENTRE JUGADORES
+         * Soporta flujo local completo, simulación de oferta entrante y hook
+         * remoto opcional en window.TCG_TRADE_REMOTE_ADAPTER.
+         * =====================================================================
+         */
+        function hasTradeRemoteAdapter() {
+            return Boolean(
+                window.TCG_TRADE_REMOTE_ADAPTER &&
+                typeof window.TCG_TRADE_REMOTE_ADAPTER.createTrade === 'function'
+            );
+        }
+
+        function getAvailableCopiesForTrade(cardId) {
+            const totalOwned = gameState.album[cardId] || 0;
+            const lockedInOutgoing = gameState.trades
+                .filter(t => t.direction === 'outgoing' && t.status === 'pending')
+                .reduce((acc, t) => acc + (t.offeredCardIds || []).filter(id => id === cardId).length, 0);
+            return Math.max(0, totalOwned - lockedInOutgoing);
+        }
+
+        function toggleTradeOfferedCard(cardId) {
+            const available = getAvailableCopiesForTrade(cardId);
+            const currentSelected = selectedTradeOfferedIds.filter(id => id === cardId).length;
+            if (currentSelected > 0) {
+                const idx = selectedTradeOfferedIds.indexOf(cardId);
+                selectedTradeOfferedIds.splice(idx, 1);
+            } else {
+                if (selectedTradeOfferedIds.length >= 3) {
+                    showToast('Podés ofrecer hasta 3 cartas por intercambio.', 'info');
+                    return;
+                }
+                if (available <= 0) {
+                    showToast('No tenés copias disponibles para ofrecer de esta carta.', 'error');
+                    return;
+                }
+                selectedTradeOfferedIds.push(cardId);
+            }
+            renderTradesView();
+        }
+
+        function toggleTradeRequestedCard(cardId) {
+            const idx = selectedTradeRequestedIds.indexOf(cardId);
+            if (idx >= 0) {
+                selectedTradeRequestedIds.splice(idx, 1);
+            } else {
+                if (selectedTradeRequestedIds.length >= 3) {
+                    showToast('Podés solicitar hasta 3 cartas por intercambio.', 'info');
+                    return;
+                }
+                selectedTradeRequestedIds.push(cardId);
+            }
+            renderTradesView();
+        }
+
+        async function sendTradeOffer() {
+            const targetInput = document.getElementById('trade-target-input');
+            const targetName = (targetInput ? targetInput.value : '').trim().slice(0, 24);
+            if (!targetName) {
+                showToast('Ingresá el nombre o ID del jugador con quien querés intercambiar.', 'error');
+                return;
+            }
+            if (selectedTradeOfferedIds.length === 0) {
+                showToast('Seleccioná al menos 1 carta propia para ofrecer.', 'error');
+                return;
+            }
+            if (selectedTradeRequestedIds.length === 0) {
+                showToast('Seleccioná al menos 1 carta del catálogo que quieras recibir.', 'error');
+                return;
+            }
+
+            // Verificar disponibilidad real antes de enviar
+            for (const id of selectedTradeOfferedIds) {
+                if (getAvailableCopiesForTrade(id) <= 0) {
+                    showToast('Una de las cartas seleccionadas ya no tiene copias disponibles.', 'error');
+                    selectedTradeOfferedIds = [];
+                    renderTradesView();
+                    return;
+                }
+            }
+
+            const offer = {
+                id: `trd_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                direction: 'outgoing',
+                fromName: gameState.playerName || 'Santi',
+                toName: targetName,
+                offeredCardIds: [...selectedTradeOfferedIds],
+                requestedCardIds: [...selectedTradeRequestedIds],
+                status: 'pending',
+                createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (hasTradeRemoteAdapter() && navigator.onLine) {
+                try {
+                    const remoteRes = await window.TCG_TRADE_REMOTE_ADAPTER.createTrade(offer);
+                    if (remoteRes && remoteRes.id) offer.id = remoteRes.id;
+                } catch (err) {
+                    showToast('No se pudo enviar al servidor remoto; se guardó en la bandeja local.', 'info');
+                }
+            }
+
+            gameState.trades.unshift(offer);
+            selectedTradeOfferedIds = [];
+            selectedTradeRequestedIds = [];
+            if (targetInput) targetInput.value = '';
+
+            saveGameState();
+            updateHUD();
+            renderTradesView();
+            AudioEngine.playCoin();
+            showToast(`Oferta de intercambio enviada a "${targetName}".`, 'success');
+        }
+
+        function simulateIncomingTrade() {
+            const sampleOffers = [
+                { fromName: 'Rival_Chispa', offered: ['pb-15'], requested: ['pb-01', 'pb-03'] },
+                { fromName: 'Maestro_Aura', offered: ['af-15'], requested: ['af-02'] },
+                { fromName: 'Coleccionista_Z', offered: ['pb-19'], requested: ['af-16', 'pb-12'] }
+            ];
+            const pick = sampleOffers[Math.floor(Math.random() * sampleOffers.length)];
+            const incoming = {
+                id: `inc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                direction: 'incoming',
+                fromName: pick.fromName,
+                toName: gameState.playerName || 'Santi',
+                offeredCardIds: pick.offered.filter(id => CARD_BY_ID[id]),
+                requestedCardIds: pick.requested.filter(id => CARD_BY_ID[id]),
+                status: 'pending',
+                createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            gameState.trades.unshift(incoming);
+            saveGameState();
+            updateHUD();
+            renderTradesView();
+            AudioEngine.playFlip('epic');
+            showToast(`Nueva oferta de intercambio recibida de ${incoming.fromName}.`, 'info');
+        }
+
+        async function acceptIncomingTrade(tradeId) {
+            const trade = gameState.trades.find(t => t.id === tradeId);
+            if (!trade || trade.status !== 'pending' || trade.direction !== 'incoming') return;
+
+            // Verificar que el jugador tenga las cartas solicitadas por el ofertante
+            const neededCounts = {};
+            (trade.requestedCardIds || []).forEach(id => {
+                neededCounts[id] = (neededCounts[id] || 0) + 1;
+            });
+
+            for (const [cardId, needed] of Object.entries(neededCounts)) {
+                if ((gameState.album[cardId] || 0) < needed) {
+                    const cardName = CARD_BY_ID[cardId]?.name || cardId;
+                    showToast(`Necesitás ${needed}x "${cardName}" en tu álbum para aceptar este intercambio.`, 'error');
+                    return;
+                }
+            }
+
+            if (hasTradeRemoteAdapter() && typeof window.TCG_TRADE_REMOTE_ADAPTER.acceptTrade === 'function' && navigator.onLine) {
+                try {
+                    await window.TCG_TRADE_REMOTE_ADAPTER.acceptTrade(trade, gameState.playerName);
+                } catch (err) {
+                    showToast('Error al confirmar el intercambio en el servidor remoto.', 'error');
+                    return;
+                }
+            }
+
+            // Descontar cartas entregadas y sumar cartas recibidas
+            (trade.requestedCardIds || []).forEach(id => {
+                const cur = gameState.album[id] || 0;
+                if (cur <= 1) delete gameState.album[id];
+                else gameState.album[id] = cur - 1;
+            });
+
+            (trade.offeredCardIds || []).forEach(id => {
+                gameState.album[id] = (gameState.album[id] || 0) + 1;
+            });
+
+            trade.status = 'accepted';
+            saveGameState();
+            updateHUD();
+            renderTradesView();
+            AudioEngine.playCoin();
+            showToast(`Intercambio con ${trade.fromName} aceptado. Tu álbum se actualizó.`, 'success');
+        }
+
+        async function rejectIncomingTrade(tradeId) {
+            const trade = gameState.trades.find(t => t.id === tradeId);
+            if (!trade || trade.status !== 'pending' || trade.direction !== 'incoming') return;
+
+            if (hasTradeRemoteAdapter() && typeof window.TCG_TRADE_REMOTE_ADAPTER.updateTradeStatus === 'function' && navigator.onLine) {
+                try {
+                    await window.TCG_TRADE_REMOTE_ADAPTER.updateTradeStatus(trade.id, 'rejected');
+                } catch (_) {}
+            }
+
+            trade.status = 'rejected';
+            saveGameState();
+            updateHUD();
+            renderTradesView();
+            showToast(`Rechazaste la oferta de ${trade.fromName}.`, 'info');
+        }
+
+        async function cancelOutgoingTrade(tradeId) {
+            const trade = gameState.trades.find(t => t.id === tradeId);
+            if (!trade || trade.status !== 'pending' || trade.direction !== 'outgoing') return;
+
+            if (hasTradeRemoteAdapter() && typeof window.TCG_TRADE_REMOTE_ADAPTER.updateTradeStatus === 'function' && navigator.onLine) {
+                try {
+                    await window.TCG_TRADE_REMOTE_ADAPTER.updateTradeStatus(trade.id, 'cancelled');
+                } catch (_) {}
+            }
+
+            trade.status = 'cancelled';
+            saveGameState();
+            updateHUD();
+            renderTradesView();
+            showToast(`Cancelaste la oferta enviada a ${trade.toName}.`, 'info');
+        }
+
+        async function refreshTradesFromAdapter() {
+            if (!hasTradeRemoteAdapter() || typeof window.TCG_TRADE_REMOTE_ADAPTER.fetchTrades !== 'function') {
+                renderTradesView();
+                showToast('Bandeja local actualizada. Conectá window.TCG_TRADE_REMOTE_ADAPTER para sincronizar con un servidor.', 'info');
+                return;
+            }
+            try {
+                const remoteTrades = await window.TCG_TRADE_REMOTE_ADAPTER.fetchTrades();
+                if (Array.isArray(remoteTrades)) {
+                    const byId = Object.fromEntries(gameState.trades.map(t => [t.id, t]));
+                    remoteTrades.forEach(rt => {
+                        if (rt && rt.id) {
+                            byId[rt.id] = { ...(byId[rt.id] || {}), ...rt };
+                        }
+                    });
+                    gameState.trades = Object.values(byId);
+                    saveGameState();
+                    updateHUD();
+                    renderTradesView();
+                    showToast('Intercambios sincronizados desde el servidor.', 'success');
+                }
+            } catch (err) {
+                showToast('No se pudieron cargar los intercambios remotos.', 'error');
+            }
+        }
+
+        function renderCardChips(cardIds) {
+            if (!cardIds || !cardIds.length) return '<span class="text-xs text-slate-500">Ninguna</span>';
+            return cardIds.map(id => {
+                const c = CARD_BY_ID[id];
+                if (!c) return '';
+                return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
+                    ${escapeHTML(c.name)} <span class="text-emerald-400">$${c.price.toFixed(2)}</span>
+                </span>`;
+            }).join(' ');
+        }
+
+        function renderTradesView() {
+            const pill = document.getElementById('trade-adapter-pill');
+            if (pill) {
+                pill.textContent = hasTradeRemoteAdapter() ? 'Servidor Remoto Conectado' : 'Modo Local + Hook Remoto';
+            }
+
+            document.getElementById('trade-offered-counter').textContent = `${selectedTradeOfferedIds.length} / 3 seleccionadas`;
+            document.getElementById('trade-requested-counter').textContent = `${selectedTradeRequestedIds.length} / 3 seleccionadas`;
+
+            // Selector de cartas propias disponibles
+            const ownedContainer = document.getElementById('trade-owned-selector');
+            const ownedCardIds = CARDS_CATALOG.filter(c => (gameState.album[c.id] || 0) > 0);
+            if (ownedContainer) {
+                if (!ownedCardIds.length) {
+                    ownedContainer.innerHTML = `<p class="col-span-2 text-xs text-slate-500 py-4 text-center">No tenés cartas en tu álbum para ofrecer.</p>`;
+                } else {
+                    ownedContainer.innerHTML = ownedCardIds.map(card => {
+                        const available = getAvailableCopiesForTrade(card.id);
+                        const selectedCount = selectedTradeOfferedIds.filter(id => id === card.id).length;
+                        return `
+                            <button type="button" onclick="toggleTradeOfferedCard('${card.id}')"
+                                class="text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+                                    selectedCount > 0
+                                        ? 'bg-emerald-500/15 border-emerald-400 text-white'
+                                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-700 text-slate-200'
+                                }">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold truncate">${escapeHTML(card.name)}</div>
+                                    <div class="text-[10px] text-slate-400">${RARITY_CONFIG[card.rarity].label} · $${card.price.toFixed(2)}</div>
+                                </div>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-800 text-emerald-300 shrink-0">
+                                    Disp: ${available}
+                                </span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // Selector de cartas del catálogo solicitadas
+            const catalogContainer = document.getElementById('trade-catalog-selector');
+            if (catalogContainer) {
+                catalogContainer.innerHTML = CARDS_CATALOG.map(card => {
+                    const isSelected = selectedTradeRequestedIds.includes(card.id);
+                    return `
+                        <button type="button" onclick="toggleTradeRequestedCard('${card.id}')"
+                            class="text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+                                isSelected
+                                    ? 'bg-amber-400/15 border-amber-400 text-white'
+                                    : 'bg-slate-950/80 border-slate-800 hover:border-slate-700 text-slate-200'
+                            }">
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold truncate">${escapeHTML(card.name)}</div>
+                                <div class="text-[10px] text-slate-400">${card.expansion === 'pocket_beasts' ? 'Pocket Beasts' : 'Aura Fighters'}</div>
+                            </div>
+                            <span class="text-[10px] font-black text-amber-300 shrink-0">$${card.price.toFixed(2)}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // Bandeja Recibidas y Enviadas
+            const incoming = gameState.trades.filter(t => t.direction === 'incoming');
+            const outgoing = gameState.trades.filter(t => t.direction !== 'incoming');
+
+            document.getElementById('trade-incoming-count').textContent = String(incoming.filter(t => t.status === 'pending').length);
+            document.getElementById('trade-outgoing-count').textContent = String(outgoing.length);
+
+            const statusBadge = (st) => {
+                if (st === 'accepted') return '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Aceptado</span>';
+                if (st === 'rejected') return '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">Rechazado</span>';
+                if (st === 'cancelled') return '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">Cancelado</span>';
+                return '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">Pendiente</span>';
+            };
+
+            const incomingList = document.getElementById('trade-incoming-list');
+            if (incomingList) {
+                incomingList.innerHTML = incoming.length ? incoming.map(t => `
+                    <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-white">De: ${escapeHTML(t.fromName)} <span class="text-slate-500 font-normal">· ${escapeHTML(t.createdAt || '')}</span></span>
+                            ${statusBadge(t.status)}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-[10px] font-bold text-emerald-300 uppercase">Te ofrece:</div>
+                            <div class="flex flex-wrap gap-1.5">${renderCardChips(t.offeredCardIds)}</div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-[10px] font-bold text-amber-300 uppercase">Te pide de tu álbum:</div>
+                            <div class="flex flex-wrap gap-1.5">${renderCardChips(t.requestedCardIds)}</div>
+                        </div>
+                        ${t.status === 'pending' ? `
+                            <div class="pt-2 flex items-center gap-2">
+                                <button onclick="acceptIncomingTrade('${t.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                                    Aceptar
+                                </button>
+                                <button onclick="rejectIncomingTrade('${t.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 transition">
+                                    Rechazar
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('') : `<p class="text-xs text-slate-500 py-4 text-center">No tenés ofertas recibidas todavía. Probá "Simular oferta entrante".</p>`;
+            }
+
+            const outgoingList = document.getElementById('trade-outgoing-list');
+            if (outgoingList) {
+                outgoingList.innerHTML = outgoing.length ? outgoing.map(t => `
+                    <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-white">Para: ${escapeHTML(t.toName)} <span class="text-slate-500 font-normal">· ${escapeHTML(t.createdAt || '')}</span></span>
+                            ${statusBadge(t.status)}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-[10px] font-bold text-emerald-300 uppercase">Ofreciste:</div>
+                            <div class="flex flex-wrap gap-1.5">${renderCardChips(t.offeredCardIds)}</div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-[10px] font-bold text-amber-300 uppercase">Solicitaste:</div>
+                            <div class="flex flex-wrap gap-1.5">${renderCardChips(t.requestedCardIds)}</div>
+                        </div>
+                        ${t.status === 'pending' ? `
+                            <div class="pt-1">
+                                <button onclick="cancelOutgoingTrade('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                    Cancelar oferta
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('') : `<p class="text-xs text-slate-500 py-4 text-center">Todavía no enviaste ninguna oferta de intercambio.</p>`;
+            }
+        }
+
+        /**
+         * =====================================================================
+         * NAVEGACIÓN, HUD, REINICIO SIN DINERO GRATIS Y UTILIDADES
+         * =====================================================================
+         */
+        function switchTab(tabName) {
+            gameState.activeTab = tabName;
+            saveGameState();
+
+            ['sobres', 'album', 'top10', 'ranking', 'intercambios'].forEach(t => {
+                const sec = document.getElementById(`view-${t}`);
+                if (sec) {
+                    if (t === tabName) sec.classList.remove('hidden');
+                    else sec.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.className = isActive
+                    ? 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition whitespace-nowrap bg-amber-400 text-slate-950 shadow-md shadow-amber-400/20'
+                    : 'tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800';
+            });
+
+            if (tabName === 'album') renderAlbumView();
+            if (tabName === 'top10') renderTop10View();
+            if (tabName === 'ranking') renderRankingView();
+            if (tabName === 'intercambios') renderTradesView();
+        }
+
+        function updateBankruptBanner() {
+            const banner = document.getElementById('bankrupt-banner');
+            if (!banner) return;
+            const cantAffordAnyPack = gameState.balance + 1e-9 < MIN_PACK_PRICE;
+            const noCardsToSell = !hasAnyAlbumCards();
+            if (cantAffordAnyPack && noCardsToSell) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function updateHUD() {
+            const stats = computePlayerStats();
+            const balanceFmt = `$${gameState.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            const networthFmt = `$${stats.netWorth.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            const bDesk = document.getElementById('hud-balance-desktop');
+            const bMob = document.getElementById('hud-balance-mobile');
+            const nwEl = document.getElementById('hud-networth');
+            const pityText = document.getElementById('hud-pity-text');
+            const pityBar = document.getElementById('hud-pity-bar');
+            const totalPacksEl = document.getElementById('stat-total-packs');
+
+            if (bDesk) bDesk.textContent = balanceFmt;
+            if (bMob) bMob.textContent = balanceFmt;
+            if (nwEl) nwEl.textContent = networthFmt;
+            if (pityText) pityText.textContent = `${gameState.pityCounter} / 50`;
+            if (pityBar) pityBar.style.width = `${Math.min(100, (gameState.pityCounter / 50) * 100)}%`;
+            if (totalPacksEl) totalPacksEl.textContent = String(gameState.packsOpened);
+
+            const uniqueOwned = CARDS_CATALOG.filter(c => (gameState.album[c.id] || 0) > 0).length;
+            const top10Owned = TOP_10_CARDS.filter(c => (gameState.album[c.id] || 0) > 0).length;
+
+            const navAlbum = document.getElementById('nav-album-count');
+            const navTop10 = document.getElementById('nav-top10-count');
+            const navQueue = document.getElementById('nav-queue-badge');
+            const navTrades = document.getElementById('nav-trades-badge');
+
+            if (navAlbum) navAlbum.textContent = `${uniqueOwned}/40`;
+            if (navTop10) navTop10.textContent = `${top10Owned}/10`;
+            if (navQueue) {
+                if (gameState.pendingSyncQueue.length > 0) {
+                    navQueue.textContent = String(gameState.pendingSyncQueue.length);
+                    navQueue.classList.remove('hidden');
+                } else {
+                    navQueue.classList.add('hidden');
+                }
+            }
+            if (navTrades) {
+                const pendingIncoming = gameState.trades.filter(t => t.direction === 'incoming' && t.status === 'pending').length;
+                if (pendingIncoming > 0) {
+                    navTrades.textContent = String(pendingIncoming);
+                    navTrades.classList.remove('hidden');
+                } else {
+                    navTrades.classList.add('hidden');
+                }
+            }
+
+            // Habilitar / deshabilitar botones de compra según saldo actual
+            document.querySelectorAll('.btn-buy-pocket').forEach(btn => {
+                const ok = gameState.balance + 1e-9 >= EXPANSIONS.pocket_beasts.price;
+                btn.disabled = !ok;
+                btn.classList.toggle('opacity-40', !ok);
+                btn.classList.toggle('cursor-not-allowed', !ok);
+            });
+            document.querySelectorAll('.btn-buy-aura').forEach(btn => {
+                const ok = gameState.balance + 1e-9 >= EXPANSIONS.aura_fighters.price;
+                btn.disabled = !ok;
+                btn.classList.toggle('opacity-40', !ok);
+                btn.classList.toggle('cursor-not-allowed', !ok);
+            });
+
+            updateBankruptBanner();
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function confirmHardReset() {
+            const keepName = gameState.playerName || 'Santi';
+            gameState = createDefaultState();
+            gameState.playerName = keepName;
+            currentPull = null;
+            saveGameState();
+            closeResetModal();
+
+            document.getElementById('pull-cards-grid').innerHTML = '';
+            document.getElementById('stage-actions').classList.add('hidden');
+            document.getElementById('stage-empty-state').classList.remove('hidden');
+            document.getElementById('stage-title').textContent = 'Mesa de Apertura';
+            document.getElementById('stage-subtitle').textContent = 'Elegí un sobre arriba para abrir 5 cartas. Tocá cada carta para voltearla o usá "Voltear todas".';
+            document.getElementById('stage-pity-badge').classList.add('hidden');
+
+            updateHUD();
+            renderAlbumView();
+            renderTop10View();
+            renderRankingView();
+            renderTradesView();
+            AudioEngine.playCoin();
+            showToast('Partida reiniciada desde cero con $25.00 USD.', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-slate-900 border-emerald-400/60 text-emerald-200',
+                error: 'bg-slate-900 border-rose-400/60 text-rose-200',
+                info: 'bg-slate-900 border-amber-400/50 text-slate-100'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-bold shadow-2xl transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Eventos de red para el ranking híbrido Online / Offline
+        window.addEventListener('online', () => {
+            updateConnectionPill();
+            renderRankingView();
+            showToast('Conexión restaurada. Podés sincronizar tus envíos pendientes en Ranking.', 'info');
+        });
+
+        window.addEventListener('offline', () => {
+            updateConnectionPill();
+            renderRankingView();
+            showToast('Estás sin conexión: el modo Offline y la cola pendiente siguen activos.', 'info');
+        });
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            loadGameState();
+            updateHUD();
+            switchTab(gameState.activeTab || 'sobres');
+        });
+    </script>
+</body>
+</html>

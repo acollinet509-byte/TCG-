@@ -547,6 +547,42 @@
                     </div>
                 </div>
 
+                <!-- Panel de Cuenta de Jugador y Guardado en la Nube -->
+                <div class="pt-4 border-t border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3.5">
+                    <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] uppercase tracking-wider font-black text-cyan-300">Cuenta de Jugador</span>
+                            <span id="account-session-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                                Invitado local
+                            </span>
+                        </div>
+                        <p id="account-status-desc" class="text-xs text-slate-400">
+                            Creá una cuenta o iniciá sesión con tu correo para guardar tu progreso, saldo, álbum y nombre en la nube desde cualquier dispositivo.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="account-name-input" type="text" maxlength="20" placeholder="Nombre de jugador"
+                            class="bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3 py-2 text-xs font-bold text-white w-36">
+                        <input id="account-email-input" type="email" placeholder="correo@ejemplo.com"
+                            class="bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3 py-2 text-xs font-bold text-white w-44">
+                        <input id="account-password-input" type="password" minlength="6" placeholder="Contraseña (mín. 6)"
+                            class="bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3 py-2 text-xs font-bold text-white w-36">
+                        <button onclick="registerPlayerAccount()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">
+                            Crear cuenta
+                        </button>
+                        <button onclick="loginPlayerAccount()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">
+                            Iniciar sesión
+                        </button>
+                        <button onclick="saveProgressToCloud(true)" class="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                            Guardar progreso
+                        </button>
+                        <button id="btn-logout-account" onclick="logoutPlayerAccount()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 transition">
+                            Cerrar sesión
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Controles de modo, ordenamiento y sincronización -->
                 <div class="pt-4 border-t border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2">
@@ -1632,36 +1668,249 @@
             }
             gameState.playerName = cleanName;
             input.value = cleanName;
+            const accNameInput = document.getElementById('account-name-input');
+            if (accNameInput) accNameInput.value = cleanName;
             saveGameState();
+            saveProgressToCloud(false);
             renderRankingView();
             AudioEngine.playCoin();
             showToast(`Nombre actualizado a "${cleanName}".`, 'success');
         }
 
-        function setRankingMode(mode) {
-            gameState.rankingMode = mode === 'offline' ? 'offline' : 'online';
-            saveGameState();
-            updateRankingModeButtons();
-            renderRankingView();
+        /**
+         * =====================================================================
+         * CUENTAS DE JUGADOR Y GUARDADO DE PROGRESO EN LA NUBE
+         * =====================================================================
+         */
+        let cloudAuthMod = null;
+        let cloudAuthInstance = null;
+        let currentAccountUser = null;
+        let cloudSaveTimer = null;
+
+        function scheduleCloudProgressSave() {
+            if (!currentAccountUser || !cloudDbInstance || !cloudFns) return;
+            clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = setTimeout(() => {
+                saveProgressToCloud(false);
+            }, 600);
         }
 
-        function setRankingMetric(metric) {
-            gameState.rankingMetric = metric;
-            saveGameState();
-            renderRankingView();
-        }
+        function updateAccountUI() {
+            const badge = document.getElementById('account-session-badge');
+            const desc = document.getElementById('account-status-desc');
+            const logoutBtn = document.getElementById('btn-logout-account');
+            const accNameInput = document.getElementById('account-name-input');
 
-        function updateRankingModeButtons() {
-            const onlineBtn = document.getElementById('btn-mode-online');
-            const offlineBtn = document.getElementById('btn-mode-offline');
-            if (!onlineBtn || !offlineBtn) return;
+            if (accNameInput && document.activeElement !== accNameInput && !accNameInput.value) {
+                accNameInput.value = gameState.playerName || 'Santi';
+            }
 
-            if (gameState.rankingMode === 'online') {
-                onlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-cyan-400 text-slate-950 transition';
-                offlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+            if (currentAccountUser && !currentAccountUser.isAnonymous) {
+                if (badge) {
+                    badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    badge.textContent = `Cuenta activa: ${gameState.playerName}`;
+                }
+                if (desc) {
+                    desc.textContent = `Sesión iniciada como ${currentAccountUser.email || gameState.playerName}. Tu saldo, álbum y sobres se guardan automáticamente en la nube.`;
+                }
+                if (logoutBtn) logoutBtn.classList.remove('hidden');
             } else {
-                offlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition';
-                onlineBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+                if (badge) {
+                    badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+                    badge.textContent = 'Sesión local / invitada';
+                }
+                if (desc) {
+                    desc.textContent = 'Creá una cuenta o iniciá sesión con tu correo para guardar tu progreso, saldo, álbum y nombre en la nube desde cualquier dispositivo.';
+                }
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+            }
+        }
+
+        function buildSerializableProgressPayload() {
+            return {
+                playerName: gameState.playerName || 'Santi',
+                balance: Number(gameState.balance) || 0,
+                packsOpened: Number(gameState.packsOpened) || 0,
+                pityCounter: Number(gameState.pityCounter) || 0,
+                album: gameState.album || {},
+                localRecords: gameState.localRecords || [],
+                updatedAtMs: Date.now()
+            };
+        }
+
+        async function saveProgressToCloud(notifyUser = true) {
+            if (!cloudDbInstance || !cloudFns || !currentAccountUser || currentAccountUser.isAnonymous) {
+                if (notifyUser) {
+                    showToast('Creá una cuenta o iniciá sesión para guardar tu progreso en la nube.', 'info');
+                }
+                return false;
+            }
+            try {
+                const payload = buildSerializableProgressPayload();
+                const profileRef = cloudFns.doc(cloudDbInstance, 'tcg_player_profiles', currentAccountUser.uid);
+                await cloudFns.setDoc(profileRef, {
+                    ...payload,
+                    email: currentAccountUser.email || ''
+                }, { merge: true });
+
+                // Mantener también sincronizado su nombre en el ranking online si ya publicó o existe su ficha
+                const rankingId = normalizeCloudPlayerId(payload.playerName);
+                const stats = computePlayerStats();
+                await cloudFns.setDoc(
+                    cloudFns.doc(cloudDbInstance, 'tcg_online_ranking', rankingId),
+                    {
+                        name: payload.playerName,
+                        netWorth: stats.netWorth,
+                        top10Count: stats.top10Count,
+                        packsOpened: stats.packsOpened,
+                        ownerUid: currentAccountUser.uid,
+                        updatedAt: Date.now()
+                    },
+                    { merge: true }
+                );
+
+                if (notifyUser) {
+                    AudioEngine.playCoin();
+                    showToast(`Progreso de "${payload.playerName}" guardado en la nube.`, 'success');
+                }
+                return true;
+            } catch (err) {
+                console.error('Error al guardar progreso en la nube:', err);
+                if (notifyUser) {
+                    showToast('No se pudo guardar el progreso en la nube.', 'error');
+                }
+                return false;
+            }
+        }
+
+        async function loadProgressFromCloud(uid, fallbackName = null) {
+            if (!cloudDbInstance || !cloudFns || !uid) return;
+            try {
+                const profileRef = cloudFns.doc(cloudDbInstance, 'tcg_player_profiles', uid);
+                const snap = await cloudFns.getDoc(profileRef);
+                if (snap.exists()) {
+                    const data = snap.data() || {};
+                    const chosenName = (fallbackName || data.playerName || gameState.playerName || 'Santi').trim().slice(0, 20);
+                    gameState.playerName = chosenName;
+                    if (typeof data.balance === 'number') gameState.balance = Number(data.balance.toFixed(2));
+                    if (typeof data.packsOpened === 'number') gameState.packsOpened = data.packsOpened;
+                    if (typeof data.pityCounter === 'number') gameState.pityCounter = data.pityCounter;
+                    if (data.album && typeof data.album === 'object') gameState.album = { ...data.album };
+                    if (Array.isArray(data.localRecords)) gameState.localRecords = data.localRecords;
+                    saveGameState();
+                } else if (fallbackName) {
+                    gameState.playerName = fallbackName.trim().slice(0, 20);
+                    saveGameState();
+                    await saveProgressToCloud(false);
+                }
+                updateHUD();
+                updateAccountUI();
+                renderAlbumView();
+                renderTop10View();
+                renderRankingView();
+                renderTradesView();
+            } catch (err) {
+                console.error('Error al cargar perfil desde la nube:', err);
+            }
+        }
+
+        async function registerPlayerAccount() {
+            const nameInput = document.getElementById('account-name-input');
+            const emailInput = document.getElementById('account-email-input');
+            const passInput = document.getElementById('account-password-input');
+
+            const chosenName = (nameInput?.value || gameState.playerName || '').trim().slice(0, 20);
+            const email = (emailInput?.value || '').trim();
+            const password = passInput?.value || '';
+
+            if (!chosenName) {
+                showToast('Elegí un nombre para tu cuenta de jugador.', 'error');
+                return;
+            }
+            if (!email || !email.includes('@')) {
+                showToast('Ingresá un correo electrónico válido.', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showToast('La contraseña debe tener al menos 6 caracteres.', 'error');
+                return;
+            }
+            if (!cloudAuthMod || !cloudAuthInstance) {
+                showToast('El sistema de cuentas en la nube todavía se está inicializando.', 'info');
+                return;
+            }
+
+            try {
+                const cred = await cloudAuthMod.createUserWithEmailAndPassword(cloudAuthInstance, email, password);
+                cloudAuthUser = cred.user;
+                currentAccountUser = cred.user;
+                gameState.playerName = chosenName;
+                const mainNameInput = document.getElementById('player-name-input');
+                if (mainNameInput) mainNameInput.value = chosenName;
+                if (passInput) passInput.value = '';
+
+                saveGameState();
+                await saveProgressToCloud(false);
+                updateAccountUI();
+                updateHUD();
+                renderRankingView();
+                AudioEngine.playCoin();
+                showToast(`¡Cuenta creada! Bienvenido, ${chosenName}. Tu progreso está guardado.`, 'success');
+            } catch (err) {
+                console.error('Error al crear cuenta:', err);
+                const msg = err?.code === 'auth/email-already-in-use'
+                    ? 'Ese correo ya tiene una cuenta registrada. Probá "Iniciar sesión".'
+                    : 'No se pudo crear la cuenta. Verificá los datos o el método Correo/Contraseña en Firebase.';
+                showToast(msg, 'error');
+            }
+        }
+
+        async function loginPlayerAccount() {
+            const nameInput = document.getElementById('account-name-input');
+            const emailInput = document.getElementById('account-email-input');
+            const passInput = document.getElementById('account-password-input');
+
+            const overrideName = (nameInput?.value || '').trim().slice(0, 20);
+            const email = (emailInput?.value || '').trim();
+            const password = passInput?.value || '';
+
+            if (!email || !password) {
+                showToast('Ingresá tu correo y contraseña para iniciar sesión.', 'error');
+                return;
+            }
+            if (!cloudAuthMod || !cloudAuthInstance) {
+                showToast('El sistema de cuentas en la nube todavía se está inicializando.', 'info');
+                return;
+            }
+
+            try {
+                const cred = await cloudAuthMod.signInWithEmailAndPassword(cloudAuthInstance, email, password);
+                cloudAuthUser = cred.user;
+                currentAccountUser = cred.user;
+                if (passInput) passInput.value = '';
+                await loadProgressFromCloud(cred.user.uid, overrideName || null);
+                const mainNameInput = document.getElementById('player-name-input');
+                if (mainNameInput) mainNameInput.value = gameState.playerName;
+                AudioEngine.playCoin();
+                showToast(`Sesión iniciada como ${gameState.playerName}. Progreso recuperado.`, 'success');
+            } catch (err) {
+                console.error('Error al iniciar sesión:', err);
+                showToast('Correo o contraseña incorrectos.', 'error');
+            }
+        }
+
+        async function logoutPlayerAccount() {
+            if (!cloudAuthMod || !cloudAuthInstance) return;
+            try {
+                await saveProgressToCloud(false);
+                await cloudAuthMod.signOut(cloudAuthInstance);
+                const anonCred = await cloudAuthMod.signInAnonymously(cloudAuthInstance);
+                cloudAuthUser = anonCred.user;
+                currentAccountUser = anonCred.user;
+                updateAccountUI();
+                showToast('Cerraste sesión de tu cuenta.', 'info');
+            } catch (err) {
+                console.error('Error al cerrar sesión:', err);
             }
         }
 
@@ -2294,6 +2543,238 @@
             if (tabName === 'intercambios') renderTradesView();
         }
 
+        /**
+         * =====================================================================
+         * CONEXIÓN REAL A BASE DE DATOS COMPARTIDA (FIREBASE FIRESTORE)
+         * Permite que múltiples jugadores vean el mismo ranking global y se
+         * envíen o acepten ofertas de intercambio en tiempo real.
+         *
+         * Completá CLOUD_DB_CONFIG con los datos de tu proyecto en
+         * console.firebase.google.com para activar la sincronización global.
+         * =====================================================================
+         */
+        const CLOUD_DB_CONFIG = {
+            apiKey: "AIzaSyCvt9J4CS5GsaUlIceCvdKgLW1lxrmSnNM",
+            authDomain: "tcg-online-26ca4.firebaseapp.com",
+            projectId: "tcg-online-26ca4",
+            storageBucket: "tcg-online-26ca4.firebasestorage.app",
+            messagingSenderId: "324653688490",
+            appId: "1:324653688490:web:18c1d9ca871b4bd9e252d3",
+            measurementId: "G-WQ0P4KYF9C"
+        };
+
+        let cloudDbInstance = null;
+        let cloudAuthUser = null;
+        let cloudFns = null;
+        let cloudSubscriptionsStarted = false;
+
+        function hasCloudDbCredentials() {
+            return Boolean(
+                CLOUD_DB_CONFIG &&
+                CLOUD_DB_CONFIG.apiKey &&
+                CLOUD_DB_CONFIG.projectId &&
+                CLOUD_DB_CONFIG.appId
+            );
+        }
+
+        function normalizeCloudPlayerId(name) {
+            return String(name || "jugador")
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9_-]+/g, "_") || "jugador";
+        }
+
+        async function initCloudMultiplayer() {
+            if (!hasCloudDbCredentials()) {
+                updateConnectionPill();
+                renderTradesView();
+                return;
+            }
+
+            try {
+                const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]);
+
+                const app = initializeApp(CLOUD_DB_CONFIG);
+                const auth = authMod.getAuth(app);
+                const db = fsMod.getFirestore(app);
+
+                cloudAuthMod = authMod;
+                cloudAuthInstance = auth;
+                cloudDbInstance = db;
+                cloudFns = fsMod;
+
+                let activeUser = auth.currentUser;
+                if (!activeUser) {
+                    const cred = await authMod.signInAnonymously(auth);
+                    activeUser = cred.user;
+                }
+                cloudAuthUser = activeUser;
+                currentAccountUser = activeUser;
+
+                authMod.onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        cloudAuthUser = user;
+                        currentAccountUser = user;
+                        if (!user.isAnonymous) {
+                            await loadProgressFromCloud(user.uid);
+                        }
+                    }
+                    updateAccountUI();
+                });
+
+                if (activeUser && !activeUser.isAnonymous) {
+                    await loadProgressFromCloud(activeUser.uid);
+                }
+
+                // Adaptador de Ranking Online conectado a Firestore
+                window.TCG_RANKING_REMOTE_ADAPTER = {
+                    async pushRecord(record) {
+                        if (!cloudAuthUser || !cloudDbInstance || !cloudFns) {
+                            throw new Error("Sin sesión activa en la nube.");
+                        }
+                        const docId = normalizeCloudPlayerId(record.name);
+                        const ref = cloudFns.doc(cloudDbInstance, "tcg_online_ranking", docId);
+                        await cloudFns.setDoc(ref, {
+                            name: record.name,
+                            netWorth: Number(record.netWorth) || 0,
+                            top10Count: Number(record.top10Count) || 0,
+                            packsOpened: Number(record.packsOpened) || 0,
+                            ownerUid: cloudAuthUser.uid,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    }
+                };
+
+                // Adaptador de Intercambios Online conectado a Firestore
+                window.TCG_TRADE_REMOTE_ADAPTER = {
+                    async fetchTrades() {
+                        if (!cloudAuthUser || !cloudDbInstance || !cloudFns) return gameState.trades;
+                        const snap = await cloudFns.getDocs(cloudFns.collection(cloudDbInstance, "tcg_online_trades"));
+                        return mapFirestoreTrades(snap.docs);
+                    },
+                    async createTrade(offer) {
+                        if (!cloudAuthUser || !cloudDbInstance || !cloudFns) {
+                            throw new Error("Sin sesión activa en la nube.");
+                        }
+                        const ref = await cloudFns.addDoc(cloudFns.collection(cloudDbInstance, "tcg_online_trades"), {
+                            fromName: offer.fromName,
+                            toName: offer.toName,
+                            offeredCardIds: offer.offeredCardIds || [],
+                            requestedCardIds: offer.requestedCardIds || [],
+                            status: "pending",
+                            creatorUid: cloudAuthUser.uid,
+                            createdAtMs: Date.now()
+                        });
+                        return { id: ref.id };
+                    },
+                    async updateTradeStatus(tradeId, status) {
+                        if (!cloudAuthUser || !cloudDbInstance || !cloudFns) return;
+                        const ref = cloudFns.doc(cloudDbInstance, "tcg_online_trades", tradeId);
+                        await cloudFns.updateDoc(ref, { status, updatedAtMs: Date.now() });
+                    },
+                    async acceptTrade(trade) {
+                        if (!cloudAuthUser || !cloudDbInstance || !cloudFns) {
+                            throw new Error("Sin sesión activa en la nube.");
+                        }
+                        const ref = cloudFns.doc(cloudDbInstance, "tcg_online_trades", trade.id);
+                        await cloudFns.runTransaction(cloudDbInstance, async (tx) => {
+                            const snap = await tx.get(ref);
+                            if (!snap.exists()) throw new Error("La oferta ya no existe.");
+                            if (snap.data().status !== "pending") throw new Error("La oferta ya fue resuelta.");
+                            tx.update(ref, {
+                                status: "accepted",
+                                acceptedByUid: cloudAuthUser.uid,
+                                resolvedAtMs: Date.now()
+                            });
+                        });
+                    }
+                };
+
+                subscribeCloudCollections();
+                updateConnectionPill();
+                renderTradesView();
+            } catch (err) {
+                console.error("Error inicializando multijugador en la nube:", err);
+                updateConnectionPill();
+            }
+        }
+
+        function mapFirestoreTrades(docs) {
+            const myNameLower = (gameState.playerName || "Santi").trim().toLowerCase();
+            return docs.map(d => {
+                const data = d.data() || {};
+                const toLower = String(data.toName || "").trim().toLowerCase();
+                const fromLower = String(data.fromName || "").trim().toLowerCase();
+                const isForMe = toLower === myNameLower && fromLower !== myNameLower;
+                return {
+                    id: d.id,
+                    direction: isForMe ? "incoming" : "outgoing",
+                    fromName: data.fromName || "Jugador",
+                    toName: data.toName || "Jugador",
+                    offeredCardIds: Array.isArray(data.offeredCardIds) ? data.offeredCardIds : [],
+                    requestedCardIds: Array.isArray(data.requestedCardIds) ? data.requestedCardIds : [],
+                    status: data.status || "pending",
+                    createdAt: data.createdAtMs
+                        ? new Date(data.createdAtMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                        : ""
+                };
+            }).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        }
+
+        function subscribeCloudCollections() {
+            if (cloudSubscriptionsStarted || !cloudDbInstance || !cloudFns || !cloudAuthUser) return;
+            cloudSubscriptionsStarted = true;
+
+            // Escuchar Ranking Global en tiempo real
+            cloudFns.onSnapshot(
+                cloudFns.collection(cloudDbInstance, "tcg_online_ranking"),
+                (snap) => {
+                    gameState.onlineRecords = snap.docs.map(d => {
+                        const r = d.data() || {};
+                        return {
+                            name: r.name || d.id,
+                            netWorth: Number(r.netWorth) || 0,
+                            top10Count: Number(r.top10Count) || 0,
+                            packsOpened: Number(r.packsOpened) || 0,
+                            statusText: "Online",
+                            updatedAt: r.updatedAt
+                                ? new Date(r.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                                : ""
+                        };
+                    });
+                    saveGameState();
+                    if (gameState.activeTab === "ranking") renderRankingView();
+                },
+                (err) => {
+                    console.error("Error escuchando ranking online:", err);
+                }
+            );
+
+            // Escuchar Intercambios Globales en tiempo real
+            cloudFns.onSnapshot(
+                cloudFns.collection(cloudDbInstance, "tcg_online_trades"),
+                (snap) => {
+                    const remoteMapped = mapFirestoreTrades(snap.docs);
+                    const localOnly = gameState.trades.filter(t => String(t.id).startsWith("inc_") || String(t.id).startsWith("trd_"));
+                    const mergedById = Object.fromEntries(localOnly.map(t => [t.id, t]));
+                    remoteMapped.forEach(rt => {
+                        mergedById[rt.id] = rt;
+                    });
+                    gameState.trades = Object.values(mergedById);
+                    saveGameState();
+                    updateHUD();
+                    if (gameState.activeTab === "intercambios") renderTradesView();
+                },
+                (err) => {
+                    console.error("Error escuchando intercambios online:", err);
+                }
+            );
+        }
+
         function updateBankruptBanner() {
             const banner = document.getElementById('bankrupt-banner');
             if (!banner) return;
@@ -2452,7 +2933,9 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadGameState();
             updateHUD();
+            updateAccountUI();
             switchTab(gameState.activeTab || 'sobres');
+            initCloudMultiplayer();
         });
     </script>
 </body>

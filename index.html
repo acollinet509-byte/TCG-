@@ -225,6 +225,58 @@
             background: linear-gradient(150deg, #1e293b 0%, #0f172a 100%);
             border: 1px solid #475569;
         }
+
+        /* Marco Holográfico 3D Verde y Gris Metálico para Juicio Final */
+        .juicio-final-frame {
+            background: linear-gradient(135deg, #021a12 0%, #1e293b 32%, #334155 50%, #0f172a 72%, #064e3b 100%);
+            border: 2px solid #34d399;
+            box-shadow:
+                0 0 32px rgba(16, 185, 129, 0.5),
+                inset 0 0 22px rgba(203, 213, 225, 0.32);
+            transform-style: preserve-3d;
+            transition: transform 0.14s ease-out, box-shadow 0.2s ease;
+        }
+
+        .juicio-final-holo {
+            background: linear-gradient(
+                120deg,
+                rgba(16, 185, 129, 0) 8%,
+                rgba(52, 211, 153, 0.52) 26%,
+                rgba(241, 245, 249, 0.58) 46%,
+                rgba(16, 185, 129, 0.48) 66%,
+                rgba(148, 163, 184, 0) 88%
+            );
+            background-size: 260% 260%;
+            animation: holoShift 2.4s ease infinite;
+        }
+
+        /* Marco Holográfico 3D Rojo y Negro para Viuda Carmesí */
+        .crimson-spider-frame {
+            background: linear-gradient(135deg, #050507 0%, #180408 32%, #7f1d1d 52%, #09090b 75%, #450a0a 100%);
+            border: 2px solid #ef4444;
+            box-shadow:
+                0 0 32px rgba(220, 38, 38, 0.58),
+                inset 0 0 22px rgba(254, 202, 202, 0.25);
+            transform-style: preserve-3d;
+            transition: transform 0.14s ease-out, box-shadow 0.2s ease;
+        }
+
+        .crimson-spider-holo {
+            background: linear-gradient(
+                120deg,
+                rgba(220, 38, 38, 0) 8%,
+                rgba(239, 68, 68, 0.58) 28%,
+                rgba(254, 226, 226, 0.45) 46%,
+                rgba(153, 27, 27, 0.62) 66%,
+                rgba(9, 9, 11, 0) 88%
+            );
+            background-size: 260% 260%;
+            animation: holoShift 2.3s ease infinite;
+        }
+
+        .holo-3d-depth {
+            transform: translateZ(22px);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#050c16] text-slate-100 selection:bg-amber-400 selection:text-slate-950">
@@ -330,7 +382,7 @@
                 Sobres
             </button>
             <button data-tab="album" onclick="switchTab('album')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                Álbum (<span id="nav-album-count">0/103</span>)
+                Álbum (<span id="nav-album-count">0/105</span>)
             </button>
             <button data-tab="lore" onclick="switchTab('lore')" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
                 📖 Historia
@@ -364,7 +416,7 @@
                         Elegí tu Expansión y Abrí Sobres
                     </h3>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        Abrí sobres de Navidad, Pocket Beasts o Aura Fighters uno por uno con cartas de ilustración única y vendé las que quieras desde tu álbum.
+                        Abrí sobres de Navidad, Pocket Beasts, Dragon Kingdom o Aura Fighters uno por uno con cartas de ilustración única y vendé las que quieras desde tu álbum.
                     </p>
                 </div>
 
@@ -382,7 +434,7 @@
             </div>
 
             <!-- Tarjetas de compra de sobres -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-5">
                 <!-- Expansión Especial Navidad -->
                 <div class="rounded-2xl bg-gradient-to-br from-red-950/70 via-slate-900 to-emerald-950/60 border border-red-400/35 p-5 flex flex-col justify-between gap-5">
                     <div class="flex items-start justify-between gap-4">
@@ -460,7 +512,7 @@
                             </span>
                             <h4 class="text-xl font-black text-white mt-2">Aura Fighters</h4>
                             <p class="text-xs text-slate-300 mt-1">
-                                5 cartas por sobre • 40 luchadores de aura y 5 cartas del Top 10 Secreto.
+                                5 cartas por sobre • 42 luchadores de aura (incluyendo Juicio Final y Viuda Carmesí) y 5 del Top 10 Secreto.
                             </p>
                         </div>
                         <div class="text-right shrink-0">
@@ -477,7 +529,7 @@
                 </div>
             </div>
 
-            <!-- Vista previa permanente de Dragon Kingdom: permite ver los dragones aunque el sobre activo sea Aura Fighters -->
+            <!-- Vista previa permanente de Dragon Kingdom -->
             <section id="dragon-showcase" class="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-950/50 via-slate-900 to-slate-950 p-4 sm:p-6 shadow-lg shadow-violet-950/20">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
@@ -528,14 +580,14 @@
                 <div>
                     <h3 class="text-xl sm:text-2xl font-black text-white">Álbum de Colección</h3>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        103 cartas ilustradas en total • Vendé cartas repetidas o individuales para sumar saldo.
+                        105 cartas ilustradas en total • Vendé cartas repetidas o individuales para sumar saldo.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl">
                         <span class="text-[11px] text-slate-400 font-bold uppercase block">Completado</span>
-                        <span id="album-summary-text" class="text-sm font-black text-amber-300">0 de 103</span>
+                        <span id="album-summary-text" class="text-sm font-black text-amber-300">0 de 105</span>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl">
                         <span class="text-[11px] text-slate-400 font-bold uppercase block">Valor Álbum</span>
@@ -546,7 +598,7 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <button onclick="setAlbumFilter('all')" data-album-filter="all" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950">
-                    Todas (103)
+                    Todas (105)
                 </button>
                 <button onclick="setAlbumFilter('owned')" data-album-filter="owned" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
                     Obtenidas
@@ -561,7 +613,7 @@
                     🐉 Dragon Kingdom (11)
                 </button>
                 <button onclick="setAlbumFilter('aura_fighters')" data-album-filter="aura_fighters" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
-                    Aura Fighters (40)
+                    Aura Fighters (42)
                 </button>
                 <button onclick="setAlbumFilter('legendary')" data-album-filter="legendary" class="album-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-amber-300 border border-slate-800 hover:bg-slate-800">
                     Legendarias
@@ -805,7 +857,7 @@
     </div>
 
     <script>
-        // Catálogo completo de cartas: 12 Navidad + 40 Pocket Beasts + 11 Dragon Kingdom + 40 Aura Fighters
+        // Catálogo completo de cartas: 12 Navidad + 40 Pocket Beasts + 11 Dragon Kingdom + 42 Aura Fighters
         const CARDS_CATALOG = [
             // Especial Navidad (12)
             { id: 'xm-01', expansion: 'christmas', name: 'Pino Nevada Dorada', element: 'Invierno', rarity: 'common', price: 8.00, artType: 'xmas_tree' },
@@ -876,7 +928,7 @@
             { id: 'dk-10', expansion: 'dragon_kingdom', name: 'Aetheris Dragón del Vacío', element: 'Éter Legendario', rarity: 'legendary', price: 198.00, artType: 'dragon_void' },
             { id: 'dk-11', expansion: 'dragon_kingdom', name: 'Caelum Dragón Celestial', element: 'Cielo Legendario', rarity: 'legendary', price: 220.00, artType: 'dragon_celestial' },
 
-            // Aura Fighters (40)
+            // Aura Fighters (42)
             { id: 'af-01', expansion: 'aura_fighters', name: 'Kael Puño Chispa', element: 'Aura', rarity: 'common', price: 6.50, artType: 'aura_striker' },
             { id: 'af-02', expansion: 'aura_fighters', name: 'Lyra Paso Veloz', element: 'Viento', rarity: 'common', price: 6.50, artType: 'wind_monk' },
             { id: 'af-03', expansion: 'aura_fighters', name: 'Dante Guardia Férrea', element: 'Acero', rarity: 'common', price: 7.00, artType: 'steel_guard' },
@@ -916,7 +968,9 @@
             { id: 'af-37', expansion: 'aura_fighters', name: 'Mirage Paso Fantasma', element: 'Viento', rarity: 'epic', price: 51.00, artType: 'wind_monk' },
             { id: 'af-38', expansion: 'aura_fighters', name: 'Aurelio Aura Legendaria', element: 'Aura Legendaria', rarity: 'legendary', price: 198.00, artType: 'golden_aura_kairo' },
             { id: 'af-39', expansion: 'aura_fighters', name: 'Valkor Señor Legendario', element: 'Cosmos Legendario', rarity: 'legendary', price: 215.00, artType: 'silver_instinct_kairo' },
-            { id: 'af-40', expansion: 'aura_fighters', name: 'Cronos Supremo del Set', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 92.00, artType: 'quantum_fighter' }
+            { id: 'af-40', expansion: 'aura_fighters', name: 'Cronos Supremo del Set', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 92.00, artType: 'quantum_fighter' },
+            { id: 'af-41', expansion: 'aura_fighters', name: 'Juicio Final', element: 'Destino Metálico', rarity: 'legendary', price: 250.00, artType: 'juicio_final_mask' },
+            { id: 'af-42', expansion: 'aura_fighters', name: 'Viuda Carmesí', element: 'Veneno Abisal', rarity: 'legendary', price: 260.00, artType: 'crimson_black_spider' }
         ];
 
         // Carta secreta única: puede salir una sola vez por partida, con probabilidad 1/300 por sobre.
@@ -1096,14 +1150,12 @@
         }
 
         function updateHUD() {
-            // Mantiene al día los desbloqueos del lore al conseguir nuevas cartas.
             if (document.getElementById('lore-chapters')) renderLore();
             const bal = formatMoney(gameState.balance);
             document.getElementById('hud-balance').textContent = bal;
             document.getElementById('hud-balance-mobile').textContent = bal;
             document.getElementById('hud-networth').textContent = formatMoney(computeNetWorth());
 
-            // No hay garantía por racha: las apariciones son aleatorias y siguen estas frecuencias promedio.
             const pityLabel = document.getElementById('hud-pity-counter');
             if (pityLabel) pityLabel.textContent = 'Top 10: 1/150';
 
@@ -1203,8 +1255,6 @@
             showToast(`¡Recompensa Día ${nextStreak}: +${formatMoney(bonusCash)}${extraText}!`, 'success');
         }
 
-        // Cada capítulo exige poseer todas sus cartas clave. El desbloqueo se calcula
-        // directamente desde la colección, por lo que se actualiza al guardar un sobre.
         const LORE_CHAPTERS = [
             { title: 'Capítulo I — La semilla del mundo', subtitle: 'Una señal bajo el Bosque Antiguo', cards: ['pb-01', 'af-01'], text: 'En el corazón del Bosque Antiguo, Brotis Hoja descubre una pequeña luz entre sus raíces. Kael Puño Chispa reconoce esa energía: es una señal de que una de las siete cerraduras de Auralis se ha roto. Aunque todavía son principiantes, ambos deciden investigar el misterio y proteger su mundo antes de que la grieta siga creciendo.' },
         ];
@@ -1266,7 +1316,9 @@
             }[r] || 'Común';
         }
 
-        function getRarityFrameClass(r) {
+        function getRarityFrameClass(r, artType = '') {
+            if (artType === 'juicio_final_mask') return 'juicio-final-frame';
+            if (artType === 'crimson_black_spider') return 'crimson-spider-frame';
             return {
                 common: 'common-frame',
                 uncommon: 'uncommon-frame',
@@ -1286,9 +1338,163 @@
             return 'Aura Fighters';
         }
 
-        // Ilustraciones SVG festivas y de criaturas/luchadores según artType
         function renderCardIllustrationSVG(card) {
             const t = card.artType || '';
+
+            if (t === 'crimson_black_spider') {
+                return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full" role="img" aria-label="Viuda Carmesí — Araña Negra">
+                        <defs>
+                            <radialGradient id="spiderAura" cx="50%" cy="50%" r="52%">
+                                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.5"/>
+                                <stop offset="55%" stop-color="#7f1d1d" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="spiderChitin" cx="38%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#3f3f46"/>
+                                <stop offset="40%" stop-color="#18181b"/>
+                                <stop offset="100%" stop-color="#030305"/>
+                            </radialGradient>
+                            <linearGradient id="crimsonMark" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fca5a5"/>
+                                <stop offset="45%" stop-color="#ef4444"/>
+                                <stop offset="100%" stop-color="#991b1b"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Aura carmesí y telaraña geométrica de fondo -->
+                        <circle cx="60" cy="55" r="50" fill="url(#spiderAura)"/>
+                        <g stroke="#ef4444" stroke-width="0.75" opacity="0.28" fill="none">
+                            <line x1="60" y1="8" x2="60" y2="102"/>
+                            <line x1="12" y1="55" x2="108" y2="55"/>
+                            <line x1="22" y1="18" x2="98" y2="92"/>
+                            <line x1="98" y1="18" x2="22" y2="92"/>
+                            <polygon points="60,22 86,34 94,55 86,78 60,90 34,78 26,55 34,34"/>
+                            <polygon points="60,34 76,42 82,55 76,69 60,77 44,69 38,55 44,42"/>
+                        </g>
+
+                        <!-- Patas articuladas (4 izquierdas y 4 derechas) -->
+                        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- Izquierda -->
+                            <path d="M51 48 L30 22 L18 36" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M51 48 L30 22 L18 36" stroke="#ef4444" stroke-width="1.2"/>
+                            <path d="M49 53 L21 40 L11 58" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M49 53 L21 40 L11 58" stroke="#dc2626" stroke-width="1.2"/>
+                            <path d="M49 59 L21 66 L14 86" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M49 59 L21 66 L14 86" stroke="#ef4444" stroke-width="1.2"/>
+                            <path d="M52 64 L31 84 L24 101" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M52 64 L31 84 L24 101" stroke="#b91c1c" stroke-width="1.2"/>
+
+                            <!-- Derecha -->
+                            <path d="M69 48 L90 22 L102 36" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M69 48 L90 22 L102 36" stroke="#ef4444" stroke-width="1.2"/>
+                            <path d="M71 53 L99 40 L109 58" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M71 53 L99 40 L109 58" stroke="#dc2626" stroke-width="1.2"/>
+                            <path d="M71 59 L99 66 L106 86" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M71 59 L99 66 L106 86" stroke="#ef4444" stroke-width="1.2"/>
+                            <path d="M68 64 L89 84 L96 101" stroke="#09090b" stroke-width="4.2"/>
+                            <path d="M68 64 L89 84 L96 101" stroke="#b91c1c" stroke-width="1.2"/>
+                        </g>
+
+                        <!-- Abdomen negro brillante -->
+                        <ellipse cx="60" cy="36" rx="15" ry="19" fill="url(#spiderChitin)" stroke="#ef4444" stroke-width="1.4"/>
+                        <!-- Reloj de arena carmesí en el abdomen -->
+                        <polygon points="53,26 67,26 60,36 67,46 53,46 60,36" fill="url(#crimsonMark)"/>
+                        <path d="M51 31 Q54 23 60 22" fill="none" stroke="#71717a" stroke-width="1.1" stroke-linecap="round" opacity="0.6"/>
+
+                        <!-- Cefalotórax -->
+                        <ellipse cx="60" cy="59" rx="11" ry="10" fill="url(#spiderChitin)" stroke="#dc2626" stroke-width="1.4"/>
+
+                        <!-- Quelíceros / colmillos afilados -->
+                        <path d="M54 67 L51 77 L56 73 Z" fill="#ef4444" stroke="#fecaca" stroke-width="0.7"/>
+                        <path d="M66 67 L69 77 L64 73 Z" fill="#ef4444" stroke="#fecaca" stroke-width="0.7"/>
+
+                        <!-- Múltiples ojos rojos brillantes -->
+                        <circle cx="56" cy="65" r="2.2" fill="#ef4444"/>
+                        <circle cx="64" cy="65" r="2.2" fill="#ef4444"/>
+                        <circle cx="52.5" cy="63" r="1.4" fill="#f87171"/>
+                        <circle cx="67.5" cy="63" r="1.4" fill="#f87171"/>
+                        <circle cx="56.5" cy="64.5" r="0.7" fill="#ffffff"/>
+                        <circle cx="64.5" cy="64.5" r="0.7" fill="#ffffff"/>
+
+                        <!-- Destellos carmesí -->
+                        <circle cx="20" cy="24" r="1.8" fill="#f87171"/>
+                        <circle cx="100" cy="24" r="1.8" fill="#f87171"/>
+                        <circle cx="16" cy="92" r="1.6" fill="#ef4444"/>
+                        <circle cx="104" cy="92" r="1.6" fill="#ef4444"/>
+                    </svg>
+                `;
+            }
+
+            if (t === 'juicio_final_mask') {
+                return `
+                    <svg viewBox="0 0 120 110" class="w-full h-full" role="img" aria-label="Juicio Final">
+                        <defs>
+                            <radialGradient id="jfAura" cx="50%" cy="48%" r="52%">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+                                <stop offset="60%" stop-color="#64748b" stop-opacity="0.18"/>
+                                <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="metalLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="40%" stop-color="#cbd5e1"/>
+                                <stop offset="100%" stop-color="#475569"/>
+                            </linearGradient>
+                            <linearGradient id="metalDark" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#94a3b8"/>
+                                <stop offset="55%" stop-color="#334155"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                            <linearGradient id="cloakMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#34d399"/>
+                                <stop offset="45%" stop-color="#059669"/>
+                                <stop offset="100%" stop-color="#022c22"/>
+                            </linearGradient>
+                            <linearGradient id="cloakShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#065f46"/>
+                                <stop offset="100%" stop-color="#011812"/>
+                            </linearGradient>
+                        </defs>
+
+                        <circle cx="60" cy="55" r="50" fill="url(#jfAura)"/>
+                        <circle cx="60" cy="54" r="39" fill="none" stroke="#34d399" stroke-width="1" stroke-dasharray="6 4" opacity="0.55"/>
+                        <circle cx="60" cy="54" r="44" fill="none" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="2 6" opacity="0.45"/>
+
+                        <path d="M14 98 L24 46 Q38 14 60 12 Q82 14 96 46 L106 98 Q60 107 14 98 Z" fill="url(#cloakMain)" stroke="#6ee7b7" stroke-width="1.4"/>
+                        <path d="M27 98 L35 50 L43 99 Z" fill="url(#cloakShadow)" opacity="0.75"/>
+                        <path d="M93 98 L85 50 L77 99 Z" fill="url(#cloakShadow)" opacity="0.75"/>
+                        <path d="M24 46 L14 98 M96 46 L106 98" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"/>
+
+                        <path d="M36 52 Q38 18 60 16 Q82 18 84 52 Q74 68 60 70 Q46 68 36 52 Z" fill="#020617" stroke="#047857" stroke-width="1.5"/>
+
+                        <path d="M22 64 L39 58 L42 71 L24 76 Z" fill="url(#metalDark)" stroke="#e2e8f0" stroke-width="1"/>
+                        <path d="M98 64 L81 58 L78 71 L96 76 Z" fill="url(#metalDark)" stroke="#e2e8f0" stroke-width="1"/>
+
+                        <polygon points="60,72 70,80 60,90 50,80" fill="url(#metalLight)" stroke="#10b981" stroke-width="1.4"/>
+                        <circle cx="60" cy="81" r="3" fill="#10b981"/>
+
+                        <path d="M42 35 L60 24 L60 69 L45 58 Z" fill="url(#metalLight)"/>
+                        <path d="M78 35 L60 24 L60 69 L75 58 Z" fill="url(#metalDark)"/>
+                        <path d="M42 35 L60 24 L78 35 L75 58 L60 69 L45 58 Z" fill="none" stroke="#f8fafc" stroke-width="1.3" stroke-linejoin="round"/>
+
+                        <polygon points="60,21 63,31 60,35 57,31" fill="#10b981"/>
+                        <line x1="60" y1="35" x2="60" y2="68" stroke="#0f172a" stroke-width="1.6"/>
+
+                        <polygon points="45,43 57,47 55,51 46,48" fill="#34d399"/>
+                        <polygon points="75,43 63,47 65,51 74,48" fill="#34d399"/>
+                        <line x1="47" y1="45.5" x2="55" y2="48" stroke="#ecfdf5" stroke-width="1.1" stroke-linecap="round"/>
+                        <line x1="73" y1="45.5" x2="65" y2="48" stroke="#ecfdf5" stroke-width="1.1" stroke-linecap="round"/>
+
+                        <path d="M50 56 L57 59 M51 60 L57 63" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M70 56 L63 59 M69 60 L63 63" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+
+                        <circle cx="24" cy="28" r="2" fill="#6ee7b7"/>
+                        <circle cx="96" cy="30" r="2.2" fill="#e2e8f0"/>
+                        <circle cx="19" cy="82" r="1.8" fill="#34d399"/>
+                        <circle cx="101" cy="80" r="1.8" fill="#cbd5e1"/>
+                    </svg>
+                `;
+            }
 
             if (t === 'unique_red_dragon') {
                 return `<svg viewBox="0 0 120 110" class="w-full h-full unique-art-3d" role="img" aria-label="Dragón Rubí tridimensional">
@@ -1385,8 +1591,6 @@
                 return `<svg viewBox="0 0 120 110" class="w-full h-full">${icons[t] || icons.xmas_tree}</svg>`;
             }
 
-
-            // Dragones elementales originales: ilustraciones SVG diseñadas para el estilo de Santi TCG.
             if (t.startsWith('dragon_')) {
                 const dragons = {
                     dragon_forest:    { main:'#16a34a', light:'#86efac', dark:'#14532d', glow:'#4ade80', accent:'#d9f99d', wing:'#15803d', detail:'leaf' },
@@ -1429,17 +1633,13 @@
                         </defs>
                         <circle cx="60" cy="55" r="51" fill="url(#dragonGlow-${t})"/>
                         ${aura}
-                        <!-- alas -->
                         <path d="M47 54 Q25 17 10 29 Q12 55 34 75 Q39 63 53 68 Z" fill="${d.wing}" stroke="${d.light}" stroke-width="2.2" stroke-linejoin="round"/>
                         <path d="M73 54 Q95 17 110 29 Q108 55 86 75 Q81 63 67 68 Z" fill="${d.wing}" stroke="${d.light}" stroke-width="2.2" stroke-linejoin="round"/>
                         <path d="M42 57 L20 39 L34 66 M78 57 L100 39 L86 66" fill="none" stroke="${d.light}" stroke-width="2" opacity=".85"/>
-                        <!-- cola -->
                         <path d="M72 76 Q96 91 91 101 Q79 100 73 91" fill="none" stroke="${d.main}" stroke-width="8" stroke-linecap="round"/>
                         <path d="M88 96 L103 91 L96 105 Z" fill="${d.accent}" stroke="${d.dark}" stroke-width="1.5"/>
-                        <!-- cuerpo -->
                         <ellipse cx="60" cy="72" rx="24" ry="25" fill="url(#dragonBody-${t})" stroke="${d.light}" stroke-width="2"/>
                         <ellipse cx="60" cy="79" rx="13" ry="14" fill="${d.accent}" opacity=".78"/>
-                        <!-- cuello y cabeza -->
                         <path d="M45 61 Q43 44 52 38 L69 38 Q78 47 75 63" fill="${d.main}" stroke="${d.light}" stroke-width="2"/>
                         <path d="M46 37 L38 18 L55 29 M74 37 L82 18 L65 29" fill="${d.dark}" stroke="${d.light}" stroke-width="2" stroke-linejoin="round"/>
                         <path d="M43 44 Q60 27 77 44 L74 58 Q60 69 46 58 Z" fill="url(#dragonBody-${t})" stroke="${d.light}" stroke-width="2"/>
@@ -1449,18 +1649,14 @@
                         <ellipse cx="51" cy="47" rx="1.5" ry="3" fill="#111827"/>
                         <ellipse cx="69" cy="47" rx="1.5" ry="3" fill="#111827"/>
                         <path d="M55 59 Q60 63 65 59" fill="none" stroke="${d.dark}" stroke-width="2" stroke-linecap="round"/>
-                        <!-- cuernos y cresta -->
                         <path d="M48 35 L43 24 L54 31 M72 35 L77 24 L66 31" fill="${d.accent}" stroke="${d.dark}" stroke-width="1.5"/>
                         <path d="M56 30 L60 20 L64 30" fill="${d.glow}" stroke="${d.light}" stroke-width="1.5"/>
-                        <!-- garras -->
                         <path d="M43 88 L39 94 M53 94 L51 100 M67 94 L69 100 M77 88 L81 94" stroke="${d.accent}" stroke-width="3" stroke-linecap="round"/>
                         <circle cx="60" cy="73" r="3" fill="${d.light}" opacity=".9"/>
                     </svg>
                 `;
             }
 
-            // Las 40 Pocket Beasts tienen criaturas propias: la paleta y la silueta
-            // cambian según el elemento y el ID de cada carta.
             if (card.expansion === 'pocket_beasts') {
                 const palettes = {
                     'Bosque':['#16a34a','#86efac','#14532d','#bef264'], 'Fuego':['#ea580c','#fdba74','#7c2d12','#fde047'],
@@ -1493,8 +1689,6 @@
                     <circle cx="60" cy="72" r="3" fill="${c[1]}"/></svg>`;
             }
 
-            // Las 40 Aura Fighters también tienen personajes distintos, con armaduras,
-            // peinados, poses, armas de energía y auras según su elemento.
             const fighterPalettes = {
                 aura_striker:['#7c3aed','#c4b5fd','#312e81','#facc15'], wind_monk:['#0891b2','#a5f3fc','#164e63','#e0f2fe'],
                 steel_guard:['#64748b','#cbd5e1','#1e293b','#38bdf8'], solar_fighter:['#ca8a04','#fde68a','#713f12','#fb923c'],
@@ -1526,32 +1720,75 @@
                 <path d="M32 92 L22 101 M88 92 L98 101" stroke="${f[1]}" stroke-width="4" stroke-linecap="round"/></svg>`;
         }
 
+        function handleHolo3DTilt(event, el) {
+            const rect = el.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            const rotateY = (x * 24).toFixed(2);
+            const rotateX = (-y * 24).toFixed(2);
+            el.style.transform = `perspective(750px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+        }
+
+        function resetHolo3DTilt(el) {
+            el.style.transform = 'perspective(750px) rotateX(0deg) rotateY(0deg) scale(1)';
+        }
+
         function renderCardFaceHTML(card, opts = {}) {
-            const isHolo = card.rarity === 'top10' || card.rarity === 'legendary' || card.rarity === 'epic' || card.rarity === 'unique';
-            const frameClass = getRarityFrameClass(card.rarity);
+            const isJuicioFinal = card.artType === 'juicio_final_mask';
+            const isCrimsonSpider = card.artType === 'crimson_black_spider';
+            const isHolo3D = isJuicioFinal || isCrimsonSpider;
+            const isHolo = isHolo3D || card.rarity === 'top10' || card.rarity === 'legendary' || card.rarity === 'epic' || card.rarity === 'unique';
+            const frameClass = getRarityFrameClass(card.rarity, card.artType);
             const qtyBadge = opts.qtyBadge
                 ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-950/90 text-emerald-300 border border-emerald-400/40">x${opts.qtyBadge}</span>`
                 : '';
             const top10Tag = (card.rarity === 'top10' && opts.showTop10Tag !== false)
                 ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">TOP 10</span>`
+                : isJuicioFinal
+                    ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950">HOLO 3D</span>`
+                    : isCrimsonSpider
+                        ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500 text-white">HOLO 3D</span>`
+                        : '';
+            const tiltHandlers = isHolo3D
+                ? `onmousemove="handleHolo3DTilt(event, this)" onmouseleave="resetHolo3DTilt(this)"`
                 : '';
+            const shimmerClass = isJuicioFinal
+                ? 'juicio-final-holo opacity-85'
+                : isCrimsonSpider
+                    ? 'crimson-spider-holo opacity-85'
+                    : (card.rarity === 'unique' ? 'unique-red-holo opacity-75' : 'holo-shimmer opacity-75');
+            const badgeTone = isJuicioFinal
+                ? 'text-emerald-300 border-emerald-400/40'
+                : isCrimsonSpider
+                    ? 'text-red-300 border-red-500/45'
+                    : 'text-amber-200 border-white/10';
+            const artBoxBorder = isJuicioFinal
+                ? 'border-emerald-400/35 holo-3d-depth'
+                : isCrimsonSpider
+                    ? 'border-red-500/40 holo-3d-depth'
+                    : 'border-white/10';
+            const titleTone = isJuicioFinal
+                ? 'text-emerald-200'
+                : isCrimsonSpider
+                    ? 'text-red-200'
+                    : 'text-white';
 
             return `
-                <div class="relative w-full h-full rounded-2xl p-3 flex flex-col justify-between overflow-hidden select-none ${frameClass}">
-                    ${isHolo ? `<div class="pointer-events-none absolute inset-0 ${card.rarity === 'unique' ? 'unique-red-holo' : 'holo-shimmer'} opacity-75"></div><div class="pointer-events-none absolute inset-y-0 w-1/2 holo-foil-bar"></div>` : ''}
-                    <div class="relative z-10 flex items-center justify-between gap-1">
-                        <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950/85 text-amber-200 border border-white/10">
+                <div ${tiltHandlers} class="relative w-full h-full rounded-2xl p-3 flex flex-col justify-between overflow-hidden select-none ${frameClass}">
+                    ${isHolo ? `<div class="pointer-events-none absolute inset-0 ${shimmerClass}"></div><div class="pointer-events-none absolute inset-y-0 w-1/2 holo-foil-bar"></div>` : ''}
+                    <div class="relative z-10 flex items-center justify-between gap-1 ${isHolo3D ? 'holo-3d-depth' : ''}">
+                        <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950/85 ${badgeTone} border">
                             ${getRarityLabel(card.rarity)}
                         </span>
                         <div class="flex items-center gap-1">${top10Tag}${qtyBadge}</div>
                     </div>
 
-                    <div class="relative z-10 my-2 h-28 rounded-xl bg-slate-950/65 border border-white/10 p-1.5 flex items-center justify-center">
+                    <div class="relative z-10 my-2 h-28 rounded-xl bg-slate-950/65 border ${artBoxBorder} p-1.5 flex items-center justify-center">
                         ${renderCardIllustrationSVG(card)}
                     </div>
 
-                    <div class="relative z-10 space-y-1">
-                        <p class="text-xs sm:text-sm font-black text-white leading-tight truncate">${card.name}</p>
+                    <div class="relative z-10 space-y-1 ${isHolo3D ? 'holo-3d-depth' : ''}">
+                        <p class="text-xs sm:text-sm font-black ${titleTone} leading-tight truncate">${card.name}</p>
                         <div class="flex items-center justify-between text-[10px] font-bold text-slate-300">
                             <span>${card.element}</span>
                             <span class="text-emerald-300 font-black">${formatMoney(card.price)}</span>
@@ -1573,162 +1810,74 @@
             `).join('');
         }
 
-        function getPackUnitPrice(expansion) {
+        function getPackPrice(expansion) {
             if (expansion === 'christmas') return 6.00;
-            if (expansion === 'pocket_beasts') return 5.00;
             if (expansion === 'dragon_kingdom') return 6.00;
-            return 5.50;
+            if (expansion === 'aura_fighters') return 5.50;
+            return 5.00;
         }
 
-        function buyPacks(expansion, count = 1) {
-            // Cada compra permite exactamente un sobre; no se aceptan compras múltiples ni colas.
-            if (Number(count) !== 1) {
-                showToast('Solo podés comprar 1 sobre por vez.', 'error');
-                return;
+        function pickRandomCardForExpansion(expansion) {
+            if (!gameState.uniqueRedCardFound && Math.random() < (1 / 1500)) {
+                gameState.uniqueRedCardFound = true;
+                return UNIQUE_RED_CARD;
             }
-            count = 1;
-            const unitPrice = getPackUnitPrice(expansion);
-            const total = Number((unitPrice * count).toFixed(2));
-            if (gameState.balance < total) {
-                showToast(`Saldo insuficiente (${formatMoney(total)} requeridos).`, 'error');
-                return;
-            }
-            gameState.balance = Number((gameState.balance - total).toFixed(2));
-            for (let i = 0; i < count; i++) packQueue.push(expansion);
 
-            if (!currentPack && packQueue.length > 0) {
-                currentPack = createPack(packQueue.shift());
-            }
-            updateHUD();
-            renderPackStage();
-            showToast('Sobre listo en la mesa.', 'success');
-        }
+            const pool = CARDS_CATALOG.filter(c => c.expansion === expansion && c.rarity !== 'unique');
+            const roll = Math.random();
+            let targetRarity = 'common';
+            if (roll < (1 / 150) * 0.25) targetRarity = 'top10';
+            else if (roll < (1 / 100) * 0.25) targetRarity = 'legendary';
+            else if (roll < (1 / 60) * 0.25) targetRarity = 'ultra_rare';
+            else if (roll < (1 / 30) * 0.25) targetRarity = 'epic';
+            else if (roll < (1 / 25) * 0.25) targetRarity = 'rare';
+            else if (roll < (1 / 5) * 0.25) targetRarity = 'uncommon';
 
-        function maybeDropUniqueRedCard(cards) {
-            if (gameState.uniqueRedCardFound || Number(gameState.collection['unique-001'] || 0) > 0) return false;
-            if (Math.random() >= (1 / 300)) return false;
-            gameState.uniqueRedCardFound = true;
-            // Reemplaza una de las cinco cartas para mantener el tamaño habitual del sobre.
-            const replaceAt = cards.length ? cards.length - 1 : 0;
-            if (cards.length) cards[replaceAt] = { card: UNIQUE_RED_CARD, revealed: false };
-            else cards.push({ card: UNIQUE_RED_CARD, revealed: false });
-            return true;
+            const candidates = pool.filter(c => c.rarity === targetRarity);
+            const activePool = candidates.length > 0 ? candidates : pool;
+            return activePool[Math.floor(Math.random() * activePool.length)];
         }
 
         function createPack(expansion) {
-            gameState.packsOpened += 1;
-            // Se conserva por compatibilidad con partidas guardadas antiguas; ya no activa garantías.
-            gameState.pityCounter = 0;
+            gameState.packsOpened = Number(gameState.packsOpened || 0) + 1;
+            const pool = CARDS_CATALOG.filter(c => c.expansion === expansion && c.rarity !== 'unique');
+            const commons = pool.filter(c => c.rarity === 'common');
+            const firstPool = commons.length > 0 ? commons : pool;
+            const cards = [{ card: firstPool[Math.floor(Math.random() * firstPool.length)], revealed: false }];
 
-            // Dragon Kingdom funciona como sobre de Colección Especial: mezcla cartas
-            // de todas las expansiones, pero nunca entrega rarezas inferiores a Épica.
-            const isSpecialCollectionPack = expansion === 'dragon_kingdom';
-            const pool = isSpecialCollectionPack
-                ? CARDS_CATALOG.filter(c => ['epic', 'ultra_rare', 'legendary', 'top10'].includes(c.rarity))
-                : CARDS_CATALOG.filter(c => c.expansion === expansion);
-            const cards = [];
-
-            if (isSpecialCollectionPack) {
-                // Probabilidades deliberadamente inclinadas a Épica para que la colección
-                // avance lentamente; las rarezas superiores son posibles, pero escasas.
-                const specialWeights = [
-                    ['epic', 0.76],
-                    ['ultra_rare', 0.18],
-                    ['legendary', 0.05],
-                    ['top10', 0.01]
-                ];
-                for (let slot = 0; slot < 5; slot++) {
-                    const roll = Math.random();
-                    let cumulative = 0;
-                    let rarity = 'epic';
-                    for (const [candidate, weight] of specialWeights) {
-                        cumulative += weight;
-                        if (roll < cumulative) { rarity = candidate; break; }
-                    }
-                    const rarityPool = pool.filter(c => c.rarity === rarity);
-                    const fallbackPool = pool.filter(c => c.rarity === 'epic');
-                    const choices = rarityPool.length ? rarityPool : fallbackPool;
-                    const picked = choices[Math.floor(Math.random() * choices.length)];
-                    cards.push({ card: picked, revealed: false });
-                }
-                const hitUnique = maybeDropUniqueRedCard(cards);
-                if (hitUnique) showToast('¡CARTA ÚNICA! Encontraste PACK OPENING.', 'success');
-                return {
-                    packNumber: gameState.packsOpened,
-                    expansion,
-                    cards,
-                    hitUnique,
-                    hitTop10: cards.some(item => item.card.rarity === 'top10'),
-                    hitLeg: cards.some(item => item.card.rarity === 'legendary')
-                };
+            for (let i = 1; i < 5; i++) {
+                cards.push({ card: pickRandomCardForExpansion(expansion), revealed: false });
             }
 
-            // En los sobres normales siempre hay al menos una carta común.
-            const commonPool = pool.filter(c => c.rarity === 'common');
-            const safeCommonPool = commonPool.length ? commonPool : pool;
-            cards.push({ card: safeCommonPool[Math.floor(Math.random() * safeCommonPool.length)], revealed: false });
+            const hitTop10 = cards.some(x => x.card.rarity === 'top10');
+            const hitLeg = cards.some(x => x.card.rarity === 'legendary' || x.card.rarity === 'unique');
 
-            // Los otros cuatro espacios se sortean independientemente. La probabilidad está
-            // calibrada para que cada rareza aparezca, en promedio, una vez cada N sobres.
-            const rarityOrder = ['top10', 'legendary', 'ultra_rare', 'epic', 'rare', 'uncommon'];
-            for (let slot = 1; slot < 5; slot++) {
-                let selectedRarity = 'common';
-                const roll = Math.random();
-                let cumulative = 0;
-                for (const rarity of rarityOrder) {
-                    const frequency = RARITY_PACK_FREQUENCY[rarity];
-                    const chancePerSlot = 1 / (4 * frequency);
-                    cumulative += chancePerSlot;
-                    if (roll < cumulative) {
-                        selectedRarity = rarity;
-                        break;
-                    }
-                }
-
-                let rarityPool;
-                if (selectedRarity === 'top10') {
-                    rarityPool = TOP10_CARDS;
-                } else {
-                    rarityPool = pool.filter(c => c.rarity === selectedRarity);
-                }
-                // Si esa expansión no contiene esa rareza, el espacio vuelve a ser común;
-                // nunca se sustituye silenciosamente por una carta de otra rareza.
-                if (!rarityPool || rarityPool.length === 0) rarityPool = safeCommonPool;
-                const picked = rarityPool[Math.floor(Math.random() * rarityPool.length)];
-                cards.push({ card: picked, revealed: false });
-            }
-
-            const hitUnique = maybeDropUniqueRedCard(cards);
-            if (hitUnique) showToast('¡CARTA ÚNICA! Encontraste PACK OPENING.', 'success');
-            const hitTop10 = cards.some(item => item.card.rarity === 'top10');
-            const hitLeg = cards.some(item => item.card.rarity === 'legendary');
             return {
                 packNumber: gameState.packsOpened,
                 expansion,
                 cards,
-                hitUnique,
                 hitTop10,
                 hitLeg
             };
         }
 
-        function rollCardFromPool(pool) {
-            // Mantiene compatibilidad con otras partes del juego usando la misma tabla de odds.
-            const commonPool = pool.filter(c => c.rarity === 'common');
-            const safeCommonPool = commonPool.length ? commonPool : pool;
-            const rarityOrder = ['top10', 'legendary', 'ultra_rare', 'epic', 'rare', 'uncommon'];
-            const roll = Math.random();
-            let cumulative = 0;
-            let targetRarity = 'common';
-            for (const rarity of rarityOrder) {
-                cumulative += 1 / (4 * RARITY_PACK_FREQUENCY[rarity]);
-                if (roll < cumulative) { targetRarity = rarity; break; }
+        function buyPacks(expansion, count = 1) {
+            const unitPrice = getPackPrice(expansion);
+            const totalCost = Number((unitPrice * count).toFixed(2));
+            if (Number(gameState.balance || 0) < totalCost) {
+                showToast('Saldo insuficiente para comprar este sobre.', 'error');
+                return;
             }
-            const source = targetRarity === 'top10'
-                ? TOP10_CARDS
-                : pool.filter(c => c.rarity === targetRarity);
-            const finalPool = source.length ? source : safeCommonPool;
-            return finalPool[Math.floor(Math.random() * finalPool.length)];
+            gameState.balance = Number((gameState.balance - totalCost).toFixed(2));
+            for (let i = 0; i < count; i++) {
+                packQueue.push(expansion);
+            }
+            if (!currentPack && packQueue.length > 0) {
+                currentPack = createPack(packQueue.shift());
+            }
+            updateHUD();
+            renderPackStage();
+            showToast(`Sobre de ${getExpansionLabel(expansion)} listo para abrir.`, 'info');
         }
 
         function revealCardAtIndex(idx) {
@@ -1785,7 +1934,7 @@
                 grid.innerHTML = `
                     <div class="col-span-full py-12 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-2xl">
                         <p class="text-sm font-bold text-slate-300">La mesa está lista para abrir sobres</p>
-                        <p class="text-xs text-slate-500 mt-1">Elegí Navidad, Pocket Beasts o Aura Fighters arriba para comenzar.</p>
+                        <p class="text-xs text-slate-500 mt-1">Elegí Navidad, Pocket Beasts, Dragon Kingdom o Aura Fighters arriba para comenzar.</p>
                     </div>
                 `;
                 return;

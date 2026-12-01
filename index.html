@@ -512,7 +512,7 @@
                             </span>
                             <h4 class="text-xl font-black text-white mt-2">Aura Fighters</h4>
                             <p class="text-xs text-slate-300 mt-1">
-                                5 cartas por sobre • 42 luchadores de aura (incluyendo Juicio Final y Viuda Carmesí) y 5 del Top 10 Secreto.
+                                5 cartas por sobre • 42 luchadores (Juicio Final y Viuda Carmesí ~1/300 sobres) y 5 del Top 10 Secreto.
                             </p>
                         </div>
                         <div class="text-right shrink-0">
@@ -1003,6 +1003,7 @@
 
         const TOP10_CARDS = CARDS_CATALOG.filter(c => c.rarity === 'top10');
         const LEGENDARY_CARDS = CARDS_CATALOG.filter(c => c.rarity === 'legendary');
+        const ULTRA_RARE_300_IDS = new Set(['af-41', 'af-42']);
         const INITIAL_BALANCE = 25.00;
         // Frecuencia objetivo promedio: cantidad aproximada de sobres por aparición.
         // Cada sobre tiene 1 común garantizada y 4 espacios aleatorios.
@@ -1823,7 +1824,18 @@
                 return UNIQUE_RED_CARD;
             }
 
-            const pool = CARDS_CATALOG.filter(c => c.expansion === expansion && c.rarity !== 'unique');
+            // En Aura Fighters, Juicio Final y Viuda Carmesí tienen chance calibrada para ~1 cada 300 sobres
+            // (en los 4 slots aleatorios del sobre, 4 * (1 / 1200) ≈ 1 / 300 sobres).
+            if (expansion === 'aura_fighters' && Math.random() < (1 / 1200)) {
+                const specialPair = CARDS_CATALOG.filter(c => ULTRA_RARE_300_IDS.has(c.id));
+                if (specialPair.length > 0) {
+                    return specialPair[Math.floor(Math.random() * specialPair.length)];
+                }
+            }
+
+            const pool = CARDS_CATALOG.filter(
+                c => c.expansion === expansion && c.rarity !== 'unique' && !ULTRA_RARE_300_IDS.has(c.id)
+            );
             const roll = Math.random();
             let targetRarity = 'common';
             if (roll < (1 / 150) * 0.25) targetRarity = 'top10';

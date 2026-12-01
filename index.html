@@ -400,7 +400,7 @@
     </header>
 
     <!-- Notificaciones flotantes -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-1.5 max-w-[220px] w-auto pointer-events-none"></div>
 
     <!-- Contenido principal -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 relative z-10">
@@ -1069,6 +1069,9 @@
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
+            while (container.children.length >= 4) {
+                container.removeChild(container.firstElementChild);
+            }
             const map = {
                 success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
                 error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
@@ -1076,13 +1079,13 @@
                 info: 'bg-slate-900/95 border-sky-400/50 text-sky-200'
             };
             const el = document.createElement('div');
-            el.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl transition-all duration-300 pointer-events-auto ${map[type] || map.info}`;
+            el.className = `px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold shadow-lg transition-all duration-300 pointer-events-auto leading-tight ${map[type] || map.info}`;
             el.textContent = msg;
             container.appendChild(el);
             setTimeout(() => {
                 el.style.opacity = '0';
-                setTimeout(() => el.remove(), 250);
-            }, 3000);
+                setTimeout(() => el.remove(), 200);
+            }, 1400);
         }
 
         function computeCollectionValue() {
@@ -2280,7 +2283,7 @@
 
         function syncPendingQueue() {
             if (!gameState.pendingSyncQueue || gameState.pendingSyncQueue.length === 0) {
-                showToast('No hay envíos pendientes en cola.', 'info');
+                showToast('No hay envíos pendientes por sincronizar.', 'info');
                 return;
             }
             const count = gameState.pendingSyncQueue.length;
@@ -2293,7 +2296,7 @@
             gameState.pendingSyncQueue = [];
             updateHUD();
             renderRankingTable();
-            showToast(`Se sincronizaron ${count} ${count === 1 ? 'envío' : 'envíos'}.`, 'success');
+            showToast(`Sincronizados ${count} registro(s).`, 'success');
         }
 
         function renderRankingTable() {
@@ -2319,7 +2322,7 @@
                                 ${isOnline ? 'El ranking online está vacío de momento.' : 'No hay snapshots locales guardados.'}
                             </p>
                             <p class="text-xs text-slate-500 mt-1">
-                                No hay jugadores ficticios ni bots precargados. Pulsá "Publicar récord" para registrar tu puntaje.
+                                Pulsá "Publicar récord" para registrar tu puntaje.
                             </p>
                         </td>
                     </tr>
@@ -2362,7 +2365,7 @@
             const note = document.getElementById('trade-note-input').value.trim();
 
             if (!offerId || Number(gameState.collection[offerId] || 0) <= 0) {
-                showToast('Elegí una carta que tengas en tu colección.', 'warning');
+                showToast('Elegí una carta válida de tu colección para ofrecer.', 'warning');
                 return;
             }
             const offerCard = CARDS_CATALOG.find(c => c.id === offerId);
@@ -2392,7 +2395,7 @@
             gameState.tradeOffers = gameState.tradeOffers.filter(o => o.id !== id);
             updateHUD();
             renderTradesSection();
-            showToast('Oferta cancelada.', 'info');
+            showToast('Oferta cancelada y carta devuelta a tu álbum.', 'info');
         }
 
         function renderTradesSection() {
@@ -2402,7 +2405,7 @@
             if (!open.length) {
                 list.innerHTML = `
                     <div class="py-12 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-2xl">
-                        <p class="text-sm font-bold text-slate-300">No hay ofertas activas</p>
+                        <p class="text-sm font-bold text-slate-300">No hay ofertas de intercambio activas</p>
                     </div>
                 `;
                 return;
@@ -2429,8 +2432,8 @@
             loadGameState();
             setAlbumFilter(gameState.albumFilter || 'all');
             updateHUD();
-            renderPackStage();
             renderDragonShowcase();
+            renderPackStage();
             renderTop10();
             renderRankingTable();
             renderTradesSection();

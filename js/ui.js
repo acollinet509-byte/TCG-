@@ -1,0 +1,1068 @@
+(function initUIModule(root) {
+    'use strict';
+
+    function createUI({ catalog, artwork, economy, storage, battle }) {
+        let lastTiltedEl = null;
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getRarityLabel(r) {
+            return catalog.RARITY_LABELS[r] || 'Común';
+        }
+
+        function getRarityFrameClass(r, artType = '') {
+            if (artType === 'juicio_final_mask') return 'juicio-final-frame';
+            if (artType === 'crimson_black_spider') return 'crimson-spider-frame';
+            return {
+                common: 'common-frame',
+                uncommon: 'uncommon-frame',
+                rare: 'rare-frame',
+                epic: 'epic-frame',
+                ultra_rare: 'ultra-rare-frame',
+                legendary: 'legendary-frame',
+                top10: 'top10-frame',
+                unique: 'unique-red-frame'
+            }[r] || 'common-frame';
+        }
+
+        function getExpansionLabel(exp) {
+            return catalog.EXPANSION_LABELS[exp] || 'Aura Fighters';
+        }
+
+        function initSnowLayer() {
+            try {
+                const layer = document.getElementById('snow-layer');
+                if (!layer) return;
+                const flakes = [];
+                for (let i = 0; i < 24; i++) {
+                    const left = (i * 4.2) % 100;
+                    const delay = (i * 0.65) % 8;
+                    const duration = 9 + (i % 6) * 2.2;
+                    const size = 11 + (i % 4) * 3;
+                    flakes.push(`<span class="snowflake" style="left:${left}%;animation-delay:-${delay}s;animation-duration:${duration}s;font-size:${size}px;">❄</span>`);
+                }
+                layer.innerHTML = flakes.join('');
+            } catch (err) {
+                console.error('Error iniciando nieve:', err);
+            }
+        }
+
+        function dismissIntroSplash() {
+            const splash = document.getElementById('intro-splash');
+            if (!splash) return;
+            splash.style.opacity = '0';
+            setTimeout(() => splash.classList.add('hidden'), 400);
+        }
+
+        function initIntroSplash() {
+            setTimeout(dismissIntroSplash, 1900);
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            while (container.children.length >= 4) {
+                container.removeChild(container.firstElementChild);
+            }
+            const map = {
+                success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-400/50 text-amber-200',
+                info: 'bg-slate-900/95 border-sky-400/50 text-sky-200'
+            };
+            const el = document.createElement('div');
+            el.className = `px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold shadow-lg transition-all duration-300 pointer-events-auto leading-tight ${map[type] || map.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 200);
+            }, 1800);
+        }
+
+        function setupHolo3DTiltDelegation() {
+            document.addEventListener('mousemove', (event) => {
+                const target = event.target && typeof event.target.closest === 'function'
+                    ? event.target.closest('[data-holo-3d="true"]')
+                    : null;
+                if (lastTiltedEl && lastTiltedEl !== target) {
+                    lastTiltedEl.style.transform = 'perspective(750px) rotateX(0deg) rotateY(0deg) scale(1)';
+                    lastTiltedEl = null;
+                }
+                if (!target) return;
+                const rect = target.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const x = (event.clientX - rect.left) / rect.width - 0.5;
+                const y = (event.clientY - rect.top) / rect.height - 0.5;
+                const rotateY = (x * 24).toFixed(2);
+                const rotateX = (-y * 24).toFixed(2);
+                target.style.transform = `perspective(750px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+                lastTiltedEl = target;
+            });
+
+            document.addEventListener('mouseleave', () => {
+                if (lastTiltedEl) {
+                    lastTiltedEl.style.transform = 'perspective(750px) rotateX(0deg) rotateY(0deg) scale(1)';
+                    lastTiltedEl = null;
+                }
+            });
+        }
+
+        function renderCardFaceHTML(card, opts = {}) {
+            const isJuicioFinal = card.artType === 'juicio_final_mask';
+            const isCrimsonSpider = card.artType === 'crimson_black_spider';
+            const isHolo3D = isJuicioFinal || isCrimsonSpider;
+            const isHolo = isHolo3D || card.rarity === 'top10' || card.rarity === 'legendary' || card.rarity === 'epic' || card.rarity === 'unique';
+            const frameClass = getRarityFrameClass(card.rarity, card.artType);
+            const qtyBadge = opts.qtyBadge
+                ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-950/90 text-emerald-300 border border-emerald-400/40">x${Number(opts.qtyBadge)}</span>`
+                : '';
+            const top10Tag = (card.rarity === 'top10' && opts.showTop10Tag !== false)
+                ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">TOP 10</span>`
+                : isJuicioFinal
+                    ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950">HOLO 3D</span>`
+                    : isCrimsonSpider
+                        ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500 text-white">HOLO 3D</span>`
+                        : '';
+            const holoAttr = isHolo3D ? 'data-holo-3d="true"' : '';
+            const shimmerClass = isJuicioFinal
+                ? 'juicio-final-holo opacity-85'
+                : isCrimsonSpider
+                    ? 'crimson-spider-holo opacity-85'
+                    : (card.rarity === 'unique' ? 'unique-red-holo opacity-75' : 'holo-shimmer opacity-75');
+            const badgeTone = isJuicioFinal
+                ? 'text-emerald-300 border-emerald-400/40'
+                : isCrimsonSpider
+                    ? 'text-red-300 border-red-500/45'
+                    : 'text-amber-200 border-white/10';
+            const artBoxBorder = isJuicioFinal
+                ? 'border-emerald-400/35 holo-3d-depth'
+                : isCrimsonSpider
+                    ? 'border-red-500/40 holo-3d-depth'
+                    : 'border-white/10';
+            const titleTone = isJuicioFinal
+                ? 'text-emerald-200'
+                : isCrimsonSpider
+                    ? 'text-red-200'
+                    : 'text-white';
+
+            return `
+                <div ${holoAttr} class="relative w-full h-full rounded-2xl p-3 flex flex-col justify-between overflow-hidden select-none ${frameClass}">
+                    ${isHolo ? `<div class="pointer-events-none absolute inset-0 ${shimmerClass}"></div><div class="pointer-events-none absolute inset-y-0 w-1/2 holo-foil-bar"></div>` : ''}
+                    <div class="relative z-10 flex items-center justify-between gap-1 ${isHolo3D ? 'holo-3d-depth' : ''}">
+                        <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950/85 ${badgeTone} border">
+                            ${escapeHTML(getRarityLabel(card.rarity))}
+                        </span>
+                        <div class="flex items-center gap-1">${top10Tag}${qtyBadge}</div>
+                    </div>
+
+                    <div class="relative z-10 my-2 h-28 rounded-xl bg-slate-950/65 border ${artBoxBorder} p-1.5 flex items-center justify-center">
+                        ${artwork.renderCardIllustrationSVG(card)}
+                    </div>
+
+                    <div class="relative z-10 space-y-1 ${isHolo3D ? 'holo-3d-depth' : ''}">
+                        <p class="text-xs sm:text-sm font-black ${titleTone} leading-tight truncate">${escapeHTML(card.name)}</p>
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-300">
+                            <span>${escapeHTML(card.element)}</span>
+                            <span class="text-emerald-300 font-black">${economy.formatMoney(card.price)}</span>
+                        </div>
+                        <p class="text-[9px] font-semibold text-slate-400 truncate">${escapeHTML(getExpansionLabel(card.expansion))}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function computeOwnedTop10Count(profile) {
+            return catalog.TOP10_CARDS.filter(c => Number(profile.collection[c.id] || 0) > 0).length;
+        }
+
+        function computeUniqueCardsCount(profile) {
+            return catalog.CARDS_CATALOG.filter(c => Number(profile.collection[c.id] || 0) > 0).length;
+        }
+
+        function updateDailyBadge(store) {
+            const status = storage.checkDailyClaimStatus(store);
+            const streakBadge = document.getElementById('daily-streak-badge');
+            const sub = document.getElementById('daily-reward-sub');
+            const dot = document.getElementById('daily-reward-dot');
+            if (!streakBadge || !sub || !dot) return;
+
+            streakBadge.textContent = `Racha: ${status.streak}/7`;
+            if (status.reason === 'clock_rollback') {
+                sub.textContent = 'Reloj atrasado • Restaurá fecha real';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+            } else if (status.claimedToday) {
+                sub.textContent = 'Reclamado hoy • Volvé mañana';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            } else {
+                sub.textContent = '¡Disponible hoy! Día 7 = Carta Holo';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+            }
+        }
+
+        function updateAccountUI(store) {
+            const badge = document.getElementById('account-session-badge');
+            const status = document.getElementById('account-status-text');
+            if (!badge || !status) return;
+            const account = storage.getActiveAccount(store);
+            const profile = storage.getActiveProfile(store);
+            if (account && account.email) {
+                badge.textContent = `Sesión iniciada: ${account.name || profile.playerName}`;
+                badge.className = 'text-[11px] font-black px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                status.textContent = `Cuenta vinculada a ${account.email}`;
+            } else {
+                badge.textContent = 'Sesión local / invitada';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300';
+                status.textContent = 'Creá o iniciá sesión para vincular tu perfil.';
+            }
+        }
+
+        function updateHUD(store) {
+            const profile = storage.getActiveProfile(store);
+            if (store.activeTab === 'lore' && document.getElementById('lore-chapters')) {
+                renderLore(store);
+            }
+            const bal = economy.formatMoney(profile.balance);
+            document.getElementById('hud-balance').textContent = bal;
+            document.getElementById('hud-balance-mobile').textContent = bal;
+            document.getElementById('hud-networth').textContent = economy.formatMoney(
+                economy.computeNetWorth(profile.balance, profile.collection)
+            );
+
+            const pityLabel = document.getElementById('hud-pity-counter');
+            if (pityLabel) pityLabel.textContent = 'Top 10: 1/700';
+
+            const unique = computeUniqueCardsCount(profile);
+            const top10 = computeOwnedTop10Count(profile);
+            const pendingPacks = (profile.currentPack ? 1 : 0) + profile.packQueue.length;
+            const navRevealCount = document.getElementById('nav-reveal-count');
+            if (navRevealCount) navRevealCount.textContent = String(pendingPacks);
+            document.getElementById('nav-album-count').textContent = `${unique}/${catalog.CARDS_CATALOG.length}`;
+            document.getElementById('nav-top10-count').textContent = `${top10}/10`;
+            document.getElementById('album-summary-text').textContent = `${unique} de ${catalog.CARDS_CATALOG.length}`;
+            document.getElementById('album-value-text').textContent = economy.formatMoney(
+                economy.computeCollectionValue(profile.collection)
+            );
+            document.getElementById('top10-progress-label').textContent = `${top10} / 10`;
+
+            document.getElementById('stats-packs-opened').textContent = String(profile.packsOpened);
+            document.getElementById('stats-queue-count').textContent = String(pendingPacks);
+            const shopRevealAllBtn = document.getElementById('btn-shop-reveal-all-packs');
+            if (shopRevealAllBtn) {
+                shopRevealAllBtn.disabled = pendingPacks === 0;
+                shopRevealAllBtn.textContent = pendingPacks > 0
+                    ? `Revelar todos los sobres (${pendingPacks})`
+                    : 'Revelar todos los sobres';
+            }
+
+            const dupBtn = document.getElementById('btn-sell-all-duplicates');
+            if (dupBtn) {
+                const dupSummary = economy.computeDuplicatesSaleSummary(profile.collection);
+                dupBtn.disabled = dupSummary.totalDuplicates === 0;
+                dupBtn.textContent = dupSummary.totalDuplicates > 0
+                    ? `Vender repetidos (${dupSummary.totalDuplicates} • +${economy.formatMoney(dupSummary.totalEarned)})`
+                    : 'Vender repetidos ($0.00)';
+            }
+
+            const battleWins = document.getElementById('battle-stats-wins');
+            if (battleWins) {
+                battleWins.textContent = `${Number(profile.battlesWon || 0)} / ${Number(profile.battlesPlayed || 0)}`;
+            }
+
+            document.getElementById('pending-sync-count').textContent = String(store.pendingSyncQueue.length);
+
+            updateDailyBadge(store);
+            updateAccountUI(store);
+        }
+
+        function renderDailyRewardModal(store) {
+            const status = storage.checkDailyClaimStatus(store);
+            const grid = document.getElementById('daily-days-grid');
+            const btn = document.getElementById('btn-claim-daily');
+            const modalStatus = document.getElementById('daily-modal-status');
+
+            grid.innerHTML = catalog.DAILY_REWARDS.map((amt, idx) => {
+                const day = idx + 1;
+                const done = day <= status.streak && (status.claimedToday || day < status.nextDay);
+                const active = status.canClaim && day === status.nextDay;
+                return `
+                    <div class="rounded-xl p-2 text-center border ${active ? 'bg-amber-400/20 border-amber-400 text-amber-200' : done ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}">
+                        <span class="block text-[10px] font-extrabold">Día ${day}</span>
+                        <span class="block text-xs sm:text-sm font-black mt-0.5">$${amt}</span>
+                        ${day === 7 ? '<span class="block text-[9px] font-black text-amber-300 mt-0.5">+HOLO</span>' : ''}
+                    </div>
+                `;
+            }).join('');
+
+            btn.disabled = !status.canClaim;
+            if (status.reason === 'clock_rollback') {
+                btn.textContent = 'Reloj inválido';
+                modalStatus.textContent = 'Se detectó un retroceso en el reloj del dispositivo. Restaurá la fecha real para reclamar.';
+            } else if (status.claimedToday) {
+                btn.textContent = 'Ya reclamado hoy';
+                modalStatus.textContent = 'Ya reclamaste tu recompensa diaria.';
+            } else {
+                btn.textContent = `Reclamar Día ${status.nextDay}`;
+                modalStatus.textContent = `Premio de hoy: $${catalog.DAILY_REWARDS[status.nextDay - 1]}${status.nextDay === 7 ? ' + Carta Holo' : ''}`;
+            }
+
+            document.getElementById('daily-reward-modal').classList.remove('hidden');
+        }
+
+        function closeDailyRewardModal() {
+            document.getElementById('daily-reward-modal').classList.add('hidden');
+        }
+
+        function renderDragonShowcase() {
+            const host = document.getElementById('dragon-showcase-grid');
+            if (!host) return;
+            const dragons = catalog.CARDS_CATALOG.filter(card => card.expansion === 'dragon_kingdom');
+            host.innerHTML = dragons.map(card => `
+                <div class="h-[245px] sm:h-[270px] min-w-0">
+                    ${renderCardFaceHTML(card)}
+                </div>
+            `).join('');
+        }
+
+        function renderBatchSummary(batchSummary) {
+            const summaryHost = document.getElementById('batch-reveal-summary');
+            if (!summaryHost) return;
+            if (!batchSummary || !Array.isArray(batchSummary.cards) || batchSummary.cards.length === 0) {
+                summaryHost.innerHTML = '';
+                summaryHost.classList.add('hidden');
+                return;
+            }
+
+            const countsById = new Map();
+            for (const card of batchSummary.cards) {
+                countsById.set(card.id, (countsById.get(card.id) || 0) + 1);
+            }
+            const uniquePulled = [...countsById.entries()]
+                .map(([id, qty]) => ({ card: catalog.CARDS_BY_ID[id], qty }))
+                .filter(entry => entry.card)
+                .sort((a, b) => b.card.price - a.card.price);
+
+            summaryHost.classList.remove('hidden');
+            summaryHost.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">✦ Resumen de apertura masiva</span>
+                        <h5 class="text-base font-black text-white">
+                            ${batchSummary.packsRevealed} sobre(s) revelado(s) • ${batchSummary.cards.length} cartas guardadas en tu álbum
+                        </h5>
+                    </div>
+                    <button type="button" data-tab="album" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs transition self-start sm:self-auto">
+                        Ver en Álbum
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    ${uniquePulled.map(({ card, qty }) => `
+                        <div class="h-72">${renderCardFaceHTML(card, { qtyBadge: qty })}</div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderPackStage(store, batchSummary = null) {
+            const profile = storage.getActiveProfile(store);
+            const currentPack = profile.currentPack;
+            const pendingTotal = (currentPack ? 1 : 0) + profile.packQueue.length;
+            const badge = document.getElementById('stage-pack-badge');
+            const title = document.getElementById('stage-pack-title');
+            const sub = document.getElementById('stage-pack-subtitle');
+            const grid = document.getElementById('active-pack-cards');
+            const btnNext = document.getElementById('btn-reveal-next');
+            const btnAll = document.getElementById('btn-reveal-all-current');
+            const btnCollect = document.getElementById('btn-collect-pack');
+            const btnAllPacks = document.getElementById('btn-reveal-all-packs');
+
+            if (btnAllPacks) {
+                btnAllPacks.disabled = pendingTotal === 0;
+                btnAllPacks.textContent = pendingTotal > 0
+                    ? `Revelar todos los sobres (${pendingTotal})`
+                    : 'Revelar todos los sobres';
+            }
+
+            if (!currentPack) {
+                badge.textContent = batchSummary ? 'Apertura completada' : 'Mesa de Apertura';
+                title.textContent = batchSummary
+                    ? `Se revelaron ${batchSummary.packsRevealed} sobre(s)`
+                    : 'Sin sobre activo en mesa';
+                sub.textContent = batchSummary
+                    ? 'Todas las cartas obtenidas ya se sumaron a tu álbum.'
+                    : 'Comprá un sobre en la pestaña Sobres para revelarlo carta por carta o en lote.';
+                btnNext.disabled = true;
+                btnAll.disabled = true;
+                btnCollect.disabled = true;
+                if (batchSummary) {
+                    grid.innerHTML = '';
+                    renderBatchSummary(batchSummary);
+                } else {
+                    renderBatchSummary(null);
+                    grid.innerHTML = `
+                        <div class="col-span-full py-12 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-2xl space-y-3">
+                            <p class="text-sm font-bold text-slate-300">No tenés sobres pendientes en la mesa</p>
+                            <p class="text-xs text-slate-500">Elegí Navidad, Pocket Beasts, Dragon Kingdom o Aura Fighters en la pestaña Sobres.</p>
+                            <button type="button" data-tab="sobres" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+                                Ir a comprar sobres
+                            </button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            renderBatchSummary(null);
+            const expName = getExpansionLabel(currentPack.expansion);
+            const revCount = currentPack.cards.filter(c => c.revealed).length;
+            const allRev = revCount === currentPack.cards.length;
+
+            badge.textContent = (currentPack.hitTop10 || currentPack.hitLeg)
+                ? `¡SOBRE #${currentPack.packNumber} • ¡SUERTE CON LAS RAREZAS!`
+                : `Sobre #${currentPack.packNumber} • ${expName}`;
+            title.textContent = `Revelando cartas (${revCount}/${currentPack.cards.length})`;
+            sub.textContent = `Tocá cada carta para darla vuelta. En cola: ${profile.packQueue.length}.`;
+
+            btnNext.disabled = allRev;
+            btnAll.disabled = allRev;
+            btnCollect.disabled = !allRev;
+
+            grid.innerHTML = currentPack.cards.map((item, i) => `
+                <div class="perspective-1200 h-72 cursor-pointer" data-action="reveal-card" data-index="${i}">
+                    <div class="card-3d relative w-full h-full ${item.revealed ? 'is-flipped' : ''}">
+                        <div class="card-face absolute inset-0 rounded-2xl border bg-gradient-to-br from-slate-900 to-slate-950 border-slate-700 p-4 flex flex-col items-center justify-between text-center">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-amber-300">CARTA ${i + 1} / 5</span>
+                            <div>
+                                <p class="text-xs font-black text-white">${escapeHTML(expName)}</p>
+                                <p class="text-[11px] text-slate-400 mt-1">Tocá para revelar</p>
+                            </div>
+                            <span class="text-[10px] font-bold text-slate-500">🎄 SANTI 22 PRODUCTION</span>
+                        </div>
+                        <div class="card-face card-front absolute inset-0">
+                            ${renderCardFaceHTML(item.card)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateFilterButtonGroup(selector, attrName, activeValue) {
+            document.querySelectorAll(selector).forEach(btn => {
+                if (!btn.getAttribute('data-base-class')) {
+                    const inactiveClass = btn.className
+                        .replace('bg-amber-400', 'bg-slate-950 border border-slate-800 hover:bg-slate-800')
+                        .replace('text-slate-950', 'text-slate-300')
+                        .replace('font-black', 'font-bold');
+                    btn.setAttribute('data-base-class', inactiveClass);
+                }
+                const active = btn.getAttribute(attrName) === activeValue;
+                const baseMarker = selector.startsWith('.') ? selector.slice(1) : '';
+                btn.className = active
+                    ? `${baseMarker} px-3 py-1 rounded-xl text-xs font-black bg-amber-400 text-slate-950`
+                    : btn.getAttribute('data-base-class');
+            });
+        }
+
+        function renderAlbum(store) {
+            const profile = storage.getActiveProfile(store);
+            const grid = document.getElementById('album-grid');
+            const unique = computeUniqueCardsCount(profile);
+            document.getElementById('album-summary-text').textContent = `${unique} de ${catalog.CARDS_CATALOG.length} cartas descubiertas`;
+
+            const filters = store.albumFilters || storage.createDefaultAlbumFilters();
+            updateFilterButtonGroup('.album-status-btn', 'data-album-status', filters.status);
+            updateFilterButtonGroup('.album-expansion-btn', 'data-album-expansion', filters.expansion);
+            updateFilterButtonGroup('.album-rarity-btn', 'data-album-rarity', filters.rarity);
+
+            const searchEl = document.getElementById('album-search-input');
+            if (searchEl && document.activeElement !== searchEl) {
+                searchEl.value = filters.search || '';
+            }
+            const sortEl = document.getElementById('album-sort-select');
+            if (sortEl) {
+                sortEl.value = filters.sort || 'catalog';
+            }
+
+            const query = String(filters.search || '').trim().toLowerCase();
+            const list = catalog.CARDS_CATALOG.filter(c => {
+                const qty = Number(profile.collection[c.id] || 0);
+                if (filters.status === 'owned' && qty <= 0) return false;
+                if (filters.status === 'duplicates' && qty <= 1) return false;
+                if (filters.status === 'missing' && qty > 0) return false;
+                if (filters.expansion !== 'all' && c.expansion !== filters.expansion) return false;
+                if (filters.rarity !== 'all' && c.rarity !== filters.rarity) return false;
+                if (query) {
+                    const haystack = `${c.name} ${c.element} ${c.id} ${getRarityLabel(c.rarity)} ${getExpansionLabel(c.expansion)}`.toLowerCase();
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+
+            const sorted = [...list];
+            if (filters.sort === 'price_desc') {
+                sorted.sort((a, b) => b.price - a.price);
+            } else if (filters.sort === 'price_asc') {
+                sorted.sort((a, b) => a.price - b.price);
+            } else if (filters.sort === 'qty_desc') {
+                sorted.sort((a, b) => {
+                    const qa = Number(profile.collection[a.id] || 0);
+                    const qb = Number(profile.collection[b.id] || 0);
+                    return (qb - qa) || (b.price - a.price);
+                });
+            }
+
+            const filteredCountEl = document.getElementById('album-filtered-count');
+            if (filteredCountEl) {
+                filteredCountEl.textContent = `Mostrando ${sorted.length} de ${catalog.CARDS_CATALOG.length}`;
+            }
+
+            if (sorted.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-2xl space-y-3">
+                        <p class="text-sm font-bold text-slate-300">No hay cartas que coincidan con esos filtros</p>
+                        <button type="button" data-action="reset-album-filters" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = sorted.map(card => {
+                const qty = Number(profile.collection[card.id] || 0);
+                if (qty > 0) {
+                    const unitSale = economy.formatMoney(economy.getCardSellPrice(card));
+                    return `
+                        <div class="flex flex-col gap-2">
+                            <div class="h-72">${renderCardFaceHTML(card, { qtyBadge: qty })}</div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-action="sell-card" data-card-id="${escapeHTML(card.id)}" data-sell-dupes="false" class="flex-1 px-2.5 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-[11px] transition">
+                                    Vender 1 (${unitSale})
+                                </button>
+                                ${qty > 1 ? `<button type="button" data-action="sell-card" data-card-id="${escapeHTML(card.id)}" data-sell-dupes="true" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 font-extrabold text-[11px] transition">Vender rep (${qty - 1})</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="h-72 rounded-2xl border border-dashed border-slate-800 bg-slate-950/60 p-4 flex flex-col justify-between opacity-75">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-500 border border-slate-800">${escapeHTML(getRarityLabel(card.rarity))}</span>
+                            <span class="text-[10px] font-bold text-slate-600">${escapeHTML(card.id.toUpperCase())}</span>
+                        </div>
+                        <div class="text-center space-y-1">
+                            <p class="text-sm font-extrabold text-slate-400">${escapeHTML(card.name)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHTML(getExpansionLabel(card.expansion))}</p>
+                            <span class="inline-block mt-2 text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-900 text-slate-500">No descubierta</span>
+                        </div>
+                        <div class="text-center text-[10px] text-slate-600 font-semibold">Valor: ${economy.formatMoney(card.price)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLore(store) {
+            const profile = storage.getActiveProfile(store);
+            const host = document.getElementById('lore-chapters');
+            if (!host) return;
+            let unlockedCount = 0;
+            host.innerHTML = catalog.LORE_CHAPTERS.map((chapter) => {
+                const cards = chapter.cards.map(id => catalog.CARDS_BY_ID[id]).filter(Boolean);
+                const missing = cards.filter(card => Number(profile.collection[card.id] || 0) < 1);
+                const unlocked = missing.length === 0;
+                if (unlocked) unlockedCount++;
+                const cardPills = cards.map(card => {
+                    const owned = Number(profile.collection[card.id] || 0) > 0;
+                    return `<span class="inline-flex items-center gap-1.5 rounded-lg border ${owned ? 'border-emerald-400/40 bg-emerald-950/50 text-emerald-200' : 'border-slate-700 bg-slate-950/70 text-slate-400'} px-2.5 py-2 text-[11px] font-bold"><span>${owned ? '✓' : '🔒'}</span>${escapeHTML(card.name)}<span class="opacity-70">${owned ? 'x' + profile.collection[card.id] : escapeHTML(getRarityLabel(card.rarity))}</span></span>`;
+                }).join('');
+                return `<article class="rounded-2xl border ${unlocked ? 'border-violet-400/40 bg-gradient-to-br from-violet-950/50 to-slate-900' : 'border-slate-800 bg-slate-900/80'} p-4 sm:p-5 shadow-lg">
+                    <div class="flex items-start justify-between gap-3"><div><span class="text-[10px] font-black uppercase tracking-widest ${unlocked ? 'text-emerald-300' : 'text-slate-500'}">${unlocked ? '✦ Capítulo desbloqueado' : 'Capítulo bloqueado'}</span><h4 class="text-lg font-black text-white mt-1">${escapeHTML(chapter.title)}</h4><p class="text-xs text-violet-200 mt-1">${escapeHTML(chapter.subtitle)}</p></div><span class="text-2xl">${unlocked ? '📖' : '🔒'}</span></div>
+                    <div class="flex flex-wrap gap-2 mt-4">${cardPills}</div>
+                    ${unlocked ? `<div class="mt-4 border-t border-violet-300/15 pt-4"><p class="text-sm leading-7 text-slate-200">${escapeHTML(chapter.text)}</p></div>` : `<p class="mt-4 text-xs text-slate-400">Conseguí las cartas comunes indicadas para descubrir este capítulo.</p>`}
+                </article>`;
+            }).join('');
+            const progress = document.getElementById('lore-progress');
+            if (progress) progress.textContent = `${unlockedCount} / ${catalog.LORE_CHAPTERS.length} capítulos desbloqueados`;
+        }
+
+        function renderTop10(store) {
+            const profile = storage.getActiveProfile(store);
+            const grid = document.getElementById('top10-grid');
+            document.getElementById('top10-progress-label').textContent = `${computeOwnedTop10Count(profile)} / 10`;
+            grid.innerHTML = catalog.TOP10_CARDS.map((card, i) => {
+                const qty = Number(profile.collection[card.id] || 0);
+                return `
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-black text-amber-300">#${i + 1} TOP 10</span>
+                            <span class="text-[11px] font-bold ${qty > 0 ? 'text-emerald-300' : 'text-slate-500'}">${qty > 0 ? `x${qty}` : 'Pendiente'}</span>
+                        </div>
+                        <div class="h-72 ${qty === 0 ? 'opacity-65' : ''}">${renderCardFaceHTML(card, { qtyBadge: qty > 0 ? qty : null, showTop10Tag: false })}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateRankingModeButtons(mode) {
+            const onlineBtn = document.getElementById('mode-online-btn');
+            const offlineBtn = document.getElementById('mode-offline-btn');
+            if (!onlineBtn || !offlineBtn) return;
+            onlineBtn.className = mode === 'online'
+                ? 'px-4 py-2 rounded-xl text-xs font-black bg-sky-400 text-slate-950 transition'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+            offlineBtn.className = mode === 'offline'
+                ? 'px-4 py-2 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition'
+                : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-950 text-slate-300 border border-slate-800 hover:bg-slate-800 transition';
+        }
+
+        function renderRankingTable(store) {
+            const profile = storage.getActiveProfile(store);
+            const tbody = document.getElementById('ranking-table-body');
+            const sortBy = document.getElementById('ranking-sort-select').value;
+            const input = document.getElementById('player-name-input');
+            if (input && document.activeElement !== input) input.value = profile.playerName || '';
+
+            updateRankingModeButtons(store.rankingMode);
+            const isOnline = store.rankingMode === 'online';
+            const list = isOnline ? (store.onlineRanking || []) : (store.offlineRanking || []);
+
+            const sorted = [...list].sort((a, b) => {
+                if (sortBy === 'top10') return (Number(b.top10Count || 0) - Number(a.top10Count || 0)) || (Number(b.netWorth || 0) - Number(a.netWorth || 0));
+                if (sortBy === 'packs') return (Number(b.packsOpened || 0) - Number(a.packsOpened || 0)) || (Number(b.netWorth || 0) - Number(a.netWorth || 0));
+                return Number(b.netWorth || 0) - Number(a.netWorth || 0);
+            });
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-12 px-4 text-center">
+                            <p class="text-sm font-bold text-slate-300">
+                                ${isOnline ? 'El ranking online está vacío de momento.' : 'No hay snapshots locales guardados.'}
+                            </p>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Pulsá "Publicar récord" para registrar tu puntaje.
+                            </p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map((row, i) => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3.5 px-4 font-black text-amber-300">#${i + 1}</td>
+                    <td class="py-3.5 px-4 font-extrabold text-white">${escapeHTML(row.playerName)}</td>
+                    <td class="py-3.5 px-4 font-black text-emerald-300">${economy.formatMoney(row.netWorth)}</td>
+                    <td class="py-3.5 px-4 font-bold text-amber-300">${Number(row.top10Count)} / 10</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-300">${Number(row.packsOpened)}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            ${escapeHTML(row.statusLabel || (isOnline ? 'Online' : 'Local'))}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateTradeSelects(store) {
+            const profile = storage.getActiveProfile(store);
+            const offerSel = document.getElementById('trade-offer-card');
+            const wantSel = document.getElementById('trade-want-card');
+            document.getElementById('trade-active-player').textContent = profile.playerName || 'Santi';
+
+            const owned = catalog.CARDS_CATALOG.filter(c => Number(profile.collection[c.id] || 0) > 0);
+            offerSel.innerHTML = owned.length
+                ? owned.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)} (x${Number(profile.collection[c.id])})</option>`).join('')
+                : `<option value="">Sin cartas en colección</option>`;
+
+            wantSel.innerHTML = catalog.CARDS_CATALOG
+                .map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)} (${economy.formatMoney(c.price)})</option>`)
+                .join('');
+        }
+
+        function renderTradesSection(store) {
+            populateTradeSelects(store);
+            const profile = storage.getActiveProfile(store);
+            const ownerKey = storage.getActiveOwnerKey(store);
+            const list = document.getElementById('trades-list');
+            const open = (profile.tradeOffers || []).filter(o => o.status === 'open' && o.ownerKey === ownerKey);
+            if (!open.length) {
+                list.innerHTML = `
+                    <div class="py-12 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-2xl">
+                        <p class="text-sm font-bold text-slate-300">No hay ofertas de intercambio activas en esta cuenta</p>
+                    </div>
+                `;
+                return;
+            }
+            list.innerHTML = open.map(o => `
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-black text-amber-300">${escapeHTML(o.senderName)}</p>
+                        <p class="text-xs sm:text-sm font-extrabold text-white mt-0.5">
+                            Ofrece: <span class="text-emerald-300">${escapeHTML(o.offerCardName)}</span> ↔ Busca: <span class="text-sky-300">${escapeHTML(o.wantCardName)}</span>
+                        </p>
+                        ${o.note ? `<p class="text-xs text-slate-400 mt-0.5">"${escapeHTML(o.note)}"</p>` : ''}
+                    </div>
+                    <button type="button" data-action="cancel-trade" data-trade-id="${escapeHTML(o.id)}" class="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs font-bold transition shrink-0">
+                        Cancelar oferta
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderBattleSetup(store, battleUI) {
+            if (!battle) return;
+            const setupPanel = document.getElementById('battle-setup-panel');
+            const arenaPanel = document.getElementById('battle-arena-panel');
+            if (!setupPanel || !arenaPanel) return;
+
+            if (battleUI.activeMatch) {
+                setupPanel.classList.add('hidden');
+                arenaPanel.classList.remove('hidden');
+                return;
+            }
+            setupPanel.classList.remove('hidden');
+            arenaPanel.classList.add('hidden');
+
+            document.querySelectorAll('.battle-diff-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-battle-difficulty') === battleUI.difficulty;
+                btn.className = isSelected
+                    ? 'battle-diff-btn text-left p-3 rounded-xl border bg-amber-400 text-slate-950 border-amber-300 transition'
+                    : 'battle-diff-btn text-left p-3 rounded-xl border bg-slate-950 text-slate-200 border-slate-800 hover:bg-slate-800 transition';
+            });
+
+            const profile = storage.getActiveProfile(store);
+            const selectedHost = document.getElementById('battle-selected-team');
+            if (selectedHost) {
+                const slots = [0, 1, 2];
+                selectedHost.innerHTML = slots.map(idx => {
+                    const cardId = battleUI.selectedTeam[idx];
+                    const card = cardId ? catalog.CARDS_BY_ID[cardId] : null;
+                    if (!card) {
+                        return `
+                            <div class="rounded-xl border border-dashed border-slate-700 bg-slate-950/70 p-3 flex flex-col items-center justify-center min-h-[116px] text-center">
+                                <span class="text-[11px] font-black uppercase text-slate-500">Espacio ${idx + 1}</span>
+                                <p class="text-xs text-slate-400 mt-1">Elegí una carta abajo</p>
+                            </div>
+                        `;
+                    }
+                    const stats = battle.getCardBattleStats(card);
+                    return `
+                        <div class="rounded-xl border border-emerald-400/40 bg-slate-950/90 p-3 flex flex-col justify-between gap-2 min-h-[116px]">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-black text-emerald-300">${stats.icon} ${escapeHTML(getRarityLabel(card.rarity))}</span>
+                                    <p class="text-xs font-black text-white truncate">${escapeHTML(card.name)}</p>
+                                </div>
+                                <button type="button" data-action="battle-remove-slot" data-slot-index="${idx}" class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 text-[10px] font-bold hover:bg-rose-900">
+                                    ✕
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 text-center text-[10px] font-bold bg-slate-900 rounded-lg p-1.5">
+                                <span class="text-emerald-300">HP ${stats.hp}</span>
+                                <span class="text-rose-300">ATK ${stats.atk}</span>
+                                <span class="text-sky-300">DEF ${stats.def}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const startBtn = document.getElementById('btn-start-battle');
+            if (startBtn) {
+                startBtn.disabled = battleUI.selectedTeam.length !== 3;
+                startBtn.className = battleUI.selectedTeam.length === 3
+                    ? 'px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs sm:text-sm transition'
+                    : 'px-5 py-2.5 rounded-xl bg-rose-500/40 text-white/60 cursor-not-allowed font-black text-xs sm:text-sm transition';
+            }
+
+            const pickerHost = document.getElementById('battle-card-picker');
+            const pickerCount = document.getElementById('battle-picker-count');
+            const ownedCards = catalog.CARDS_CATALOG
+                .filter(c => Number(profile.collection[c.id] || 0) > 0)
+                .sort((a, b) => b.price - a.price);
+
+            if (pickerCount) {
+                pickerCount.textContent = `${ownedCards.length} carta(s) única(s) disponibles`;
+            }
+
+            if (pickerHost) {
+                if (ownedCards.length === 0) {
+                    pickerHost.innerHTML = `
+                        <div class="col-span-full py-8 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-xl">
+                            <p class="text-xs font-bold text-slate-300">Todavía no tenés cartas en tu álbum.</p>
+                            <p class="text-[11px] text-slate-400 mt-1">Podés usar el botón "Usar Mazo de Préstamo" arriba para combatir al instante.</p>
+                        </div>
+                    `;
+                } else {
+                    const selectedCounts = new Map();
+                    battleUI.selectedTeam.forEach(id => selectedCounts.set(id, (selectedCounts.get(id) || 0) + 1));
+
+                    pickerHost.innerHTML = ownedCards.map(card => {
+                        const qty = Number(profile.collection[card.id] || 0);
+                        const used = selectedCounts.get(card.id) || 0;
+                        const stats = battle.getCardBattleStats(card);
+                        const canAdd = used < qty && battleUI.selectedTeam.length < 3;
+                        return `
+                            <button type="button" data-action="battle-pick-card" data-card-id="${escapeHTML(card.id)}" ${canAdd ? '' : 'disabled'} class="text-left rounded-xl border p-2.5 transition ${used > 0 ? 'border-emerald-400 bg-emerald-950/40' : 'border-slate-800 bg-slate-950/80 hover:border-amber-400/50'} disabled:opacity-50 disabled:cursor-not-allowed">
+                                <div class="flex items-center justify-between text-[10px] font-black mb-1">
+                                    <span class="text-amber-300">${stats.icon} ${escapeHTML(getRarityLabel(card.rarity))}</span>
+                                    <span class="text-slate-300">${used}/${qty}</span>
+                                </div>
+                                <p class="text-xs font-black text-white truncate">${escapeHTML(card.name)}</p>
+                                <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mt-1.5">
+                                    <span class="text-emerald-300">HP ${stats.hp}</span>
+                                    <span class="text-rose-300">ATK ${stats.atk}</span>
+                                    <span class="text-sky-300">DEF ${stats.def}</span>
+                                </div>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function renderFighterStageHTML(fighter, side) {
+            const hpPct = Math.max(0, Math.min(100, Math.round((fighter.hp / fighter.maxHp) * 100)));
+            const enPct = Math.max(0, Math.min(100, Math.round(fighter.energy)));
+            const hpColor = hpPct > 50 ? 'bg-emerald-400' : hpPct > 25 ? 'bg-amber-400' : 'bg-rose-500';
+            return `
+                <div id="battle-card-box-${side}" class="space-y-3">
+                    <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-white truncate">${fighter.stats.icon} ${escapeHTML(fighter.card.name)}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${fighter.defending ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">🛡️ GUARDIA</span>' : ''}
+                                <span class="text-[11px] font-black text-emerald-300">${fighter.hp}/${fighter.maxHp} HP</span>
+                            </div>
+                        </div>
+                        <div class="h-2.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div class="battle-bar-fill h-full ${hpColor}" style="width: ${hpPct}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] font-bold">
+                            <span class="text-amber-300">⚡ Energía: ${fighter.energy}/100</span>
+                            <span class="text-slate-400">ATK ${fighter.stats.atk} • DEF ${fighter.stats.def}</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                            <div class="battle-bar-fill h-full bg-amber-400" style="width: ${enPct}%"></div>
+                        </div>
+                    </div>
+                    <div class="h-64 max-w-[230px] mx-auto">
+                        ${renderCardFaceHTML(fighter.card)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function spawnBattleFloatPopup(stageEl, text, colorClass) {
+            if (!stageEl || typeof document.createElement !== 'function') return;
+            const pop = document.createElement('div');
+            pop.className = `battle-float-text text-sm sm:text-base font-black px-2.5 py-1 rounded-lg bg-slate-950/90 border border-white/15 ${colorClass}`;
+            pop.textContent = text;
+            stageEl.appendChild(pop);
+            setTimeout(() => {
+                if (typeof pop.remove === 'function') pop.remove();
+            }, 950);
+        }
+
+        function playBattleAnimations(events) {
+            if (!Array.isArray(events) || events.length === 0) return;
+            for (const ev of events) {
+                const side = ev.side === 'bot' ? 'bot' : 'player';
+                const stageEl = document.getElementById(`battle-${side}-stage`);
+                const cardBox = document.getElementById(`battle-card-box-${side}`);
+                if (!stageEl || !cardBox) continue;
+
+                if (ev.type === 'attack') {
+                    cardBox.classList.add(side === 'player' ? 'battle-lunge-player' : 'battle-lunge-bot');
+                } else if (ev.type === 'special') {
+                    cardBox.classList.add(side === 'player' ? 'battle-special-player' : 'battle-special-bot');
+                    spawnBattleFloatPopup(stageEl, '🔥 ¡ESPECIAL!', 'text-amber-300');
+                } else if (ev.type === 'hit') {
+                    cardBox.classList.add('battle-hit-shake');
+                    const prefix = ev.isCrit ? '💥 ¡CRÍTICO ' : ev.typeAdvantage ? '⚡ ' : '';
+                    const suffix = ev.blocked ? ' 🛡️' : '';
+                    const tone = ev.isCrit ? 'text-amber-300' : 'text-rose-400';
+                    spawnBattleFloatPopup(stageEl, `${prefix}-${ev.damage}${suffix}`, tone);
+                } else if (ev.type === 'defend') {
+                    cardBox.classList.add('battle-shield-pulse');
+                    const txt = ev.heal > 0 ? `🛡️ +${ev.heal} HP` : '🛡️ GUARDIA';
+                    spawnBattleFloatPopup(stageEl, txt, 'text-sky-300');
+                } else if (ev.type === 'enter') {
+                    cardBox.classList.add('battle-card-enter');
+                    spawnBattleFloatPopup(stageEl, '✨ ¡ENTRA!', 'text-emerald-300');
+                }
+            }
+        }
+
+        function renderBattleArena(store, battleUI, animEvents = []) {
+            if (!battle) return;
+            renderBattleSetup(store, battleUI);
+            const match = battleUI.activeMatch;
+            if (!match) return;
+
+            const turnBadge = document.getElementById('battle-turn-badge');
+            const botLabel = document.getElementById('battle-bot-label');
+            const isPlayerTurn = match.status === 'player_turn' && !battleUI.animating;
+            const playerActive = match.playerTeam[match.playerActiveIndex];
+            const botActive = match.botTeam[match.botActiveIndex];
+
+            if (turnBadge) {
+                if (match.status === 'victory') {
+                    turnBadge.textContent = '🏆 ¡Victoria!';
+                    turnBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-400 text-slate-950';
+                } else if (match.status === 'defeat') {
+                    turnBadge.textContent = '💀 Derrota';
+                    turnBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-rose-500 text-white';
+                } else if (match.status === 'bot_turn' || battleUI.animating) {
+                    turnBadge.textContent = `Turno ${match.turn} • Turno del Bot...`;
+                    turnBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-rose-500/80 text-white';
+                } else {
+                    turnBadge.textContent = `Turno ${match.turn} • Tu turno`;
+                    turnBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-950';
+                }
+            }
+            if (botLabel) {
+                botLabel.textContent = `vs ${match.botName} (${match.botTitle}) • Premio: +${economy.formatMoney(match.reward)}`;
+            }
+
+            const playerStage = document.getElementById('battle-player-stage');
+            const botStage = document.getElementById('battle-bot-stage');
+            if (playerStage && playerActive) playerStage.innerHTML = renderFighterStageHTML(playerActive, 'player');
+            if (botStage && botActive) botStage.innerHTML = renderFighterStageHTML(botActive, 'bot');
+
+            const renderBench = (team, activeIdx) => team.map((f, idx) => `
+                <span title="${escapeHTML(f.card.name)}" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border ${!f.alive ? 'bg-slate-950 border-slate-800 text-slate-600 line-through' : idx === activeIdx ? 'bg-amber-400 border-amber-300 text-slate-950' : 'bg-emerald-950 border-emerald-500/40 text-emerald-300'}">
+                    ${f.alive ? f.stats.icon : '✕'}
+                </span>
+            `).join('');
+
+            const pBench = document.getElementById('battle-player-bench');
+            const bBench = document.getElementById('battle-bot-bench');
+            if (pBench) pBench.innerHTML = renderBench(match.playerTeam, match.playerActiveIndex);
+            if (bBench) bBench.innerHTML = renderBench(match.botTeam, match.botActiveIndex);
+
+            const atkBtn = document.getElementById('btn-battle-attack');
+            const spcBtn = document.getElementById('btn-battle-special');
+            const defBtn = document.getElementById('btn-battle-defend');
+            if (atkBtn) atkBtn.disabled = !isPlayerTurn;
+            if (spcBtn) {
+                spcBtn.disabled = !isPlayerTurn || !playerActive || playerActive.energy < 60;
+                spcBtn.textContent = playerActive ? `🔥 ${playerActive.stats.specialName} (-60⚡)` : '🔥 Especial (-60⚡)';
+            }
+            if (defBtn) defBtn.disabled = !isPlayerTurn;
+
+            const switchHost = document.getElementById('battle-switch-controls');
+            if (switchHost) {
+                const backup = match.playerTeam
+                    .map((f, idx) => ({ f, idx }))
+                    .filter(item => item.idx !== match.playerActiveIndex && item.f.alive);
+                switchHost.innerHTML = backup.length
+                    ? `<p class="text-[10px] font-bold uppercase text-slate-400">Relevo rápido</p>` +
+                        backup.map(({ f, idx }) => `
+                            <button type="button" data-action="battle-switch" data-switch-index="${idx}" ${isPlayerTurn ? '' : 'disabled'} class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-left text-[11px] font-bold text-slate-200 truncate transition">
+                                🔄 ${f.stats.icon} ${escapeHTML(f.card.name)} (${f.hp} HP)
+                            </button>
+                        `).join('')
+                    : `<p class="text-[10px] text-slate-500 text-center">Sin relevos disponibles</p>`;
+            }
+
+            const banner = document.getElementById('battle-result-banner');
+            if (banner) {
+                if (match.status === 'victory' || match.status === 'defeat') {
+                    const won = match.status === 'victory';
+                    banner.className = `battle-victory-pop rounded-2xl p-5 text-center space-y-3 border ${won ? 'bg-emerald-950/60 border-emerald-400/50' : 'bg-rose-950/60 border-rose-500/40'}`;
+                    banner.innerHTML = `
+                        <h4 class="text-xl font-black ${won ? 'text-emerald-300' : 'text-rose-300'}">
+                            ${won ? `🏆 ¡Victoria! Ganaste +${economy.formatMoney(match.reward)}` : `💀 ${escapeHTML(match.botName)} ganó el combate`}
+                        </h4>
+                        <p class="text-xs text-slate-300">
+                            ${won ? 'El premio ya se acreditó a tu saldo.' : 'Podés intentarlo otra vez o armar un equipo con ventaja elemental.'}
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" data-action="battle-rematch" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+                                Jugar revancha
+                            </button>
+                            <button type="button" data-action="battle-forfeit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+                                Cambiar equipo / Bot
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    banner.className = 'hidden';
+                    banner.innerHTML = '';
+                }
+            }
+
+            const logHost = document.getElementById('battle-log');
+            if (logHost) {
+                logHost.innerHTML = match.log.map(line => `<li>${escapeHTML(line)}</li>`).join('');
+            }
+
+            playBattleAnimations(animEvents);
+        }
+
+        function applyTabUI(tab) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const panel = document.getElementById(`tab-${tab}`);
+            if (panel) panel.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tab;
+                btn.className = active
+                    ? 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-400 text-slate-950'
+                    : 'nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800';
+            });
+        }
+
+        function renderAllViews(store, battleUI) {
+            updateHUD(store);
+            renderPackStage(store);
+            if (battleUI) renderBattleArena(store, battleUI);
+            renderAlbum(store);
+            renderLore(store);
+            renderTop10(store);
+            renderRankingTable(store);
+            renderTradesSection(store);
+            applyTabUI(store.activeTab || 'sobres');
+        }
+
+        return Object.freeze({
+            initSnowLayer,
+            initIntroSplash,
+            dismissIntroSplash,
+            showToast,
+            setupHolo3DTiltDelegation,
+            renderDragonShowcase,
+            renderDailyRewardModal,
+            closeDailyRewardModal,
+            updateHUD,
+            renderPackStage,
+            renderBattleSetup,
+            renderBattleArena,
+            renderAlbum,
+            renderLore,
+            renderTop10,
+            renderRankingTable,
+            renderTradesSection,
+            applyTabUI,
+            renderAllViews
+        });
+    }
+
+    const uiExport = Object.freeze({ createUI });
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = uiExport;
+    } else {
+        root.__SANTI_TCG_MODULES__ = root.__SANTI_TCG_MODULES__ || {};
+        root.__SANTI_TCG_MODULES__.ui = uiExport;
+    }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

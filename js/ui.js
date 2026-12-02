@@ -687,34 +687,105 @@
                 .join('');
         }
 
-        function renderTradesSection(store) {
+        function renderOnlineStatus(onlineStatus) {
+            const st = onlineStatus && typeof onlineStatus === 'object'
+                ? onlineStatus
+                : { state: 'unavailable', label: 'Modo local' };
+            let badgeClass = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+            if (st.state === 'connected') {
+                badgeClass = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            } else if (st.state === 'error') {
+                badgeClass = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+            } else if (st.state === 'idle') {
+                badgeClass = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30';
+            }
+            const rankingBadge = document.getElementById('online-connection-badge');
+            if (rankingBadge) {
+                rankingBadge.textContent = st.label || 'Modo local';
+                rankingBadge.className = badgeClass;
+            }
+            const tradeBadge = document.getElementById('trade-online-badge');
+            if (tradeBadge) {
+                tradeBadge.textContent = st.label || 'Modo local';
+                tradeBadge.className = badgeClass.replace('rounded-full', 'rounded-xl');
+            }
+        }
+
+        function renderTradesSection(store, onlineState = null) {
             populateTradeSelects(store);
             const profile = storage.getActiveProfile(store);
             const ownerKey = storage.getActiveOwnerKey(store);
             const list = document.getElementById('trades-list');
-            const open = (profile.tradeOffers || []).filter(o => o.status === 'open' && o.ownerKey === ownerKey);
-            if (!open.length) {
+            if (!list) return;
+
+            const ownOpen = (profile.tradeOffers || []).filter(o => o.status === 'open' && o.ownerKey === ownerKey);
+            const myUid = onlineState && onlineState.uid ? onlineState.uid : null;
+            const globalOpen = onlineState && Array.isArray(onlineState.globalTrades)
+                ? onlineState.globalTrades.filter(o => o.status === 'open' && (!myUid || o.sellerUid !== myUid))
+                : [];
+
+            const parts = [];
+
+            if (globalOpen.length > 0) {
+                parts.push(`
+                    <div class="space-y-2.5">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">Ofertas Globales de Otros Jugadores (${globalOpen.length})</p>
+                        ${globalOpen.map(o => {
+                            const ownedQty = Number(profile.collection[o.wantCardId] || 0);
+                            const canAccept = ownedQty > 0;
+                            return `
+                                <div class="bg-slate-950/80 border border-sky-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div>
+                                        <p class="text-xs font-black text-sky-300">${escapeHTML(o.senderName)} • En línea</p>
+                                        <p class="text-xs sm:text-sm font-extrabold text-white mt-0.5">
+                                            Te da: <span class="text-emerald-300">${escapeHTML(o.offerCardName)}</span> ↔ Pide: <span class="text-amber-300">${escapeHTML(o.wantCardName)}</span>
+                                        </p>
+                                        ${o.note ? `<p class="text-xs text-slate-400 mt-0.5">"${escapeHTML(o.note)}"</p>` : ''}
+                                        <p class="text-[11px] mt-1 ${canAccept ? 'text-emerald-300' : 'text-slate-500'}">
+                                            ${canAccept ? `Tenés x${ownedQty} de la carta pedida` : 'No tenés la carta que pide'}
+                                        </p>
+                                    </div>
+                                    <button type="button" data-action="accept-trade" data-trade-id="${escapeHTML(o.id)}" ${canAccept ? '' : 'disabled'} class="px-3.5 py-2 rounded-xl ${canAccept ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black' : 'bg-slate-800 text-slate-500 cursor-not-allowed font-bold'} text-xs transition shrink-0">
+                                        Aceptar intercambio
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `);
+            }
+
+            if (ownOpen.length > 0) {
+                parts.push(`
+                    <div class="space-y-2.5">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Tus Ofertas Activas (${ownOpen.length})</p>
+                        ${ownOpen.map(o => `
+                            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-black text-amber-300">${escapeHTML(o.senderName)}</p>
+                                    <p class="text-xs sm:text-sm font-extrabold text-white mt-0.5">
+                                        Ofrece: <span class="text-emerald-300">${escapeHTML(o.offerCardName)}</span> ↔ Busca: <span class="text-sky-300">${escapeHTML(o.wantCardName)}</span>
+                                    </p>
+                                    ${o.note ? `<p class="text-xs text-slate-400 mt-0.5">"${escapeHTML(o.note)}"</p>` : ''}
+                                </div>
+                                <button type="button" data-action="cancel-trade" data-trade-id="${escapeHTML(o.id)}" class="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs font-bold transition shrink-0">
+                                    Cancelar oferta
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `);
+            }
+
+            if (!parts.length) {
                 list.innerHTML = `
                     <div class="py-12 text-center bg-slate-950/60 border border-dashed border-slate-800 rounded-2xl">
-                        <p class="text-sm font-bold text-slate-300">No hay ofertas de intercambio activas en esta cuenta</p>
+                        <p class="text-sm font-bold text-slate-300">No hay ofertas de intercambio activas en este momento</p>
                     </div>
                 `;
                 return;
             }
-            list.innerHTML = open.map(o => `
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <p class="text-xs font-black text-amber-300">${escapeHTML(o.senderName)}</p>
-                        <p class="text-xs sm:text-sm font-extrabold text-white mt-0.5">
-                            Ofrece: <span class="text-emerald-300">${escapeHTML(o.offerCardName)}</span> ↔ Busca: <span class="text-sky-300">${escapeHTML(o.wantCardName)}</span>
-                        </p>
-                        ${o.note ? `<p class="text-xs text-slate-400 mt-0.5">"${escapeHTML(o.note)}"</p>` : ''}
-                    </div>
-                    <button type="button" data-action="cancel-trade" data-trade-id="${escapeHTML(o.id)}" class="px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs font-bold transition shrink-0">
-                        Cancelar oferta
-                    </button>
-                </div>
-            `).join('');
+            list.innerHTML = `<div class="space-y-5">${parts.join('')}</div>`;
         }
 
         function renderBattleSetup(store, battleUI) {
@@ -1022,7 +1093,7 @@
             });
         }
 
-        function renderAllViews(store, battleUI) {
+        function renderAllViews(store, battleUI, onlineState = null) {
             updateHUD(store);
             renderPackStage(store);
             if (battleUI) renderBattleArena(store, battleUI);
@@ -1030,7 +1101,8 @@
             renderLore(store);
             renderTop10(store);
             renderRankingTable(store);
-            renderTradesSection(store);
+            renderTradesSection(store, onlineState);
+            renderOnlineStatus(onlineState && onlineState.status);
             applyTabUI(store.activeTab || 'sobres');
         }
 
@@ -1051,6 +1123,7 @@
             renderLore,
             renderTop10,
             renderRankingTable,
+            renderOnlineStatus,
             renderTradesSection,
             applyTabUI,
             renderAllViews

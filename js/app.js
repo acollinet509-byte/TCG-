@@ -10,7 +10,8 @@
                 economy: require('./economy.js'),
                 battle: require('./battle.js'),
                 storage: require('./storage.js'),
-                uiModule: null
+                uiModule: null,
+                onlineModule: null
             };
         }
         const modules = root.__SANTI_TCG_MODULES__ || {};
@@ -26,7 +27,8 @@
             economy: modules.economy,
             battle: modules.battle,
             storage: modules.storage,
-            uiModule: modules.ui
+            uiModule: modules.ui,
+            onlineModule: modules.online || null
         };
     }
 
@@ -476,7 +478,31 @@
             else store.onlineRanking.push(entry);
             store.pendingSyncQueue = store.pendingSyncQueue.filter(p => p.playerName !== rec.playerName);
             persist();
-            return { ok: true, message: `¡Récord publicado (${economy.formatMoney(rec.netWorth)})!`, toastType: 'success' };
+            return { ok: true, record: entry, message: `¡Récord publicado (${economy.formatMoney(rec.netWorth)})!`, toastType: 'success' };
+        }
+
+        function replaceOnlineRanking(records) {
+            if (!Array.isArray(records)) return;
+            store.onlineRanking = records.map(r => ({
+                id: String(r.id || 'player').slice(0, 32),
+                playerName: String(r.playerName || 'Santi').slice(0, 24),
+                netWorth: economy.roundMoney(Number(r.netWorth || 0)),
+                balance: economy.roundMoney(Number(r.balance || 0)),
+                top10Count: Math.max(0, Math.min(10, Number.parseInt(r.top10Count, 10) || 0)),
+                packsOpened: Math.max(0, Number.parseInt(r.packsOpened, 10) || 0),
+                updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date(nowFn()).toISOString(),
+                statusLabel: String(r.statusLabel || 'Online • Firebase').slice(0, 24)
+            }));
+            persist();
+        }
+
+        function enqueuePendingSync(rec) {
+            if (!rec || typeof rec !== 'object') return;
+            const idx = store.pendingSyncQueue.findIndex(p => p.playerName === rec.playerName);
+            const entry = { ...rec, statusLabel: 'Pendiente de sincronizar' };
+            if (idx >= 0) store.pendingSyncQueue[idx] = entry;
+            else store.pendingSyncQueue.push(entry);
+            persist();
         }
 
         function saveLocalSnapshot(aliasInput) {
@@ -528,7 +554,7 @@
                 profile.collection[offerId] = remaining;
             }
 
-            profile.tradeOffers.unshift({
+            const createdOffer = {
                 id: `tr-${nowFn()}-${Math.floor(rngFn() * 10000)}`,
                 ownerKey: storage.getActiveOwnerKey(store),
                 senderName: profile.playerName || 'Santi',
@@ -538,9 +564,56 @@
                 wantCardName: wantCard.name,
                 note: String(noteInput || '').trim().slice(0, 60),
                 status: 'open'
-            });
+            };
+            profile.tradeOffers.unshift(createdOffer);
             persist();
-            return { ok: true, message: 'Oferta de intercambio publicada.', toastType: 'success' };
+            return { ok: true, offer: { ...createdOffer }, message: 'Oferta de intercambio publicada.', toastType: 'success' };
+        }
+
+        function completeAcceptedTrade(giveCardId, receiveCardId) {
+            const profile = getProfile();
+            const giveCard = catalog.CARDS_BY_ID[giveCardId];
+            const receiveCard = catalog.CARDS_BY_ID[receiveCardId];
+            const qty = Number(profile.collection[giveCardId] || 0);
+            if (!giveCard || !receiveCard || !Number.isInteger(qty) || qty <= 0) {
+                return { ok: false, message: 'No tenés la carta requerida para este intercambio.', toastType: 'warning' };
+            }
+            const remaining = qty - 1;
+            if (remaining <= 0) delete profile.collection[giveCardId];
+            else profile.collection[giveCardId] = remaining;
+
+            profile.collection[receiveCardId] = Number(profile.collection[receiveCardId] || 0) + 1;
+            if (receiveCardId === 'unique-001') profile.uniqueRedCardFound = true;
+            persist();
+            return {
+                ok: true,
+                message: `¡Intercambio completado! Recibiste ${receiveCard.name}.`,
+                toastType: 'success'
+            };
+        }
+
+        function settleSoldTrade(trade) {
+            if (!trade || typeof trade !== 'object' || !trade.id) return { settled: false };
+            const wantCard = catalog.CARDS_BY_ID[trade.wantCardId];
+            if (!wantCard) return { settled: false };
+
+            let targetProfile = null;
+            if (trade.ownerKey && String(trade.ownerKey).startsWith('account:')) {
+                const email = String(trade.ownerKey).slice('account:'.length);
+                if (store.savedAccounts[email]) targetProfile = store.savedAccounts[email].profile;
+            } else {
+                targetProfile = store.guestProfile;
+            }
+            if (!targetProfile) targetProfile = getProfile();
+
+            const exists = (targetProfile.tradeOffers || []).some(o => o.id === trade.id);
+            if (!exists) return { settled: false };
+
+            targetProfile.tradeOffers = targetProfile.tradeOffers.filter(o => o.id !== trade.id);
+            targetProfile.collection[wantCard.id] = Number(targetProfile.collection[wantCard.id] || 0) + 1;
+            if (wantCard.id === 'unique-001') targetProfile.uniqueRedCardFound = true;
+            persist();
+            return { settled: true, cardName: wantCard.name };
         }
 
         function cancelTradeOffer(id) {
@@ -613,9 +686,13 @@
             savePlayerName,
             setRankingMode,
             publishMyRecord,
+            replaceOnlineRanking,
+            enqueuePendingSync,
             saveLocalSnapshot,
             syncPendingQueue,
             createTradeOffer,
+            completeAcceptedTrade,
+            settleSoldTrade,
             cancelTradeOffer,
             setTab,
             setAlbumFilters,
@@ -629,7 +706,7 @@
         module.exports = { createGameEngine };
     } else if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         window.addEventListener('DOMContentLoaded', () => {
-            const { catalog, artwork, economy, battle, storage, uiModule } = deps;
+            const { catalog, artwork, economy, battle, storage, uiModule, onlineModule } = deps;
             const ui = uiModule.createUI({ catalog, artwork, economy, storage, battle });
             const engine = createGameEngine({ catalog, economy, battle, storage });
             let lastBatchSummary = null;
@@ -641,6 +718,46 @@
                 animating: false,
                 timerId: null
             };
+
+            let onlineClient = null;
+
+            function getOnlineState() {
+                if (!onlineClient) return null;
+                const st = onlineClient.getStatus();
+                return {
+                    status: st,
+                    uid: st.uid,
+                    globalTrades: onlineClient.getGlobalTrades()
+                };
+            }
+
+            if (onlineModule && typeof onlineModule.createOnlineClient === 'function') {
+                onlineClient = onlineModule.createOnlineClient({
+                    onRankingUpdate(records) {
+                        engine.replaceOnlineRanking(records);
+                        ui.renderRankingTable(engine.getStoreSnapshot());
+                    },
+                    onTradesUpdate() {
+                        ui.renderTradesSection(engine.getStoreSnapshot(), getOnlineState());
+                    },
+                    onSellerCompletedTrade(trade) {
+                        const res = engine.settleSoldTrade(trade);
+                        if (!res.settled) return false;
+                        pruneUnavailableBattleTeam();
+                        const s = engine.getStoreSnapshot();
+                        ui.updateHUD(s);
+                        ui.renderAlbum(s);
+                        ui.renderTop10(s);
+                        ui.renderTradesSection(s, getOnlineState());
+                        ui.renderBattleSetup(s, battleUI);
+                        ui.showToast(`¡Intercambio completado! ${trade.claimedByName} aceptó tu oferta y recibiste ${res.cardName}.`, 'success');
+                        return true;
+                    },
+                    onStatusChange(st) {
+                        ui.renderOnlineStatus(st);
+                    }
+                });
+            }
 
             function clearPendingBattle(resetTeam = false) {
                 if (battleUI.timerId) {
@@ -670,7 +787,11 @@
             ui.initIntroSplash();
             ui.setupHolo3DTiltDelegation();
             ui.renderDragonShowcase();
-            ui.renderAllViews(engine.getStoreSnapshot(), battleUI);
+            ui.renderAllViews(engine.getStoreSnapshot(), battleUI, getOnlineState());
+
+            if (onlineClient) {
+                onlineClient.init();
+            }
 
             if (engine.tamperedOnLoad) {
                 ui.showToast('Datos locales alterados o corruptos. Se restauró una sesión segura.', 'error');
@@ -694,7 +815,7 @@
                     if (s.activeTab === 'lore') ui.renderLore(s);
                     if (s.activeTab === 'top10') ui.renderTop10(s);
                     if (s.activeTab === 'ranking') ui.renderRankingTable(s);
-                    if (s.activeTab === 'intercambios') ui.renderTradesSection(s);
+                    if (s.activeTab === 'intercambios') ui.renderTradesSection(s, getOnlineState());
                     return;
                 }
 
@@ -781,7 +902,7 @@
                     ui.renderPackStage(s, null);
                     ui.renderAlbum(s);
                     ui.renderTop10(s);
-                    ui.renderTradesSection(s);
+                    ui.renderTradesSection(s, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'reveal-all-packs') {
                     const res = engine.revealAllPacks();
@@ -794,7 +915,7 @@
                     ui.renderPackStage(s, lastBatchSummary);
                     ui.renderAlbum(s);
                     ui.renderTop10(s);
-                    ui.renderTradesSection(s);
+                    ui.renderTradesSection(s, getOnlineState());
                     if (res.ok) ui.applyTabUI('revelar');
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'reset-album-filters') {
@@ -809,7 +930,7 @@
                     ui.updateHUD(s);
                     ui.renderAlbum(s);
                     ui.renderTop10(s);
-                    ui.renderTradesSection(s);
+                    ui.renderTradesSection(s, getOnlineState());
                     ui.renderBattleSetup(s, battleUI);
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'sell-all-duplicates') {
@@ -819,7 +940,7 @@
                     ui.updateHUD(s);
                     ui.renderAlbum(s);
                     ui.renderTop10(s);
-                    ui.renderTradesSection(s);
+                    ui.renderTradesSection(s, getOnlineState());
                     ui.renderBattleSetup(s, battleUI);
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'battle-auto-team') {
@@ -910,7 +1031,7 @@
                         const passEl = document.getElementById('account-password-input');
                         if (passEl) passEl.value = '';
                     }
-                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI);
+                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'login-account') {
                     const email = document.getElementById('account-email-input')?.value;
@@ -922,12 +1043,12 @@
                         const passEl = document.getElementById('account-password-input');
                         if (passEl) passEl.value = '';
                     }
-                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI);
+                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'save-account') {
                     const name = document.getElementById('account-name-input')?.value;
                     const res = engine.saveAccountProgress(name);
-                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI);
+                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'logout-account') {
                     const res = engine.logoutPlayerAccount();
@@ -935,12 +1056,12 @@
                         lastBatchSummary = null;
                         clearPendingBattle(true);
                     }
-                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI);
+                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'save-player-name') {
                     const name = document.getElementById('player-name-input')?.value;
                     const res = engine.savePlayerName(name);
-                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI);
+                    ui.renderAllViews(engine.getStoreSnapshot(), battleUI, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'ranking-mode') {
                     engine.setRankingMode(target.getAttribute('data-mode'));
@@ -950,7 +1071,19 @@
                     const res = engine.publishMyRecord(alias);
                     ui.updateHUD(engine.getStoreSnapshot());
                     ui.renderRankingTable(engine.getStoreSnapshot());
-                    ui.showToast(res.message, res.toastType);
+                    if (onlineClient && res.record) {
+                        onlineClient.publishRanking(res.record).then((pub) => {
+                            if (pub.ok) {
+                                ui.showToast('¡Récord publicado en Firebase!', 'success');
+                            } else {
+                                engine.enqueuePendingSync(res.record);
+                                ui.updateHUD(engine.getStoreSnapshot());
+                                ui.showToast(`Guardado local pendiente (${pub.reason}).`, 'warning');
+                            }
+                        });
+                    } else {
+                        ui.showToast(res.message, res.toastType);
+                    }
                 } else if (action === 'save-snapshot') {
                     const alias = document.getElementById('player-name-input')?.value;
                     const res = engine.saveLocalSnapshot(alias);
@@ -958,10 +1091,25 @@
                     ui.renderRankingTable(engine.getStoreSnapshot());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'sync-queue') {
-                    const res = engine.syncPendingQueue();
-                    ui.updateHUD(engine.getStoreSnapshot());
-                    ui.renderRankingTable(engine.getStoreSnapshot());
-                    ui.showToast(res.message, res.toastType);
+                    const snap = engine.getStoreSnapshot();
+                    if (onlineClient && snap.pendingSyncQueue && snap.pendingSyncQueue.length > 0) {
+                        const latest = snap.pendingSyncQueue[snap.pendingSyncQueue.length - 1];
+                        onlineClient.publishRanking(latest).then((pub) => {
+                            if (pub.ok) {
+                                const res = engine.syncPendingQueue();
+                                ui.updateHUD(engine.getStoreSnapshot());
+                                ui.renderRankingTable(engine.getStoreSnapshot());
+                                ui.showToast(res.message, res.toastType);
+                            } else {
+                                ui.showToast(`No se pudo sincronizar: ${pub.reason}`, 'error');
+                            }
+                        });
+                    } else {
+                        const res = engine.syncPendingQueue();
+                        ui.updateHUD(engine.getStoreSnapshot());
+                        ui.renderRankingTable(engine.getStoreSnapshot());
+                        ui.showToast(res.message, res.toastType);
+                    }
                 } else if (action === 'create-trade') {
                     const offerId = document.getElementById('trade-offer-card')?.value;
                     const wantId = document.getElementById('trade-want-card')?.value;
@@ -972,17 +1120,85 @@
                     const s = engine.getStoreSnapshot();
                     ui.updateHUD(s);
                     ui.renderAlbum(s);
-                    ui.renderTradesSection(s);
+                    ui.renderTradesSection(s, getOnlineState());
                     ui.renderBattleSetup(s, battleUI);
-                    ui.showToast(res.message, res.toastType);
+                    if (res.ok && res.offer && onlineClient) {
+                        onlineClient.publishTrade(res.offer).then((pub) => {
+                            if (pub.ok) {
+                                ui.showToast('Oferta publicada en Firebase para todos.', 'success');
+                            } else {
+                                ui.showToast(`Oferta guardada localmente (Firebase: ${pub.reason}).`, 'warning');
+                            }
+                        });
+                    } else {
+                        ui.showToast(res.message, res.toastType);
+                    }
+                } else if (action === 'accept-trade') {
+                    const tradeId = target.getAttribute('data-trade-id');
+                    if (!onlineClient || !tradeId) return;
+                    const trade = onlineClient.getGlobalTrades().find(t => t.id === tradeId);
+                    if (!trade) {
+                        ui.showToast('La oferta ya no está disponible.', 'warning');
+                        return;
+                    }
+                    const profile = engine.getProfile();
+                    if (Number(profile.collection[trade.wantCardId] || 0) <= 0) {
+                        ui.showToast(`Necesitás ${trade.wantCardName} en tu colección para aceptar.`, 'warning');
+                        return;
+                    }
+                    onlineClient.acceptTrade(tradeId, profile.playerName || 'Jugador').then((txRes) => {
+                        if (!txRes.ok) {
+                            ui.showToast(txRes.reason || 'No se pudo completar el intercambio.', 'error');
+                            ui.renderTradesSection(engine.getStoreSnapshot(), getOnlineState());
+                            return;
+                        }
+                        const done = engine.completeAcceptedTrade(txRes.trade.wantCardId, txRes.trade.offerCardId);
+                        pruneUnavailableBattleTeam();
+                        const s = engine.getStoreSnapshot();
+                        ui.updateHUD(s);
+                        ui.renderAlbum(s);
+                        ui.renderTop10(s);
+                        ui.renderTradesSection(s, getOnlineState());
+                        ui.renderBattleSetup(s, battleUI);
+                        ui.showToast(done.message, done.toastType);
+                    });
                 } else if (action === 'cancel-trade') {
                     const tradeId = target.getAttribute('data-trade-id');
-                    const res = engine.cancelTradeOffer(tradeId);
-                    const s = engine.getStoreSnapshot();
-                    ui.updateHUD(s);
-                    ui.renderAlbum(s);
-                    ui.renderTradesSection(s);
-                    ui.showToast(res.message, res.toastType);
+                    if (onlineClient && tradeId) {
+                        onlineClient.cancelTrade(tradeId).then((txRes) => {
+                            if (!txRes.ok) {
+                                ui.showToast(txRes.reason || 'No se pudo cancelar en Firebase.', 'error');
+                                return;
+                            }
+                            if (txRes.outcome === 'already_completed' && txRes.trade) {
+                                const settled = engine.settleSoldTrade(txRes.trade);
+                                pruneUnavailableBattleTeam();
+                                const s = engine.getStoreSnapshot();
+                                ui.updateHUD(s);
+                                ui.renderAlbum(s);
+                                ui.renderTop10(s);
+                                ui.renderTradesSection(s, getOnlineState());
+                                ui.renderBattleSetup(s, battleUI);
+                                if (settled.settled) {
+                                    ui.showToast(`¡Tu oferta ya había sido aceptada! Recibiste ${settled.cardName}.`, 'success');
+                                }
+                                return;
+                            }
+                            const res = engine.cancelTradeOffer(tradeId);
+                            const s = engine.getStoreSnapshot();
+                            ui.updateHUD(s);
+                            ui.renderAlbum(s);
+                            ui.renderTradesSection(s, getOnlineState());
+                            ui.showToast(res.message, res.toastType);
+                        });
+                    } else {
+                        const res = engine.cancelTradeOffer(tradeId);
+                        const s = engine.getStoreSnapshot();
+                        ui.updateHUD(s);
+                        ui.renderAlbum(s);
+                        ui.renderTradesSection(s, getOnlineState());
+                        ui.showToast(res.message, res.toastType);
+                    }
                 }
             });
 

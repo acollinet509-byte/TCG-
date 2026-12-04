@@ -57,21 +57,49 @@
         return { ok: true, unitPrice, totalCost };
     }
 
-    function pickByRarityOrFallback(pool, targetRarity, fallbackOrder, rng = Math.random) {
+    function selectVariedCard(candidates, state, excludeIds, rng = Math.random) {
+        if (!Array.isArray(candidates) || candidates.length === 0) return null;
+
+        let pool = candidates;
+        if (excludeIds && excludeIds.size > 0) {
+            const freshInPack = candidates.filter(c => !excludeIds.has(c.id));
+            if (freshInPack.length > 0) {
+                pool = freshInPack;
+            }
+        }
+
+        // Prioriza variedad en el álbum: 75% de chance de elegir entre las cartas con menos copias en tu colección
+        const collection = state && state.collection && typeof state.collection === 'object' ? state.collection : null;
+        if (collection && pool.length > 1 && rng() < 0.75) {
+            let minOwned = Infinity;
+            for (const c of pool) {
+                const qty = Number(collection[c.id] || 0);
+                if (qty < minOwned) minOwned = qty;
+            }
+            const leastOwned = pool.filter(c => Number(collection[c.id] || 0) === minOwned);
+            if (leastOwned.length > 0) {
+                return leastOwned[Math.floor(rng() * leastOwned.length)];
+            }
+        }
+
+        return pool[Math.floor(rng() * pool.length)];
+    }
+
+    function pickByRarityOrFallback(pool, targetRarity, fallbackOrder, rng = Math.random, state = null, excludeIds = null) {
         const direct = pool.filter(c => c.rarity === targetRarity);
         if (direct.length > 0) {
-            return direct[Math.floor(rng() * direct.length)];
+            return selectVariedCard(direct, state, excludeIds, rng);
         }
         for (const fallbackRarity of fallbackOrder) {
             const candidate = pool.filter(c => c.rarity === fallbackRarity);
             if (candidate.length > 0) {
-                return candidate[Math.floor(rng() * candidate.length)];
+                return selectVariedCard(candidate, state, excludeIds, rng);
             }
         }
-        return pool[Math.floor(rng() * pool.length)];
+        return selectVariedCard(pool, state, excludeIds, rng);
     }
 
-    function pickRandomCardForExpansion(expansion, state, rng = Math.random) {
+    function pickRandomCardForExpansion(expansion, state, rng = Math.random, excludeIds = null) {
         if (!state.uniqueRedCardFound && rng() < (1 / 4000)) {
             state.uniqueRedCardFound = true;
             return catalog.UNIQUE_RED_CARD;
@@ -80,7 +108,7 @@
         if (expansion === 'aura_fighters' && rng() < (1 / 3600)) {
             const specialPair = catalog.CARDS_CATALOG.filter(c => ULTRA_300_SET.has(c.id));
             if (specialPair.length > 0) {
-                return specialPair[Math.floor(rng() * specialPair.length)];
+                return selectVariedCard(specialPair, state, excludeIds, rng);
             }
         }
 
@@ -88,19 +116,19 @@
             c => c.expansion === expansion && c.rarity !== 'unique' && !ULTRA_300_SET.has(c.id)
         );
 
-        // Dragon Kingdom: rare base frecuente, épica moderada, ultra y legendaria muy difíciles
+        // Dragon Kingdom: rare base frecuente, épica mejorada para más variedad, ultra y legendaria difíciles
         if (expansion === 'dragon_kingdom') {
             const roll = rng();
             let targetRarity = 'rare';
             if (roll < 1 / 1400) targetRarity = 'legendary';
             else if (roll < (1 / 1400) + (1 / 500)) targetRarity = 'ultra_rare';
-            else if (roll < (1 / 1400) + (1 / 500) + (1 / 25)) targetRarity = 'epic';
+            else if (roll < (1 / 1400) + (1 / 500) + (1 / 20)) targetRarity = 'epic';
             const candidates = pool.filter(c => c.rarity === targetRarity);
             const activePool = candidates.length > 0 ? candidates : pool;
-            return activePool[Math.floor(rng() * activePool.length)];
+            return selectVariedCard(activePool, state, excludeIds, rng);
         }
 
-        // Probabilidades equilibradas: cartas medias accesibles y cartas muy caras difíciles
+        // Probabilidades equilibradas con mayor variedad en cartas poco comunes y raras
         const roll = rng();
         const hasTop10 = pool.some(c => c.rarity === 'top10');
         let targetRarity = 'common';
@@ -108,8 +136,8 @@
         const pLeg = pTop10 + (1 / 2000);
         const pUltra = pLeg + (1 / 800);
         const pEpic = pUltra + (1 / 160);
-        const pRare = pEpic + (1 / 48);
-        const pUncommon = pRare + (1 / 16);
+        const pRare = pEpic + (1 / 42);
+        const pUncommon = pRare + (1 / 12);
 
         if (hasTop10 && roll < pTop10) targetRarity = 'top10';
         else if (roll < pLeg) targetRarity = 'legendary';
@@ -118,7 +146,7 @@
         else if (roll < pRare) targetRarity = 'rare';
         else if (roll < pUncommon) targetRarity = 'uncommon';
 
-        return pickByRarityOrFallback(pool, targetRarity, ['common', 'uncommon', 'rare'], rng);
+        return pickByRarityOrFallback(pool, targetRarity, ['common', 'uncommon', 'rare'], rng, state, excludeIds);
     }
 
     function createPack(expansion, state, rng = Math.random) {
@@ -133,14 +161,20 @@
         const basePool = pool.filter(c => c.rarity === baseRarity);
         const firstPool = basePool.length > 0 ? basePool : pool;
 
+        const usedIds = new Set();
+        const firstCard = selectVariedCard(firstPool, state, usedIds, rng);
+        if (firstCard) usedIds.add(firstCard.id);
+
         const cards = [{
-            card: firstPool[Math.floor(rng() * firstPool.length)],
+            card: firstCard,
             revealed: false
         }];
 
         for (let i = 1; i < 5; i++) {
+            const picked = pickRandomCardForExpansion(expansion, state, rng, usedIds);
+            if (picked) usedIds.add(picked.id);
             cards.push({
-                card: pickRandomCardForExpansion(expansion, state, rng),
+                card: picked,
                 revealed: false
             });
         }

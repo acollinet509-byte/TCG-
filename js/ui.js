@@ -230,11 +230,14 @@
                 renderLore(store);
             }
             const bal = economy.formatMoney(profile.balance);
-            document.getElementById('hud-balance').textContent = bal;
-            document.getElementById('hud-balance-mobile').textContent = bal;
-            document.getElementById('hud-networth').textContent = economy.formatMoney(
+            const net = economy.formatMoney(
                 economy.computeNetWorth(profile.balance, profile.collection)
             );
+            document.getElementById('hud-balance').textContent = bal;
+            document.getElementById('hud-balance-mobile').textContent = bal;
+            document.getElementById('hud-networth').textContent = net;
+            const mobileNet = document.getElementById('hud-networth-mobile');
+            if (mobileNet) mobileNet.textContent = net;
 
             const pityLabel = document.getElementById('hud-pity-counter');
             if (pityLabel) pityLabel.textContent = 'Top 10: 1/700';

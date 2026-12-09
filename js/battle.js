@@ -472,6 +472,157 @@
         };
     }
 
+    function buildPvpTeam(cardIds, useLoaner = false, collection = {}, sidePrefix = 'pvp') {
+        let cards;
+        if (useLoaner) {
+            cards = LOANER_CARD_IDS.map(id => catalog.CARDS_BY_ID[id]).filter(Boolean);
+        } else {
+            const validation = validateOwnedTeam(cardIds, collection);
+            if (!validation.ok) return validation;
+            cards = validation.cards;
+        }
+        return {
+            ok: true,
+            team: cards.map((c, idx) => createFighter(c, `${sidePrefix}-${idx}`))
+        };
+    }
+
+    function executePvpTurn(room, actorUid, action, targetIndex = -1, rng = Math.random) {
+        if (!room || room.status !== 'playing') {
+            return { ok: false, message: 'La partida 1vs1 no está activa.' };
+        }
+        if (room.turnUid !== actorUid) {
+            return { ok: false, message: 'Todavía no es tu turno.' };
+        }
+
+        const isHost = room.hostUid === actorUid;
+        const attackerSide = isHost ? 'host' : 'guest';
+        const defenderSide = isHost ? 'guest' : 'host';
+        const attackerName = isHost ? room.hostName : room.guestName;
+        const defenderName = isHost ? room.guestName : room.hostName;
+
+        const hostTeam = (room.hostTeam || []).map(f => ({ ...f, card: { ...f.card }, stats: { ...f.stats } }));
+        const guestTeam = (room.guestTeam || []).map(f => ({ ...f, card: { ...f.card }, stats: { ...f.stats } }));
+        const attackerTeam = isHost ? hostTeam : guestTeam;
+        const defenderTeam = isHost ? guestTeam : hostTeam;
+
+        let hostActiveIndex = Number(room.hostActiveIndex || 0);
+        let guestActiveIndex = Number(room.guestActiveIndex || 0);
+        const attackerIdx = isHost ? hostActiveIndex : guestActiveIndex;
+        const defenderIdx = isHost ? guestActiveIndex : hostActiveIndex;
+
+        const attacker = attackerTeam[attackerIdx];
+        const defender = defenderTeam[defenderIdx];
+        if (!attacker || !defender || !attacker.alive || !defender.alive) {
+            return { ok: false, message: 'Estado de luchadores inválido.' };
+        }
+
+        const log = Array.isArray(room.log) ? [...room.log] : [];
+        let events = [];
+        let winnerUid = null;
+        let nextStatus = 'playing';
+
+        if (action === 'attack' || action === 'special') {
+            const isSpecial = action === 'special';
+            if (isSpecial) {
+                if (attacker.energy < 60) {
+                    return { ok: false, message: 'Necesitás al menos 60 de Energía para usar el Golpe Especial.' };
+                }
+                attacker.energy -= 60;
+            } else {
+                attacker.energy = Math.min(100, attacker.energy + 35);
+            }
+
+            const hit = calculateDamage(attacker, defender, isSpecial, rng);
+            defender.hp = Math.max(0, defender.hp - hit.damage);
+            defender.defending = false;
+
+            events = [
+                { type: isSpecial ? 'special' : 'attack', side: attackerSide },
+                {
+                    type: 'hit',
+                    side: defenderSide,
+                    damage: hit.damage,
+                    isCrit: hit.isCrit,
+                    typeAdvantage: hit.typeAdvantage,
+                    blocked: hit.blocked
+                }
+            ];
+
+            const tags = [];
+            if (hit.isCrit) tags.push('¡CRÍTICO!');
+            if (hit.typeAdvantage) tags.push('¡Ventaja x1.25!');
+            if (hit.blocked) tags.push('Bloqueado');
+            const extra = tags.length ? ` (${tags.join(', ')})` : '';
+            const moveLabel = isSpecial ? attacker.stats.specialName : 'Ataque Rápido';
+
+            log.unshift(`⚔️ ${attackerName}: ${attacker.card.name} usó ${moveLabel} e hizo ${hit.damage} de daño a ${defender.card.name}${extra}.`);
+
+            if (defender.hp <= 0) {
+                defender.alive = false;
+                events.push({ type: 'ko', side: defenderSide, cardName: defender.card.name });
+                log.unshift(`💥 ¡${defender.card.name} de ${defenderName} quedó fuera de combate!`);
+
+                const nextIdx = findNextAliveIndex(defenderTeam, defenderIdx);
+                if (nextIdx >= 0) {
+                    if (isHost) guestActiveIndex = nextIdx;
+                    else hostActiveIndex = nextIdx;
+                    const nextFighter = defenderTeam[nextIdx];
+                    events.push({ type: 'enter', side: defenderSide, cardName: nextFighter.card.name });
+                    log.unshift(`➡️ ${defenderName} envía a ${nextFighter.card.name}.`);
+                } else {
+                    nextStatus = 'finished';
+                    winnerUid = actorUid;
+                    log.unshift(`🏆 ¡${attackerName} ganó el duelo 1vs1!`);
+                }
+            }
+        } else if (action === 'defend') {
+            const healAmount = Math.max(6, Math.round(attacker.maxHp * 0.12));
+            const actualHeal = Math.min(attacker.maxHp - attacker.hp, healAmount);
+            attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmount);
+            attacker.energy = Math.min(100, attacker.energy + 50);
+            attacker.defending = true;
+            events = [{ type: 'defend', side: attackerSide, heal: actualHeal }];
+            log.unshift(`🛡️ ${attackerName}: ${attacker.card.name} activó Guardia (+${actualHeal} HP, +50 Energía).`);
+        } else if (action === 'switch') {
+            if (!Number.isInteger(targetIndex) || !attackerTeam[targetIndex] || !attackerTeam[targetIndex].alive || targetIndex === attackerIdx) {
+                return { ok: false, message: 'No podés cambiar a esa carta.' };
+            }
+            attackerTeam[attackerIdx].defending = false;
+            if (isHost) hostActiveIndex = targetIndex;
+            else guestActiveIndex = targetIndex;
+            const incoming = attackerTeam[targetIndex];
+            events = [{ type: 'enter', side: attackerSide, cardName: incoming.card.name }];
+            log.unshift(`🔄 ${attackerName} cambió a ${incoming.card.name}.`);
+        } else {
+            return { ok: false, message: 'Acción de combate desconocida.' };
+        }
+
+        // Al terminar el turno del atacante, su guardia anterior ya expiró si el rival la tuvo
+        if (nextStatus === 'playing') {
+            const nextDefender = defenderTeam[isHost ? guestActiveIndex : hostActiveIndex];
+            if (nextDefender) nextDefender.defending = false;
+        }
+
+        if (log.length > 30) log.length = 30;
+
+        return {
+            ok: true,
+            patch: {
+                status: nextStatus,
+                hostTeam,
+                guestTeam,
+                hostActiveIndex,
+                guestActiveIndex,
+                turnUid: nextStatus === 'finished' ? actorUid : (isHost ? room.guestUid : room.hostUid),
+                turnNumber: Number(room.turnNumber || 1) + (isHost ? 0 : 1),
+                winnerUid,
+                lastEvents: events,
+                log
+            }
+        };
+    }
+
     const battleExport = Object.freeze({
         LOANER_CARD_IDS,
         BOT_TIERS,
@@ -481,7 +632,9 @@
         autoSelectBestTeam,
         createBattleMatch,
         executePlayerStep,
-        executeBotStep
+        executeBotStep,
+        buildPvpTeam,
+        executePvpTurn
     });
 
     if (typeof module !== 'undefined' && module.exports) {

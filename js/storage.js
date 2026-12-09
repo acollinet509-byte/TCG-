@@ -208,8 +208,41 @@
             battlesWon: 0,
             packQueue: [],
             currentPack: null,
-            tradeOffers: []
+            tradeOffers: [],
+            passes: {},
+            rewardedPvpIds: []
         };
+    }
+
+    function sanitizePasses(rawPasses) {
+        const clean = {};
+        if (!rawPasses || typeof rawPasses !== 'object' || Array.isArray(rawPasses)) return clean;
+        const currentSeason = catalog.PASS_SEASON || '1.0.1';
+        for (const [passId, entry] of Object.entries(rawPasses)) {
+            const def = catalog.PASS_BY_ID && catalog.PASS_BY_ID[passId];
+            if (!def || !entry || typeof entry !== 'object') continue;
+            if (entry.season && entry.season !== currentSeason) continue;
+            const purchasedAt = typeof entry.purchasedAt === 'number' && Number.isFinite(entry.purchasedAt) && entry.purchasedAt > 0
+                ? entry.purchasedAt
+                : 0;
+            if (!purchasedAt) continue;
+            const expiresAt = def.durationDays
+                ? (typeof entry.expiresAt === 'number' && Number.isFinite(entry.expiresAt) ? entry.expiresAt : purchasedAt + def.durationDays * 86400000)
+                : null;
+            clean[passId] = {
+                id: passId,
+                purchasedAt,
+                expiresAt,
+                lastClaimDate: isValidDayKey(entry.lastClaimDate) ? entry.lastClaimDate : null,
+                season: currentSeason
+            };
+        }
+        return clean;
+    }
+
+    function sanitizeRewardedPvpIds(rawIds) {
+        if (!Array.isArray(rawIds)) return [];
+        return rawIds.filter(id => typeof id === 'string' && id.length > 0).slice(-100);
     }
 
     function sanitizeCollection(raw) {
@@ -314,7 +347,9 @@
             battlesWon: Number.isInteger(raw.battlesWon) && raw.battlesWon >= 0 ? raw.battlesWon : 0,
             packQueue: sanitizePackQueue(raw.packQueue),
             currentPack: hydratePack(raw.currentPack),
-            tradeOffers: sanitizeTradeOffers(raw.tradeOffers, ownerKey)
+            tradeOffers: sanitizeTradeOffers(raw.tradeOffers, ownerKey),
+            passes: sanitizePasses(raw.passes),
+            rewardedPvpIds: sanitizeRewardedPvpIds(raw.rewardedPvpIds)
         };
     }
 
@@ -333,7 +368,9 @@
             battlesWon: Number(profile.battlesWon || 0),
             packQueue: [...profile.packQueue],
             currentPack: serializePack(profile.currentPack),
-            tradeOffers: profile.tradeOffers.map(o => ({ ...o }))
+            tradeOffers: profile.tradeOffers.map(o => ({ ...o })),
+            passes: sanitizePasses(profile.passes),
+            rewardedPvpIds: sanitizeRewardedPvpIds(profile.rewardedPvpIds)
         };
     }
 
@@ -356,7 +393,7 @@
         return clean;
     }
 
-    const VALID_TABS = new Set(['sobres', 'revelar', 'combate', 'album', 'lore', 'top10', 'ranking', 'intercambios']);
+    const VALID_TABS = new Set(['sobres', 'revelar', 'pases', 'combate', 'album', 'top10', 'ranking', 'intercambios']);
     const VALID_ALBUM_STATUS = new Set(['all', 'owned', 'duplicates', 'missing']);
     const VALID_ALBUM_EXPANSION = new Set(['all', 'christmas', 'pocket_beasts', 'dragon_kingdom', 'aura_fighters']);
     const VALID_ALBUM_RARITY = new Set(['all', 'common', 'uncommon', 'rare', 'epic', 'ultra_rare', 'legendary', 'top10', 'unique']);

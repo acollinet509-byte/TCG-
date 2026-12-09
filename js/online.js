@@ -15,6 +15,8 @@
         onRankingUpdate = () => {},
         onTradesUpdate = () => {},
         onSellerCompletedTrade = () => {},
+        onPvpLobbyUpdate = () => {},
+        onPvpRoomUpdate = () => {},
         onStatusChange = () => {}
     } = {}) {
         let app = null;
@@ -25,6 +27,11 @@
         let unsubRankings = null;
         let unsubOpenTrades = null;
         let unsubSellerTrades = null;
+        let unsubPvpLobby = null;
+        let unsubActivePvpRoom = null;
+        let activePvpRoomId = null;
+        let activePvpRoom = null;
+        let waitingPvpRooms = [];
         let globalTrades = [];
         let status = {
             state: 'idle',
@@ -54,6 +61,14 @@
             return globalTrades.map(t => ({ ...t }));
         }
 
+        function getWaitingPvpRooms() {
+            return waitingPvpRooms.map(r => ({ ...r }));
+        }
+
+        function getActivePvpRoom() {
+            return activePvpRoom ? { ...activePvpRoom } : null;
+        }
+
         function isReady() {
             return Boolean(db && auth && currentUser && currentUser.uid);
         }
@@ -78,6 +93,7 @@
             if (unsubRankings) unsubRankings();
             if (unsubOpenTrades) unsubOpenTrades();
             if (unsubSellerTrades) unsubSellerTrades();
+            if (unsubPvpLobby) unsubPvpLobby();
 
             unsubRankings = db.collection('rankings')
                 .limit(100)
@@ -175,6 +191,29 @@
                                 });
                             }
                         });
+                    },
+                    () => {}
+                );
+
+            unsubPvpLobby = db.collection('pvpRooms')
+                .where('status', '==', 'waiting')
+                .limit(20)
+                .onSnapshot(
+                    (snapshot) => {
+                        const list = [];
+                        snapshot.forEach((doc) => {
+                            const d = doc.data() || {};
+                            list.push({
+                                id: String(d.id || doc.id),
+                                hostUid: String(d.hostUid || ''),
+                                hostName: String(d.hostName || 'Jugador').slice(0, 24),
+                                reward: Number(d.reward || 10),
+                                createdAt: typeof d.createdAt === 'string' ? d.createdAt : ''
+                            });
+                        });
+                        list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+                        waitingPvpRooms = list;
+                        onPvpLobbyUpdate(getWaitingPvpRooms());
                     },
                     () => {}
                 );
@@ -373,16 +412,199 @@
             }
         }
 
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let out = '';
+            for (let i = 0; i < 6; i++) {
+                out += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return out;
+        }
+
+        function subscribePvpRoom(roomId) {
+            if (!db || !roomId) return;
+            if (unsubActivePvpRoom) unsubActivePvpRoom();
+            activePvpRoomId = roomId;
+            unsubActivePvpRoom = db.collection('pvpRooms').doc(roomId).onSnapshot(
+                (doc) => {
+                    if (!doc.exists) {
+                        activePvpRoom = null;
+                        activePvpRoomId = null;
+                        if (unsubActivePvpRoom) {
+                            unsubActivePvpRoom();
+                            unsubActivePvpRoom = null;
+                        }
+                        onPvpRoomUpdate(null);
+                        return;
+                    }
+                    activePvpRoom = { id: doc.id, ...(doc.data() || {}) };
+                    onPvpRoomUpdate(getActivePvpRoom());
+                },
+                (err) => {
+                    setStatus({ state: 'error', label: formatFirebaseError(err), errorCode: err && err.code ? err.code : 'pvp_error' });
+                }
+            );
+        }
+
+        async function createPvpRoom({ hostName, hostTeam }) {
+            const ready = await ensureReady();
+            if (!ready) return { ok: false, reason: status.label };
+            const code = generateRoomCode();
+            const nowIso = new Date().toISOString();
+            const roomData = {
+                id: code,
+                status: 'waiting',
+                hostUid: currentUser.uid,
+                hostName: String(hostName || 'Jugador').slice(0, 24),
+                hostTeam,
+                guestUid: null,
+                guestName: null,
+                guestTeam: [],
+                hostActiveIndex: 0,
+                guestActiveIndex: 0,
+                turnUid: currentUser.uid,
+                turnNumber: 1,
+                winnerUid: null,
+                reward: 10.00,
+                lastEvents: [],
+                log: [`⏳ Sala ${code} creada por ${String(hostName || 'Jugador').slice(0, 24)}. Esperando rival...`],
+                createdAt: nowIso,
+                updatedAt: nowIso
+            };
+            try {
+                await db.collection('pvpRooms').doc(code).set(roomData);
+                activePvpRoom = roomData;
+                subscribePvpRoom(code);
+                return { ok: true, roomId: code, room: getActivePvpRoom() };
+            } catch (err) {
+                return { ok: false, reason: formatFirebaseError(err) };
+            }
+        }
+
+        async function joinPvpRoom({ roomId, guestName, guestTeam }) {
+            const ready = await ensureReady();
+            if (!ready) return { ok: false, reason: status.label };
+            const code = String(roomId || '').trim().toUpperCase().slice(0, 8);
+            if (!code) return { ok: false, reason: 'Ingresá un código de sala válido.' };
+            const ref = db.collection('pvpRooms').doc(code);
+            try {
+                const res = await db.runTransaction(async (tx) => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists) {
+                        return { ok: false, reason: `No existe ninguna sala con el código ${code}.` };
+                    }
+                    const data = snap.data() || {};
+                    if (data.status !== 'waiting') {
+                        return { ok: false, reason: 'Esa sala ya está en combate o finalizada.' };
+                    }
+                    if (data.hostUid === currentUser.uid) {
+                        return { ok: false, reason: 'No podés unirte a tu propia sala.' };
+                    }
+                    const cleanGuest = String(guestName || 'Rival').slice(0, 24);
+                    const nextLog = [`⚔️ ¡${cleanGuest} se unió! Comienza el turno de ${data.hostName}.`, ...(Array.isArray(data.log) ? data.log : [])].slice(0, 30);
+                    tx.update(ref, {
+                        status: 'playing',
+                        guestUid: currentUser.uid,
+                        guestName: cleanGuest,
+                        guestTeam,
+                        turnUid: data.hostUid,
+                        turnNumber: 1,
+                        lastEvents: [
+                            { type: 'enter', side: 'host' },
+                            { type: 'enter', side: 'guest' }
+                        ],
+                        log: nextLog,
+                        updatedAt: new Date().toISOString()
+                    });
+                    return { ok: true, roomId: code };
+                });
+                if (res.ok) subscribePvpRoom(code);
+                return res;
+            } catch (err) {
+                return { ok: false, reason: formatFirebaseError(err) };
+            }
+        }
+
+        async function submitPvpTurn({ roomId, action, targetIndex = -1, battleModule }) {
+            const ready = await ensureReady();
+            if (!ready) return { ok: false, reason: status.label };
+            const code = roomId || activePvpRoomId;
+            if (!code || !battleModule) return { ok: false, reason: 'No hay partida 1vs1 activa.' };
+            const ref = db.collection('pvpRooms').doc(code);
+            try {
+                return await db.runTransaction(async (tx) => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists) return { ok: false, reason: 'La sala ya no existe.' };
+                    const data = snap.data() || {};
+                    const step = battleModule.executePvpTurn(data, currentUser.uid, action, targetIndex, Math.random);
+                    if (!step.ok) return { ok: false, reason: step.message };
+                    tx.update(ref, {
+                        ...step.patch,
+                        updatedAt: new Date().toISOString()
+                    });
+                    return { ok: true };
+                });
+            } catch (err) {
+                return { ok: false, reason: formatFirebaseError(err) };
+            }
+        }
+
+        async function leavePvpRoom(roomId, leaverName) {
+            const code = roomId || activePvpRoomId;
+            if (unsubActivePvpRoom) {
+                unsubActivePvpRoom();
+                unsubActivePvpRoom = null;
+            }
+            activePvpRoomId = null;
+            activePvpRoom = null;
+            onPvpRoomUpdate(null);
+
+            if (!code || !isReady()) return { ok: true };
+            const ref = db.collection('pvpRooms').doc(code);
+            try {
+                await db.runTransaction(async (tx) => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists) return;
+                    const data = snap.data() || {};
+                    if (data.status === 'waiting' && data.hostUid === currentUser.uid) {
+                        tx.delete(ref);
+                        return;
+                    }
+                    if (data.status === 'playing' && (data.hostUid === currentUser.uid || data.guestUid === currentUser.uid)) {
+                        const isHost = data.hostUid === currentUser.uid;
+                        const winnerUid = isHost ? data.guestUid : data.hostUid;
+                        const nextLog = [`🏳️ ${String(leaverName || 'Jugador').slice(0, 24)} abandonó la sala.`, ...(Array.isArray(data.log) ? data.log : [])].slice(0, 30);
+                        tx.update(ref, {
+                            status: 'finished',
+                            winnerUid,
+                            lastEvents: [],
+                            log: nextLog,
+                            updatedAt: new Date().toISOString()
+                        });
+                    }
+                });
+                return { ok: true };
+            } catch (err) {
+                return { ok: false, reason: formatFirebaseError(err) };
+            }
+        }
+
         return Object.freeze({
             init,
             isSdkAvailable,
             isReady,
             getStatus,
             getGlobalTrades,
+            getWaitingPvpRooms,
+            getActivePvpRoom,
             publishRanking,
             publishTrade,
             acceptTrade,
-            cancelTrade
+            cancelTrade,
+            createPvpRoom,
+            joinPvpRoom,
+            submitPvpTurn,
+            leavePvpRoom
         });
     }
 

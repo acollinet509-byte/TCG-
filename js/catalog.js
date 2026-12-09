@@ -54,8 +54,18 @@
         { id: 'xm-08', expansion: 'christmas', name: 'Corona Acebo Real', element: 'Bosque', rarity: 'epic', price: 18.00, artType: 'xmas_wreath' },
         { id: 'xm-09', expansion: 'christmas', name: 'Copo Cristal Boreal', element: 'Hielo', rarity: 'ultra_rare', price: 68.00, artType: 'xmas_flake' },
         { id: 'xm-10', expansion: 'christmas', name: 'Vela Llama Áurea', element: 'Luz', rarity: 'ultra_rare', price: 74.00, artType: 'xmas_candle' },
-        { id: 'xm-11', expansion: 'christmas', name: 'Guardián Nochebuena', element: 'Invierno Legendario', rarity: 'legendary', price: 185.00, artType: 'xmas_guardian' },
-        { id: 'xm-12', expansion: 'christmas', name: 'Estrella de Belén Suprema', element: 'Astro Legendario', rarity: 'legendary', price: 210.00, artType: 'xmas_star' },
+        { id: 'xm-11', expansion: 'christmas', name: 'Guardián Nochebuena', element: 'Invierno Legendario', rarity: 'legendary', price: 95.00, artType: 'xmas_guardian' },
+        { id: 'xm-12', expansion: 'christmas', name: 'Estrella de Belén Suprema', element: 'Astro Legendario', rarity: 'legendary', price: 110.00, artType: 'xmas_star' },
+        { id: 'xm-13', expansion: 'christmas', name: 'Esfera Rubí Festiva', element: 'Festivo', rarity: 'common', price: 1.40, artType: 'xmas_ornament' },
+        { id: 'xm-14', expansion: 'christmas', name: 'Galleta Jengibre Dorada', element: 'Dulce', rarity: 'common', price: 1.50, artType: 'xmas_gingerbread' },
+        { id: 'xm-15', expansion: 'christmas', name: 'Chimenea Hogar Cálido', element: 'Fuego', rarity: 'uncommon', price: 2.80, artType: 'xmas_fireplace' },
+        { id: 'xm-16', expansion: 'christmas', name: 'Guantes Nieve Polar', element: 'Invierno', rarity: 'uncommon', price: 3.00, artType: 'xmas_mittens' },
+        { id: 'xm-17', expansion: 'christmas', name: 'Bota Sorpresa Áurea', element: 'Festivo', rarity: 'uncommon', price: 3.20, artType: 'xmas_stocking' },
+        { id: 'xm-18', expansion: 'christmas', name: 'Cascanueces Real', element: 'Acero', rarity: 'rare', price: 6.80, artType: 'xmas_nutcracker' },
+        { id: 'xm-19', expansion: 'christmas', name: 'Aurora Invernal', element: 'Aurora', rarity: 'rare', price: 7.20, artType: 'xmas_aurora' },
+        { id: 'xm-20', expansion: 'christmas', name: 'Cometa de Medianoche', element: 'Cielo', rarity: 'epic', price: 16.50, artType: 'xmas_comet' },
+        { id: 'xm-21', expansion: 'christmas', name: 'Ángel Luz de Invierno', element: 'Luz', rarity: 'epic', price: 18.50, artType: 'xmas_angel' },
+        { id: 'xm-22', expansion: 'christmas', name: 'Corona Glacial Suprema', element: 'Hielo', rarity: 'ultra_rare', price: 70.00, artType: 'xmas_crown' },
 
         // Pocket Beasts (40) — Sobre $5.00
         { id: 'pb-01', expansion: 'pocket_beasts', name: 'Brotis Hoja', element: 'Bosque', rarity: 'common', price: 1.15, artType: 'sprout_beast' },
@@ -95,9 +105,25 @@
         { id: 'pb-35', expansion: 'pocket_beasts', name: 'Gromor Trueno', element: 'Eléctrico', rarity: 'uncommon', price: 2.50, artType: 'volt_beast' },
         { id: 'pb-36', expansion: 'pocket_beasts', name: 'Krysos Diamante', element: 'Hielo', rarity: 'epic', price: 15.50, artType: 'frost_beast' },
         { id: 'pb-37', expansion: 'pocket_beasts', name: 'Arboris Raíz Eterna', element: 'Bosque', rarity: 'epic', price: 14.50, artType: 'sprout_beast' },
-        { id: 'pb-38', expansion: 'pocket_beasts', name: 'Solarius Bestia Legendaria', element: 'Solar Legendario', rarity: 'legendary', price: 148.00, artType: 'dragon_solar' },
-        { id: 'pb-39', expansion: 'pocket_beasts', name: 'Aetheris Bestia Legendaria', element: 'Éter Legendario', rarity: 'legendary', price: 160.00, artType: 'dragon_void' },
-        { id: 'pb-40', expansion: 'pocket_beasts', name: 'Caelum Bestia Legendaria', element: 'Cielo Legendario', rarity: 'legendary', price: 175.00, artType: 'dragon_celestial' },
+        { id: 'pb-38', expansion: 'pocket_beasts', name: 'Solarius Bestia Legendaria', element: 'Solar Legendario', rarity: 'legendary', price: 88.00, artType: 'dragon_solar' },
+        { id: 'pb-39', expansion: 'pocket_beasts', name: 'Aetheris Bestia Legendaria', element: 'Éter Legendario', rarity: 'legendary', price: 96.00, artType: 'dragon_void' },
+        { id: 'pb-40', expansion: 'pocket_beasts', name: 'Caelum Bestia Legendaria', element: 'Cielo Legendario', rarity: 'legendary', price: 105.00, artType: 'dragon_celestial' },
+        { id: 'pb-41', expansion: 'pocket_beasts', name: 'Zorrito Llama Viva', element: 'Fuego', rarity: 'common', price: 1.15, artType: 'ember_beast' },
+        { id: 'pb-42', expansion: 'pocket_beasts', name: 'Lutra Ola Serena', element: 'Agua', rarity: 'common', price: 1.20, artType: 'tide_beast' },
+        { id: 'pb-43', expansion: 'pocket_beasts', name: 'Búho Brisa Verde', element: 'Viento', rarity: 'common', price: 1.25, artType: 'gale_beast' },
+        { id: 'pb-44', expansion: 'pocket_beasts', name: 'Topo Cuarzo Duro', element: 'Tierra', rarity: 'common', price: 1.30, artType: 'stone_beast' },
+        { id: 'pb-45', expansion: 'pocket_beasts', name: 'Lince Destello Rayo', element: 'Eléctrico', rarity: 'uncommon', price: 2.20, artType: 'volt_beast' },
+        { id: 'pb-46', expansion: 'pocket_beasts', name: 'Foca Cristal Ártico', element: 'Hielo', rarity: 'uncommon', price: 2.35, artType: 'frost_beast' },
+        { id: 'pb-47', expansion: 'pocket_beasts', name: 'Ciervo Musgo Real', element: 'Bosque', rarity: 'uncommon', price: 2.45, artType: 'sprout_beast' },
+        { id: 'pb-48', expansion: 'pocket_beasts', name: 'Murciélago Umbra', element: 'Sombra', rarity: 'uncommon', price: 2.50, artType: 'shadow_beast' },
+        { id: 'pb-49', expansion: 'pocket_beasts', name: 'Fénix Brasas Altas', element: 'Fuego', rarity: 'rare', price: 5.20, artType: 'ember_beast' },
+        { id: 'pb-50', expansion: 'pocket_beasts', name: 'Escorpión Acero Azul', element: 'Acero', rarity: 'rare', price: 5.40, artType: 'stone_beast' },
+        { id: 'pb-51', expansion: 'pocket_beasts', name: 'Mantarraya Astral', element: 'Astral', rarity: 'rare', price: 5.70, artType: 'tide_beast' },
+        { id: 'pb-52', expansion: 'pocket_beasts', name: 'León Alba Dorada', element: 'Solar', rarity: 'rare', price: 5.90, artType: 'volt_beast' },
+        { id: 'pb-53', expansion: 'pocket_beasts', name: 'Grifo Céfiro Dorado', element: 'Viento', rarity: 'epic', price: 14.00, artType: 'gale_beast' },
+        { id: 'pb-54', expansion: 'pocket_beasts', name: 'Kraken Marea Negra', element: 'Agua', rarity: 'epic', price: 15.00, artType: 'tide_beast' },
+        { id: 'pb-55', expansion: 'pocket_beasts', name: 'Pantera Eclipse Lunar', element: 'Sombra', rarity: 'epic', price: 15.80, artType: 'shadow_beast' },
+        { id: 'pb-56', expansion: 'pocket_beasts', name: 'Quimera Prisma Eterno', element: 'Luz', rarity: 'ultra_rare', price: 64.00, artType: 'dragon_amber' },
 
         // Dragon Kingdom (11) — Set especial ($8.00/sobre)
         { id: 'dk-01', expansion: 'dragon_kingdom', name: 'Draco Selva Real', element: 'Bosque', rarity: 'rare', price: 2.00, artType: 'dragon_forest' },
@@ -108,9 +134,19 @@
         { id: 'dk-06', expansion: 'dragon_kingdom', name: 'Nyxor Eclipse', element: 'Sombra', rarity: 'ultra_rare', price: 42.00, artType: 'dragon_shadow' },
         { id: 'dk-07', expansion: 'dragon_kingdom', name: 'Ráiden Cénit', element: 'Eléctrico', rarity: 'ultra_rare', price: 48.00, artType: 'dragon_lightning' },
         { id: 'dk-08', expansion: 'dragon_kingdom', name: 'Boreal Cristal', element: 'Hielo', rarity: 'ultra_rare', price: 45.00, artType: 'dragon_ice' },
-        { id: 'dk-09', expansion: 'dragon_kingdom', name: 'Solarius Dragón Solar', element: 'Solar Legendario', rarity: 'legendary', price: 165.00, artType: 'dragon_solar' },
-        { id: 'dk-10', expansion: 'dragon_kingdom', name: 'Aetheris Dragón del Vacío', element: 'Éter Legendario', rarity: 'legendary', price: 185.00, artType: 'dragon_void' },
-        { id: 'dk-11', expansion: 'dragon_kingdom', name: 'Caelum Dragón Celestial', element: 'Cielo Legendario', rarity: 'legendary', price: 210.00, artType: 'dragon_celestial' },
+        { id: 'dk-09', expansion: 'dragon_kingdom', name: 'Solarius Dragón Solar', element: 'Solar Legendario', rarity: 'legendary', price: 92.00, artType: 'dragon_solar' },
+        { id: 'dk-10', expansion: 'dragon_kingdom', name: 'Aetheris Dragón del Vacío', element: 'Éter Legendario', rarity: 'legendary', price: 104.00, artType: 'dragon_void' },
+        { id: 'dk-11', expansion: 'dragon_kingdom', name: 'Caelum Dragón Celestial', element: 'Cielo Legendario', rarity: 'legendary', price: 115.00, artType: 'dragon_celestial' },
+        { id: 'dk-12', expansion: 'dragon_kingdom', name: 'Pyrodraco Magma', element: 'Fuego', rarity: 'rare', price: 2.10, artType: 'dragon_magma' },
+        { id: 'dk-13', expansion: 'dragon_kingdom', name: 'Tempestad Nube Azul', element: 'Eléctrico', rarity: 'rare', price: 2.20, artType: 'dragon_storm' },
+        { id: 'dk-14', expansion: 'dragon_kingdom', name: 'Esmeralda Hoja Antigua', element: 'Bosque', rarity: 'rare', price: 2.30, artType: 'dragon_emerald' },
+        { id: 'dk-15', expansion: 'dragon_kingdom', name: 'Obsidiana Roca Viva', element: 'Tierra', rarity: 'epic', price: 8.00, artType: 'dragon_obsidian' },
+        { id: 'dk-16', expansion: 'dragon_kingdom', name: 'Glaciard Pico Blanco', element: 'Hielo', rarity: 'epic', price: 8.80, artType: 'dragon_frost' },
+        { id: 'dk-17', expansion: 'dragon_kingdom', name: 'Carmesí Ala Roja', element: 'Fuego', rarity: 'epic', price: 9.20, artType: 'dragon_crimson' },
+        { id: 'dk-18', expansion: 'dragon_kingdom', name: 'Cristalux Prisma Puro', element: 'Hielo', rarity: 'ultra_rare', price: 44.00, artType: 'dragon_crystal' },
+        { id: 'dk-19', expansion: 'dragon_kingdom', name: 'Astralix Guardián Estelar', element: 'Astral', rarity: 'ultra_rare', price: 50.00, artType: 'dragon_astral' },
+        { id: 'dk-20', expansion: 'dragon_kingdom', name: 'Ámbar Emperador Dorado', element: 'Solar Legendario', rarity: 'legendary', price: 120.00, artType: 'dragon_amber' },
+        { id: 'dk-21', expansion: 'dragon_kingdom', name: 'Novarius Dragón Génesis', element: 'Éter Legendario', rarity: 'legendary', price: 126.00, artType: 'dragon_nova' },
 
         // Aura Fighters (42) — Sobre $5.50
         { id: 'af-01', expansion: 'aura_fighters', name: 'Kael Puño Chispa', element: 'Aura', rarity: 'common', price: 1.25, artType: 'aura_striker' },
@@ -150,11 +186,27 @@
         { id: 'af-35', expansion: 'aura_fighters', name: 'Zanpak Espíritu', element: 'Aura', rarity: 'rare', price: 6.40, artType: 'aura_striker' },
         { id: 'af-36', expansion: 'aura_fighters', name: 'Pulsar Energía', element: 'Cuántico', rarity: 'rare', price: 7.00, artType: 'quantum_fighter' },
         { id: 'af-37', expansion: 'aura_fighters', name: 'Mirage Paso Fantasma', element: 'Viento', rarity: 'epic', price: 15.80, artType: 'wind_monk' },
-        { id: 'af-38', expansion: 'aura_fighters', name: 'Aurelio Aura Legendaria', element: 'Aura Legendaria', rarity: 'legendary', price: 160.00, artType: 'golden_aura_kairo' },
-        { id: 'af-39', expansion: 'aura_fighters', name: 'Valkor Señor Legendario', element: 'Cosmos Legendario', rarity: 'legendary', price: 180.00, artType: 'silver_instinct_kairo' },
+        { id: 'af-38', expansion: 'aura_fighters', name: 'Aurelio Aura Legendaria', element: 'Aura Legendaria', rarity: 'legendary', price: 90.00, artType: 'golden_aura_kairo' },
+        { id: 'af-39', expansion: 'aura_fighters', name: 'Valkor Señor Legendario', element: 'Cosmos Legendario', rarity: 'legendary', price: 102.00, artType: 'silver_instinct_kairo' },
         { id: 'af-40', expansion: 'aura_fighters', name: 'Cronos Supremo del Set', element: 'Tiempo Astral', rarity: 'ultra_rare', price: 72.00, artType: 'quantum_fighter' },
-        { id: 'af-41', expansion: 'aura_fighters', name: 'Juicio Final', element: 'Destino Metálico', rarity: 'legendary', price: 240.00, artType: 'juicio_final_mask' },
-        { id: 'af-42', expansion: 'aura_fighters', name: 'Viuda Carmesí', element: 'Veneno Abisal', rarity: 'legendary', price: 260.00, artType: 'crimson_black_spider' },
+        { id: 'af-41', expansion: 'aura_fighters', name: 'Juicio Final', element: 'Destino Metálico', rarity: 'legendary', price: 125.00, artType: 'juicio_final_mask' },
+        { id: 'af-42', expansion: 'aura_fighters', name: 'Viuda Carmesí', element: 'Veneno Abisal', rarity: 'legendary', price: 130.00, artType: 'crimson_black_spider' },
+        { id: 'af-43', expansion: 'aura_fighters', name: 'Ignacio Chispa Marcial', element: 'Solar', rarity: 'common', price: 1.25, artType: 'flame_monk' },
+        { id: 'af-44', expansion: 'aura_fighters', name: 'Nieve Hoja Ligera', element: 'Hielo', rarity: 'common', price: 1.30, artType: 'frost_blade' },
+        { id: 'af-45', expansion: 'aura_fighters', name: 'Rayo Puño Rápido', element: 'Eléctrico', rarity: 'common', price: 1.30, artType: 'thunder_fist' },
+        { id: 'af-46', expansion: 'aura_fighters', name: 'Sombra Paso Oculto', element: 'Sombra', rarity: 'common', price: 1.35, artType: 'shadow_ninja' },
+        { id: 'af-47', expansion: 'aura_fighters', name: 'Bárbara Escudo Acero', element: 'Acero', rarity: 'uncommon', price: 2.40, artType: 'steel_guard' },
+        { id: 'af-48', expansion: 'aura_fighters', name: 'Céfiro Viento Libre', element: 'Viento', rarity: 'uncommon', price: 2.55, artType: 'wind_monk' },
+        { id: 'af-49', expansion: 'aura_fighters', name: 'Kira Llama Roja', element: 'Solar', rarity: 'uncommon', price: 2.65, artType: 'flame_monk' },
+        { id: 'af-50', expansion: 'aura_fighters', name: 'Draven Filo Nocturno', element: 'Vacío', rarity: 'uncommon', price: 2.75, artType: 'shadow_ninja' },
+        { id: 'af-51', expansion: 'aura_fighters', name: 'Glacies Espada Polar', element: 'Hielo', rarity: 'rare', price: 5.80, artType: 'frost_blade' },
+        { id: 'af-52', expansion: 'aura_fighters', name: 'Voltio Impacto Cero', element: 'Eléctrico', rarity: 'rare', price: 6.10, artType: 'thunder_fist' },
+        { id: 'af-53', expansion: 'aura_fighters', name: 'Selenia Luz Astral', element: 'Astral', rarity: 'rare', price: 6.40, artType: 'astral_fighter' },
+        { id: 'af-54', expansion: 'aura_fighters', name: 'Tormenta Hierro Vivo', element: 'Acero', rarity: 'rare', price: 6.80, artType: 'steel_guard' },
+        { id: 'af-55', expansion: 'aura_fighters', name: 'Fénix Monje Carmesí', element: 'Solar', rarity: 'epic', price: 14.80, artType: 'flame_monk' },
+        { id: 'af-56', expansion: 'aura_fighters', name: 'Kurogane Ninja Abisal', element: 'Sombra', rarity: 'epic', price: 15.60, artType: 'shadow_ninja' },
+        { id: 'af-57', expansion: 'aura_fighters', name: 'Thundrax Puño Trueno', element: 'Eléctrico', rarity: 'epic', price: 16.50, artType: 'thunder_fist' },
+        { id: 'af-58', expansion: 'aura_fighters', name: 'Zero Escarcha Suprema', element: 'Hielo', rarity: 'ultra_rare', price: 66.00, artType: 'frost_blade' },
 
         // Carta secreta única: puede salir una sola vez por cuenta (~1/1000 sobres)
         { id: 'unique-001', expansion: 'pocket_beasts', name: 'PACK OPENING', element: 'Fuego Carmesí', rarity: 'unique', price: 1000000, artType: 'unique_red_dragon' }
@@ -171,14 +223,69 @@
     const LEGENDARY_CARDS = Object.freeze(CARDS_CATALOG.filter(c => c.rarity === 'legendary'));
     const UNIQUE_RED_CARD = CARDS_BY_ID['unique-001'];
 
-    const LORE_CHAPTERS = Object.freeze([
+    const PASS_SEASON = '1.0.1';
+
+    const PASS_DEFINITIONS = Object.freeze([
         Object.freeze({
-            title: 'Capítulo I — La semilla del mundo',
-            subtitle: 'Una señal bajo el Bosque Antiguo',
-            cards: Object.freeze(['pb-01', 'af-01']),
-            text: 'En el corazón del Bosque Antiguo, Brotis Hoja descubre una pequeña luz entre sus raíces. Kael Puño Chispa reconoce esa energía: es una señal de que una de las siete cerraduras de Auralis se ha roto. Aunque todavía son principiantes, ambos deciden investigar el misterio y proteger su mundo antes de que la grieta siga creciendo.'
+            id: 'caballero',
+            name: 'Pase Caballero',
+            badge: '7 DÍAS',
+            price: 3000,
+            coinBonusRate: 0.05,
+            coinBonusLabel: '+5% monedas al abrir sobres',
+            cardRangeLabel: '1 carta diaria aleatoria (Común a Épica)',
+            rarities: Object.freeze(['common', 'uncommon', 'rare', 'epic']),
+            durationDays: 7,
+            durationLabel: '7 días',
+            theme: 'sky'
+        }),
+        Object.freeze({
+            id: 'dragon',
+            name: 'Pase Dragón',
+            badge: '15 DÍAS',
+            price: 50000,
+            coinBonusRate: 0.10,
+            coinBonusLabel: '+10% monedas al abrir sobres',
+            cardRangeLabel: '1 carta diaria aleatoria (Común a Épica)',
+            rarities: Object.freeze(['common', 'uncommon', 'rare', 'epic']),
+            durationDays: 15,
+            durationLabel: '15 días',
+            theme: 'emerald'
+        }),
+        Object.freeze({
+            id: 'mitico',
+            name: 'Pase Mítico',
+            badge: '30 DÍAS',
+            price: 100000,
+            coinBonusRate: 0.20,
+            coinBonusLabel: '+20% monedas al abrir sobres',
+            cardRangeLabel: '1 carta diaria aleatoria (Rara a Ultra Rara)',
+            rarities: Object.freeze(['rare', 'epic', 'ultra_rare']),
+            durationDays: 30,
+            durationLabel: '30 días',
+            theme: 'purple'
+        }),
+        Object.freeze({
+            id: 'legendario',
+            name: 'Pase Legendario',
+            badge: 'TEMPORADA',
+            price: 300000,
+            coinBonusRate: 0.50,
+            coinBonusLabel: '+50% monedas al abrir sobres',
+            cardRangeLabel: '1 carta diaria aleatoria (Ultra Rara para arriba)',
+            rarities: Object.freeze(['ultra_rare', 'legendary', 'top10']),
+            durationDays: null,
+            durationLabel: 'Hasta reinicio de pases',
+            theme: 'amber'
         })
     ]);
+
+    const PASS_BY_ID = Object.freeze(
+        PASS_DEFINITIONS.reduce((acc, pass) => {
+            acc[pass.id] = pass;
+            return acc;
+        }, Object.create(null))
+    );
 
     const catalogExport = Object.freeze({
         INITIAL_BALANCE,
@@ -195,7 +302,9 @@
         TOP10_CARDS,
         LEGENDARY_CARDS,
         UNIQUE_RED_CARD,
-        LORE_CHAPTERS
+        PASS_SEASON,
+        PASS_DEFINITIONS,
+        PASS_BY_ID
     });
 
     if (typeof module !== 'undefined' && module.exports) {

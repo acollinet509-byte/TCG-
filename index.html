@@ -124,14 +124,14 @@
             <button type="button" data-tab="revelar" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
                 ✨ Revelar (<span id="nav-reveal-count">0</span>)
             </button>
+            <button type="button" data-tab="pases" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
+                🎟️ Pases
+            </button>
             <button type="button" data-tab="combate" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
                 ⚔️ Combate
             </button>
             <button type="button" data-tab="album" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                Álbum (<span id="nav-album-count">0/106</span>)
-            </button>
-            <button type="button" data-tab="lore" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                📖 Historia
+                Álbum (<span id="nav-album-count">0/158</span>)
             </button>
             <button type="button" data-tab="top10" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
                 Top 10 (<span id="nav-top10-count">0/10</span>)
@@ -342,19 +342,32 @@
             </div>
         </section>
 
-        <!-- PESTAÑA COMBATE CONTRA BOT -->
+        <!-- PESTAÑA COMBATE (BOT + 1VS1 ONLINE) -->
         <section id="tab-combate" class="tab-panel hidden space-y-5">
             <div class="bg-slate-900/85 border border-rose-500/30 rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <span class="text-[11px] font-black uppercase tracking-wider text-rose-300 bg-rose-500/15 px-2.5 py-0.5 rounded-full border border-rose-500/30">
-                        ⚔️ Arena 3v3 • Turnos tácticos
-                    </span>
-                    <h3 class="text-xl sm:text-2xl font-black text-white mt-2">Combate contra Bot</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-rose-300 bg-rose-500/15 px-2.5 py-0.5 rounded-full border border-rose-500/30">
+                            ⚔️ Arena 3v3 • Turnos tácticos
+                        </span>
+                        <span id="pvp-online-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            Conectando a Firebase...
+                        </span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-white mt-2">Arena de Combate</h3>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        Elegí 3 cartas de tu colección (o usá el mazo de préstamo) y derrotá al bot para ganar saldo extra.
+                        Elegí 3 cartas de tu colección (o mazo de préstamo) para pelear contra el Bot o en 1vs1 Online contra un amigo.
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 p-1 rounded-xl">
+                        <button type="button" id="battle-mode-bot-btn" data-action="battle-mode" data-battle-mode="bot" class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-amber-400 text-slate-950 transition">
+                            🤖 Contra Bot
+                        </button>
+                        <button type="button" id="battle-mode-pvp-btn" data-action="battle-mode" data-battle-mode="pvp" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">
+                            🌐 1vs1 Online
+                        </button>
+                    </div>
                     <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl">
                         <span class="text-[11px] text-slate-400 font-bold uppercase block">Victorias</span>
                         <span id="battle-stats-wins" class="text-sm font-black text-emerald-400">0 / 0</span>
@@ -368,7 +381,7 @@
             <!-- Preparación de equipo -->
             <div id="battle-setup-panel" class="space-y-5">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                    <div class="lg:col-span-5 bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div id="battle-bot-setup-box" class="lg:col-span-5 bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                         <div>
                             <h4 class="text-sm font-black uppercase tracking-wider text-amber-300">1. Elegí dificultad del Bot</h4>
                             <div class="grid grid-cols-1 gap-2 mt-2.5">
@@ -397,6 +410,52 @@
                         </div>
                     </div>
 
+                    <div id="pvp-lobby-box" class="hidden lg:col-span-5 bg-slate-900/85 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-sm font-black uppercase tracking-wider text-sky-300">1. Sala 1vs1 Online</h4>
+                                <span class="text-[11px] font-bold text-emerald-300">Premio: +$10.00</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">Armá tu equipo de 3 cartas a la derecha y creá una sala o unite con el código de tu amigo.</p>
+                        </div>
+
+                        <div id="pvp-waiting-box" class="hidden rounded-xl border border-amber-400/40 bg-amber-950/30 p-3.5 space-y-2">
+                            <p class="text-xs font-bold text-amber-200">Esperando a tu rival...</p>
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] uppercase text-slate-400 block">Código de sala</span>
+                                    <span id="pvp-waiting-code" class="text-xl font-black tracking-widest text-amber-300">------</span>
+                                </div>
+                                <button type="button" data-action="pvp-leave-room" class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs font-bold transition">
+                                    Cancelar sala
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="pvp-lobby-actions" class="space-y-3">
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="btn-pvp-create" data-action="pvp-create-room" class="flex-1 min-w-[140px] px-3.5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black text-xs transition">
+                                    🌐 Crear sala 1vs1
+                                </button>
+                                <button type="button" data-action="pvp-create-loaner" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/30 font-bold text-xs transition">
+                                    Crear (Préstamo)
+                                </button>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <input id="pvp-room-code-input" type="text" maxlength="8" placeholder="Código (ej. K8M4P2)" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-black uppercase tracking-wider text-white focus:outline-none focus:border-sky-400">
+                                <button type="button" data-action="pvp-join-room" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs transition shrink-0">
+                                    Unirse
+                                </button>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-800 space-y-2">
+                                <p class="text-[11px] font-bold uppercase text-slate-400">Salas abiertas en vivo</p>
+                                <div id="pvp-open-rooms-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="lg:col-span-7 bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-sm font-black uppercase tracking-wider text-emerald-300">2. Tu equipo (3 cartas)</h4>
@@ -412,7 +471,7 @@
 
                         <div id="battle-selected-team" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
-                        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+                        <div id="battle-bot-start-row" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
                             <button type="button" id="btn-start-battle" data-action="battle-start" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs sm:text-sm transition">
                                 ⚔️ ¡Iniciar Combate!
                             </button>
@@ -477,7 +536,7 @@
                     <!-- Lado Bot -->
                     <div class="lg:col-span-5 bg-slate-900/85 border border-rose-500/30 rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-black uppercase tracking-wider text-rose-300">Bot Rival</span>
+                            <span id="battle-opponent-title" class="text-xs font-black uppercase tracking-wider text-rose-300">Bot Rival</span>
                             <div id="battle-bot-bench" class="flex items-center gap-1.5"></div>
                         </div>
                         <div id="battle-bot-stage" class="relative min-h-[310px]"></div>
@@ -497,14 +556,14 @@
                 <div>
                     <h3 class="text-xl sm:text-2xl font-black text-white">Álbum de Colección</h3>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        105 cartas base + 1 secreta única • Vendé cartas repetidas o individuales al 60% de su valor para sumar saldo.
+                        157 cartas base + 1 secreta única • Vendé cartas repetidas o individuales al 60% de su valor para sumar saldo.
                     </p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl">
                         <span class="text-[11px] text-slate-400 font-bold uppercase block">Completado</span>
-                        <span id="album-summary-text" class="text-sm font-black text-amber-300">0 de 106</span>
+                        <span id="album-summary-text" class="text-sm font-black text-amber-300">0 de 158</span>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-xl">
                         <span class="text-[11px] text-slate-400 font-bold uppercase block">Valor Álbum</span>
@@ -530,7 +589,7 @@
                             Limpiar filtros
                         </button>
                     </div>
-                    <span id="album-filtered-count" class="text-xs font-bold text-slate-300">Mostrando 106 de 106</span>
+                    <span id="album-filtered-count" class="text-xs font-bold text-slate-300">Mostrando 158 de 158</span>
                 </div>
 
                 <div class="space-y-2">
@@ -545,10 +604,10 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1">Expansión:</span>
                         <button type="button" data-album-expansion="all" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-black bg-amber-400 text-slate-950">Todas</button>
-                        <button type="button" data-album-expansion="christmas" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-red-300 border border-slate-800 hover:bg-slate-800">🎄 Navidad (12)</button>
-                        <button type="button" data-album-expansion="pocket_beasts" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-emerald-300 border border-slate-800 hover:bg-slate-800">Pocket Beasts (41)</button>
-                        <button type="button" data-album-expansion="dragon_kingdom" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-violet-300 border border-slate-800 hover:bg-slate-800">🐉 Dragon Kingdom (11)</button>
-                        <button type="button" data-album-expansion="aura_fighters" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-indigo-300 border border-slate-800 hover:bg-slate-800">Aura Fighters (42)</button>
+                        <button type="button" data-album-expansion="christmas" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-red-300 border border-slate-800 hover:bg-slate-800">🎄 Navidad (22)</button>
+                        <button type="button" data-album-expansion="pocket_beasts" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-emerald-300 border border-slate-800 hover:bg-slate-800">Pocket Beasts (57)</button>
+                        <button type="button" data-album-expansion="dragon_kingdom" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-violet-300 border border-slate-800 hover:bg-slate-800">🐉 Dragon Kingdom (21)</button>
+                        <button type="button" data-album-expansion="aura_fighters" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-indigo-300 border border-slate-800 hover:bg-slate-800">Aura Fighters (58)</button>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -569,19 +628,25 @@
             <div id="album-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
         </section>
 
-        <!-- PESTAÑA HISTORIA / LORE -->
-        <section id="tab-lore" class="tab-panel hidden space-y-5">
-            <div class="relative overflow-hidden rounded-3xl border border-violet-400/30 bg-gradient-to-br from-indigo-950 via-slate-950 to-violet-950 p-5 sm:p-8">
-                <div class="absolute -right-10 -top-12 text-[150px] opacity-[0.08] select-none">🐉</div>
-                <span class="relative text-[11px] font-black uppercase tracking-[.25em] text-violet-300">Crónicas de Auralis</span>
-                <h3 class="relative text-2xl sm:text-4xl font-black text-white mt-2">El despertar de los Siete Sellos</h3>
-                <p class="relative max-w-3xl text-sm sm:text-base text-slate-300 mt-3">Mucho antes de que existieran los torneos, Pocket Beasts y Aura Fighters compartían un mismo mundo. Cuando una grieta se abrió sobre Auralis, los dragones antiguos desaparecieron y sus recuerdos quedaron atrapados en cartas. Reuní a las criaturas y guerreros clave para reconstruir la historia. Por ahora, solo el primer capítulo está disponible; los siguientes llegarán más adelante.</p>
-                <div class="relative flex flex-wrap gap-2 mt-5 text-xs font-bold">
-                    <span id="lore-progress" class="rounded-full bg-violet-400/15 border border-violet-300/30 px-3 py-1.5 text-violet-200">0 / 1 capítulo desbloqueado</span>
-                    <span class="rounded-full bg-slate-900/70 border border-slate-700 px-3 py-1.5 text-slate-300">Por ahora solo está disponible el Capítulo I</span>
+        <!-- PESTAÑA PASES DE TEMPORADA -->
+        <section id="tab-pases" class="tab-panel hidden space-y-5">
+            <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-purple-950/60 border border-amber-400/30 rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                        🎟️ Pases v1.0.1 • Bonus al abrir sobres y cartas diarias
+                    </span>
+                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1">Pases Especiales</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                        Activá un Pase para sumar más monedas cada vez que abrís sobres y reclamar 1 carta diaria de su rango.
+                    </p>
+                </div>
+                <div class="bg-slate-950/90 border border-amber-400/30 px-4 py-3 rounded-xl text-right shrink-0">
+                    <span class="text-[11px] font-bold uppercase text-slate-400 block">Bonus Activo</span>
+                    <span id="passes-active-summary" class="text-base sm:text-lg font-black text-emerald-300">Sin pase activo</span>
                 </div>
             </div>
-            <div id="lore-chapters" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+            <div id="passes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
         </section>
 
         <!-- PESTAÑA 3: TOP 10 -->

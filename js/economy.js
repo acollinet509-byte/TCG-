@@ -225,6 +225,62 @@
         return { totalDuplicates, totalEarned, soldEntries };
     }
 
+    function isPassActive(passEntry, nowMs = Date.now()) {
+        if (!passEntry || typeof passEntry !== 'object') return false;
+        const season = catalog.PASS_SEASON || '1.0.1';
+        if (passEntry.season && passEntry.season !== season) return false;
+        if (passEntry.expiresAt === null) return true;
+        return typeof passEntry.expiresAt === 'number' && Number.isFinite(passEntry.expiresAt) && nowMs < passEntry.expiresAt;
+    }
+
+    function getBestActivePassBonus(profile, nowMs = Date.now()) {
+        const passes = (profile && profile.passes) || {};
+        let bestDef = null;
+        let bestRate = 0;
+        for (const def of (catalog.PASS_DEFINITIONS || [])) {
+            if (isPassActive(passes[def.id], nowMs) && def.coinBonusRate > bestRate) {
+                bestRate = def.coinBonusRate;
+                bestDef = def;
+            }
+        }
+        return { passDef: bestDef, rate: bestRate };
+    }
+
+    function computePackCoinBonus(expansion, profile, nowMs = Date.now()) {
+        const packPrice = getPackPrice(expansion);
+        if (!packPrice) return { bonus: 0, rate: 0, passDef: null };
+        const { passDef, rate } = getBestActivePassBonus(profile, nowMs);
+        if (!rate) return { bonus: 0, rate: 0, passDef: null };
+        return { bonus: roundMoney(packPrice * rate), rate, passDef };
+    }
+
+    function pickPassRewardCard(passDef, rng = Math.random) {
+        if (!passDef || !Array.isArray(passDef.rarities) || passDef.rarities.length === 0) return null;
+        const weightsByLength = {
+            3: [0.55, 0.32, 0.13],
+            4: [0.38, 0.30, 0.20, 0.12]
+        };
+        const weights = weightsByLength[passDef.rarities.length];
+        let chosenRarity = passDef.rarities[0];
+        if (weights) {
+            const roll = rng();
+            let acc = 0;
+            for (let i = 0; i < passDef.rarities.length; i++) {
+                acc += weights[i];
+                if (roll < acc) {
+                    chosenRarity = passDef.rarities[i];
+                    break;
+                }
+            }
+        } else {
+            chosenRarity = passDef.rarities[Math.floor(rng() * passDef.rarities.length)];
+        }
+        const pool = catalog.CARDS_CATALOG.filter(c => c.rarity === chosenRarity);
+        if (pool.length > 0) return pool[Math.floor(rng() * pool.length)];
+        const fallback = catalog.CARDS_CATALOG.filter(c => passDef.rarities.includes(c.rarity));
+        return fallback.length > 0 ? fallback[Math.floor(rng() * fallback.length)] : null;
+    }
+
     const economyExport = Object.freeze({
         roundMoney,
         formatMoney,
@@ -236,7 +292,11 @@
         createPack,
         computeCollectionValue,
         computeNetWorth,
-        computeDuplicatesSaleSummary
+        computeDuplicatesSaleSummary,
+        isPassActive,
+        getBestActivePassBonus,
+        computePackCoinBonus,
+        pickPassRewardCard
     });
 
     if (typeof module !== 'undefined' && module.exports) {

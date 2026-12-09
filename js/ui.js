@@ -226,9 +226,6 @@
 
         function updateHUD(store) {
             const profile = storage.getActiveProfile(store);
-            if (store.activeTab === 'lore' && document.getElementById('lore-chapters')) {
-                renderLore(store);
-            }
             const bal = economy.formatMoney(profile.balance);
             const net = economy.formatMoney(
                 economy.computeNetWorth(profile.balance, profile.collection)
@@ -571,28 +568,82 @@
             }).join('');
         }
 
-        function renderLore(store) {
+        function renderPasses(store, nowMs = Date.now()) {
             const profile = storage.getActiveProfile(store);
-            const host = document.getElementById('lore-chapters');
-            if (!host) return;
-            let unlockedCount = 0;
-            host.innerHTML = catalog.LORE_CHAPTERS.map((chapter) => {
-                const cards = chapter.cards.map(id => catalog.CARDS_BY_ID[id]).filter(Boolean);
-                const missing = cards.filter(card => Number(profile.collection[card.id] || 0) < 1);
-                const unlocked = missing.length === 0;
-                if (unlocked) unlockedCount++;
-                const cardPills = cards.map(card => {
-                    const owned = Number(profile.collection[card.id] || 0) > 0;
-                    return `<span class="inline-flex items-center gap-1.5 rounded-lg border ${owned ? 'border-emerald-400/40 bg-emerald-950/50 text-emerald-200' : 'border-slate-700 bg-slate-950/70 text-slate-400'} px-2.5 py-2 text-[11px] font-bold"><span>${owned ? '✓' : '🔒'}</span>${escapeHTML(card.name)}<span class="opacity-70">${owned ? 'x' + profile.collection[card.id] : escapeHTML(getRarityLabel(card.rarity))}</span></span>`;
-                }).join('');
-                return `<article class="rounded-2xl border ${unlocked ? 'border-violet-400/40 bg-gradient-to-br from-violet-950/50 to-slate-900' : 'border-slate-800 bg-slate-900/80'} p-4 sm:p-5 shadow-lg">
-                    <div class="flex items-start justify-between gap-3"><div><span class="text-[10px] font-black uppercase tracking-widest ${unlocked ? 'text-emerald-300' : 'text-slate-500'}">${unlocked ? '✦ Capítulo desbloqueado' : 'Capítulo bloqueado'}</span><h4 class="text-lg font-black text-white mt-1">${escapeHTML(chapter.title)}</h4><p class="text-xs text-violet-200 mt-1">${escapeHTML(chapter.subtitle)}</p></div><span class="text-2xl">${unlocked ? '📖' : '🔒'}</span></div>
-                    <div class="flex flex-wrap gap-2 mt-4">${cardPills}</div>
-                    ${unlocked ? `<div class="mt-4 border-t border-violet-300/15 pt-4"><p class="text-sm leading-7 text-slate-200">${escapeHTML(chapter.text)}</p></div>` : `<p class="mt-4 text-xs text-slate-400">Conseguí las cartas comunes indicadas para descubrir este capítulo.</p>`}
-                </article>`;
+            const grid = document.getElementById('passes-grid');
+            const summary = document.getElementById('passes-active-summary');
+            if (!grid) return;
+
+            const best = economy.getBestActivePassBonus(profile, nowMs);
+            if (summary) {
+                summary.textContent = best.passDef
+                    ? `+${Math.round(best.rate * 100)}% monedas al abrir sobres (${best.passDef.name})`
+                    : 'Sin pase activo';
+            }
+
+            const todayKey = storage.getDayKey(nowMs);
+            const themeStyles = {
+                sky: 'border-sky-400/40 from-sky-950/60 to-slate-900',
+                emerald: 'border-emerald-400/40 from-emerald-950/60 to-slate-900',
+                purple: 'border-purple-400/40 from-purple-950/60 to-slate-900',
+                amber: 'border-amber-400/50 from-amber-950/60 to-slate-900'
+            };
+            const badgeStyles = {
+                sky: 'bg-sky-400/15 text-sky-300 border-sky-400/30',
+                emerald: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30',
+                purple: 'bg-purple-400/15 text-purple-300 border-purple-400/30',
+                amber: 'bg-amber-400/20 text-amber-300 border-amber-400/40'
+            };
+
+            grid.innerHTML = (catalog.PASS_DEFINITIONS || []).map(def => {
+                const entry = profile.passes && profile.passes[def.id];
+                const active = economy.isPassActive(entry, nowMs);
+                const canAfford = Number(profile.balance || 0) >= def.price;
+                let statusText = `Duración: ${def.durationLabel}`;
+                if (active) {
+                    if (entry.expiresAt === null) {
+                        statusText = 'Activo hasta reinicio de pases';
+                    } else {
+                        const daysLeft = Math.max(1, Math.ceil((entry.expiresAt - nowMs) / 86400000));
+                        statusText = `Activo • Quedan ${daysLeft} día(s)`;
+                    }
+                }
+                const claimedToday = active && entry.lastClaimDate === todayKey;
+
+                return `
+                    <div class="rounded-2xl border bg-gradient-to-br ${themeStyles[def.theme] || themeStyles.sky} p-5 flex flex-col justify-between gap-4 shadow-xl">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full border ${badgeStyles[def.theme] || badgeStyles.sky}">
+                                    ${escapeHTML(def.badge)}
+                                </span>
+                                <span class="text-xs font-black ${active ? 'text-emerald-300' : 'text-slate-400'}">
+                                    ${active ? '✓ ACTIVO' : economy.formatMoney(def.price)}
+                                </span>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-black text-white">${escapeHTML(def.name)}</h4>
+                                <p class="text-xs font-semibold text-slate-300 mt-1">${escapeHTML(statusText)}</p>
+                            </div>
+                            <ul class="space-y-1.5 text-xs text-slate-200 bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+                                <li>💰 <strong>${escapeHTML(def.coinBonusLabel)}</strong></li>
+                                <li>🃏 <strong>${escapeHTML(def.cardRangeLabel)}</strong></li>
+                                <li>⏳ <strong>Duración:</strong> ${escapeHTML(def.durationLabel)}</li>
+                            </ul>
+                        </div>
+
+                        ${active ? `
+                            <button type="button" data-action="claim-pass-card" data-pass-id="${escapeHTML(def.id)}" ${claimedToday ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-black text-xs transition ${claimedToday ? 'bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'}">
+                                ${claimedToday ? 'Carta diaria reclamada ✓' : '🎁 Reclamar carta diaria'}
+                            </button>
+                        ` : `
+                            <button type="button" data-action="buy-pass" data-pass-id="${escapeHTML(def.id)}" ${canAfford ? '' : 'disabled'} class="w-full py-2.5 rounded-xl font-black text-xs transition ${canAfford ? 'bg-amber-400 hover:bg-amber-300 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                                Activar (${economy.formatMoney(def.price)})
+                            </button>
+                        `}
+                    </div>
+                `;
             }).join('');
-            const progress = document.getElementById('lore-progress');
-            if (progress) progress.textContent = `${unlockedCount} / ${catalog.LORE_CHAPTERS.length} capítulos desbloqueados`;
         }
 
         function renderTop10(store) {
@@ -712,6 +763,11 @@
                 tradeBadge.textContent = st.label || 'Modo local';
                 tradeBadge.className = badgeClass.replace('rounded-full', 'rounded-xl');
             }
+            const pvpBadge = document.getElementById('pvp-online-badge');
+            if (pvpBadge) {
+                pvpBadge.textContent = st.label || 'Modo local';
+                pvpBadge.className = badgeClass;
+            }
         }
 
         function renderTradesSection(store, onlineState = null) {
@@ -791,19 +847,86 @@
             list.innerHTML = `<div class="space-y-5">${parts.join('')}</div>`;
         }
 
-        function renderBattleSetup(store, battleUI) {
+        function renderBattleSetup(store, battleUI, onlineState = null) {
             if (!battle) return;
             const setupPanel = document.getElementById('battle-setup-panel');
             const arenaPanel = document.getElementById('battle-arena-panel');
             if (!setupPanel || !arenaPanel) return;
 
-            if (battleUI.activeMatch) {
+            const isPvpMode = battleUI.mode === 'pvp';
+            const pvpRoom = onlineState && onlineState.pvpRoom ? onlineState.pvpRoom : null;
+            const pvpInArena = isPvpMode && pvpRoom && (pvpRoom.status === 'playing' || pvpRoom.status === 'finished');
+
+            const botModeBtn = document.getElementById('battle-mode-bot-btn');
+            const pvpModeBtn = document.getElementById('battle-mode-pvp-btn');
+            if (botModeBtn) {
+                botModeBtn.className = !isPvpMode
+                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-amber-400 text-slate-950 transition'
+                    : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition';
+            }
+            if (pvpModeBtn) {
+                pvpModeBtn.className = isPvpMode
+                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-sky-400 text-slate-950 transition'
+                    : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition';
+            }
+
+            if (battleUI.activeMatch || pvpInArena) {
                 setupPanel.classList.add('hidden');
                 arenaPanel.classList.remove('hidden');
                 return;
             }
             setupPanel.classList.remove('hidden');
             arenaPanel.classList.add('hidden');
+
+            const botSetupBox = document.getElementById('battle-bot-setup-box');
+            const botStartRow = document.getElementById('battle-bot-start-row');
+            const pvpLobbyBox = document.getElementById('pvp-lobby-box');
+            if (botSetupBox) botSetupBox.classList.toggle('hidden', isPvpMode);
+            if (botStartRow) botStartRow.classList.toggle('hidden', isPvpMode);
+            if (pvpLobbyBox) pvpLobbyBox.classList.toggle('hidden', !isPvpMode);
+
+            if (isPvpMode) {
+                const waitingBox = document.getElementById('pvp-waiting-box');
+                const lobbyActions = document.getElementById('pvp-lobby-actions');
+                const waitingCode = document.getElementById('pvp-waiting-code');
+                const isWaiting = pvpRoom && pvpRoom.status === 'waiting';
+                if (waitingBox) waitingBox.classList.toggle('hidden', !isWaiting);
+                if (lobbyActions) lobbyActions.classList.toggle('hidden', isWaiting);
+                if (waitingCode && isWaiting) waitingCode.textContent = pvpRoom.id || '------';
+
+                const createBtn = document.getElementById('btn-pvp-create');
+                if (createBtn) {
+                    createBtn.disabled = battleUI.selectedTeam.length !== 3;
+                }
+
+                const roomsHost = document.getElementById('pvp-open-rooms-list');
+                if (roomsHost) {
+                    const myUid = onlineState && onlineState.uid ? onlineState.uid : null;
+                    const openRooms = onlineState && Array.isArray(onlineState.waitingPvpRooms)
+                        ? onlineState.waitingPvpRooms.filter(r => !myUid || r.hostUid !== myUid)
+                        : [];
+                    if (!openRooms.length) {
+                        roomsHost.innerHTML = '<p class="text-xs text-slate-500">No hay salas esperando en este momento.</p>';
+                    } else {
+                        roomsHost.innerHTML = openRooms.map(r => `
+                            <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-black text-white truncate">${escapeHTML(r.hostName)}</p>
+                                    <p class="text-[10px] font-bold text-sky-300">Código: ${escapeHTML(r.id)} • Premio +${economy.formatMoney(r.reward || 10)}</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" data-action="pvp-join-open-room" data-room-id="${escapeHTML(r.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-[11px] transition">
+                                        Unirse
+                                    </button>
+                                    <button type="button" data-action="pvp-join-open-loaner" data-room-id="${escapeHTML(r.id)}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-[10px] transition">
+                                        Préstamo
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            }
 
             document.querySelectorAll('.battle-diff-btn').forEach(btn => {
                 const isSelected = btn.getAttribute('data-battle-difficulty') === battleUI.difficulty;
@@ -976,9 +1099,131 @@
             }
         }
 
-        function renderBattleArena(store, battleUI, animEvents = []) {
+        function renderBattleArena(store, battleUI, animEvents = [], onlineState = null) {
             if (!battle) return;
-            renderBattleSetup(store, battleUI);
+            renderBattleSetup(store, battleUI, onlineState);
+
+            const isPvpMode = battleUI.mode === 'pvp';
+            const pvpRoom = onlineState && onlineState.pvpRoom ? onlineState.pvpRoom : null;
+            if (isPvpMode && pvpRoom && (pvpRoom.status === 'playing' || pvpRoom.status === 'finished')) {
+                const myUid = onlineState && onlineState.uid ? onlineState.uid : null;
+                const isHost = pvpRoom.hostUid === myUid;
+                const myTeam = isHost ? (pvpRoom.hostTeam || []) : (pvpRoom.guestTeam || []);
+                const oppTeam = isHost ? (pvpRoom.guestTeam || []) : (pvpRoom.hostTeam || []);
+                const myIdx = isHost ? Number(pvpRoom.hostActiveIndex || 0) : Number(pvpRoom.guestActiveIndex || 0);
+                const oppIdx = isHost ? Number(pvpRoom.guestActiveIndex || 0) : Number(pvpRoom.hostActiveIndex || 0);
+                const oppName = isHost ? (pvpRoom.guestName || 'Rival') : (pvpRoom.hostName || 'Rival');
+                const myActive = myTeam[myIdx];
+                const oppActive = oppTeam[oppIdx];
+                const isMyTurn = pvpRoom.status === 'playing' && pvpRoom.turnUid === myUid;
+
+                const turnBadge = document.getElementById('battle-turn-badge');
+                const botLabel = document.getElementById('battle-bot-label');
+                const oppTitle = document.getElementById('battle-opponent-title');
+                if (oppTitle) oppTitle.textContent = `Rival: ${oppName}`;
+
+                if (turnBadge) {
+                    if (pvpRoom.status === 'finished') {
+                        const iWon = pvpRoom.winnerUid === myUid;
+                        turnBadge.textContent = iWon ? '🏆 ¡Victoria 1vs1!' : '💀 Derrota 1vs1';
+                        turnBadge.className = iWon
+                            ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-400 text-slate-950'
+                            : 'px-3 py-1 rounded-full text-xs font-black bg-rose-500 text-white';
+                    } else if (isMyTurn) {
+                        turnBadge.textContent = `Turno ${pvpRoom.turnNumber || 1} • Tu turno`;
+                        turnBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-950';
+                    } else {
+                        turnBadge.textContent = `Turno ${pvpRoom.turnNumber || 1} • Esperando a ${oppName}...`;
+                        turnBadge.className = 'px-3 py-1 rounded-full text-xs font-black bg-sky-500/80 text-slate-950';
+                    }
+                }
+                if (botLabel) {
+                    botLabel.textContent = `Sala ${pvpRoom.id} • vs ${oppName} • Premio: +${economy.formatMoney(pvpRoom.reward || 10)}`;
+                }
+
+                const playerStage = document.getElementById('battle-player-stage');
+                const botStage = document.getElementById('battle-bot-stage');
+                if (playerStage && myActive) playerStage.innerHTML = renderFighterStageHTML(myActive, 'player');
+                if (botStage && oppActive) botStage.innerHTML = renderFighterStageHTML(oppActive, 'bot');
+
+                const renderBench = (team, activeIdx) => team.map((f, idx) => `
+                    <span title="${escapeHTML(f.card.name)}" class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border ${!f.alive ? 'bg-slate-950 border-slate-800 text-slate-600 line-through' : idx === activeIdx ? 'bg-amber-400 border-amber-300 text-slate-950' : 'bg-emerald-950 border-emerald-500/40 text-emerald-300'}">
+                        ${f.alive ? f.stats.icon : '✕'}
+                    </span>
+                `).join('');
+
+                const pBench = document.getElementById('battle-player-bench');
+                const bBench = document.getElementById('battle-bot-bench');
+                if (pBench) pBench.innerHTML = renderBench(myTeam, myIdx);
+                if (bBench) bBench.innerHTML = renderBench(oppTeam, oppIdx);
+
+                const atkBtn = document.getElementById('btn-battle-attack');
+                const spcBtn = document.getElementById('btn-battle-special');
+                const defBtn = document.getElementById('btn-battle-defend');
+                if (atkBtn) atkBtn.disabled = !isMyTurn;
+                if (spcBtn) {
+                    spcBtn.disabled = !isMyTurn || !myActive || myActive.energy < 60;
+                    spcBtn.textContent = myActive ? `🔥 ${myActive.stats.specialName} (-60⚡)` : '🔥 Especial (-60⚡)';
+                }
+                if (defBtn) defBtn.disabled = !isMyTurn;
+
+                const switchHost = document.getElementById('battle-switch-controls');
+                if (switchHost) {
+                    const backup = myTeam
+                        .map((f, idx) => ({ f, idx }))
+                        .filter(item => item.idx !== myIdx && item.f.alive);
+                    switchHost.innerHTML = backup.length
+                        ? `<p class="text-[10px] font-bold uppercase text-slate-400">Relevo rápido</p>` +
+                            backup.map(({ f, idx }) => `
+                                <button type="button" data-action="battle-switch" data-switch-index="${idx}" ${isMyTurn ? '' : 'disabled'} class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-left text-[11px] font-bold text-slate-200 truncate transition">
+                                    🔄 ${f.stats.icon} ${escapeHTML(f.card.name)} (${f.hp} HP)
+                                </button>
+                            `).join('')
+                        : `<p class="text-[10px] text-slate-500 text-center">Sin relevos disponibles</p>`;
+                }
+
+                const banner = document.getElementById('battle-result-banner');
+                if (banner) {
+                    if (pvpRoom.status === 'finished') {
+                        const won = pvpRoom.winnerUid === myUid;
+                        banner.className = `battle-victory-pop rounded-2xl p-5 text-center space-y-3 border ${won ? 'bg-emerald-950/60 border-emerald-400/50' : 'bg-rose-950/60 border-rose-500/40'}`;
+                        banner.innerHTML = `
+                            <h4 class="text-xl font-black ${won ? 'text-emerald-300' : 'text-rose-300'}">
+                                ${won ? `🏆 ¡Victoria 1vs1! Ganaste +${economy.formatMoney(pvpRoom.reward || 10)}` : `💀 ${escapeHTML(oppName)} ganó el duelo 1vs1`}
+                            </h4>
+                            <p class="text-xs text-slate-300">
+                                ${won ? 'El premio ya se acreditó a tu saldo.' : 'Podés armar otra sala o cambiar tu equipo.'}
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                <button type="button" data-action="pvp-leave-room" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+                                    Volver al lobby 1vs1
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        banner.className = 'hidden';
+                        banner.innerHTML = '';
+                    }
+                }
+
+                const logHost = document.getElementById('battle-log');
+                if (logHost) {
+                    logHost.innerHTML = (pvpRoom.log || []).map(line => `<li>${escapeHTML(line)}</li>`).join('');
+                }
+
+                const mappedEvents = (Array.isArray(animEvents) && animEvents.length ? animEvents : (pvpRoom.lastEvents || [])).map(ev => {
+                    if (ev.side === 'host' || ev.side === 'guest') {
+                        const isMine = (isHost && ev.side === 'host') || (!isHost && ev.side === 'guest');
+                        return { ...ev, side: isMine ? 'player' : 'bot' };
+                    }
+                    return ev;
+                });
+                playBattleAnimations(mappedEvents);
+                return;
+            }
+
+            const oppTitle = document.getElementById('battle-opponent-title');
+            if (oppTitle) oppTitle.textContent = 'Bot Rival';
             const match = battleUI.activeMatch;
             if (!match) return;
 
@@ -1099,9 +1344,9 @@
         function renderAllViews(store, battleUI, onlineState = null) {
             updateHUD(store);
             renderPackStage(store);
-            if (battleUI) renderBattleArena(store, battleUI);
+            if (battleUI) renderBattleArena(store, battleUI, [], onlineState);
             renderAlbum(store);
-            renderLore(store);
+            renderPasses(store);
             renderTop10(store);
             renderRankingTable(store);
             renderTradesSection(store, onlineState);
@@ -1123,7 +1368,7 @@
             renderBattleSetup,
             renderBattleArena,
             renderAlbum,
-            renderLore,
+            renderPasses,
             renderTop10,
             renderRankingTable,
             renderOnlineStatus,

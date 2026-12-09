@@ -120,9 +120,14 @@
             if (!allRevealed) {
                 return { ok: false, message: 'Revelá todas las cartas antes de guardar el sobre.', toastType: 'warning' };
             }
+            const collectedExpansion = profile.currentPack.expansion;
             profile.currentPack.cards.forEach(item => {
                 profile.collection[item.card.id] = Number(profile.collection[item.card.id] || 0) + 1;
             });
+            const passBonus = economy.computePackCoinBonus(collectedExpansion, profile, nowFn());
+            if (passBonus.bonus > 0) {
+                profile.balance = economy.roundMoney(profile.balance + passBonus.bonus);
+            }
             const num = profile.currentPack.packNumber;
             profile.currentPack = profile.packQueue.length > 0
                 ? economy.createPack(profile.packQueue.shift(), profile, rngFn)
@@ -130,7 +135,10 @@
             persist();
             return {
                 ok: true,
-                message: `Sobre #${num} guardado en tu álbum.`,
+                passBonus: passBonus.bonus,
+                message: passBonus.bonus > 0
+                    ? `Sobre #${num} guardado (+${economy.formatMoney(passBonus.bonus)} por ${passBonus.passDef.name}).`
+                    : `Sobre #${num} guardado en tu álbum.`,
                 toastType: 'success'
             };
         }
@@ -142,13 +150,16 @@
             }
             const pulledCards = [];
             let packsRevealed = 0;
+            let passBonusTotal = 0;
 
             if (profile.currentPack) {
+                const curExp = profile.currentPack.expansion;
                 profile.currentPack.cards.forEach(item => {
                     item.revealed = true;
                     profile.collection[item.card.id] = Number(profile.collection[item.card.id] || 0) + 1;
                     pulledCards.push(item.card);
                 });
+                passBonusTotal = economy.roundMoney(passBonusTotal + economy.computePackCoinBonus(curExp, profile, nowFn()).bonus);
                 profile.currentPack = null;
                 packsRevealed++;
             }
@@ -160,15 +171,23 @@
                     profile.collection[item.card.id] = Number(profile.collection[item.card.id] || 0) + 1;
                     pulledCards.push(item.card);
                 });
+                passBonusTotal = economy.roundMoney(passBonusTotal + economy.computePackCoinBonus(exp, profile, nowFn()).bonus);
                 packsRevealed++;
+            }
+
+            if (passBonusTotal > 0) {
+                profile.balance = economy.roundMoney(profile.balance + passBonusTotal);
             }
 
             persist();
             return {
                 ok: true,
                 packsRevealed,
+                passBonus: passBonusTotal,
                 cards: pulledCards,
-                message: `Se revelaron ${packsRevealed} sobre(s) (${pulledCards.length} cartas) y se guardaron en tu álbum.`,
+                message: passBonusTotal > 0
+                    ? `Se revelaron ${packsRevealed} sobre(s) (${pulledCards.length} cartas) + ${economy.formatMoney(passBonusTotal)} bonus de Pase.`
+                    : `Se revelaron ${packsRevealed} sobre(s) (${pulledCards.length} cartas) y se guardaron en tu álbum.`,
                 toastType: 'success'
             };
         }
@@ -663,6 +682,100 @@
             persist();
         }
 
+        function buyPass(passId) {
+            const def = catalog.PASS_BY_ID && catalog.PASS_BY_ID[passId];
+            if (!def) {
+                return { ok: false, message: 'Pase inválido.', toastType: 'error' };
+            }
+            const now = nowFn();
+            const profile = getProfile();
+            profile.passes = profile.passes || {};
+            if (economy.isPassActive(profile.passes[passId], now)) {
+                return { ok: false, message: `Ya tenés activo el ${def.name}.`, toastType: 'info' };
+            }
+            if (Number(profile.balance || 0) < def.price) {
+                return { ok: false, message: `Saldo insuficiente. Necesitás ${economy.formatMoney(def.price)}.`, toastType: 'error' };
+            }
+
+            const todayKey = storage.getDayKey(now);
+            profile.balance = economy.roundMoney(profile.balance - def.price);
+            profile.passes[passId] = {
+                id: passId,
+                purchasedAt: now,
+                expiresAt: def.durationDays ? now + def.durationDays * 86400000 : null,
+                lastClaimDate: todayKey,
+                season: catalog.PASS_SEASON || '1.0.1'
+            };
+
+            const bonusCard = economy.pickPassRewardCard(def, rngFn);
+            if (bonusCard) {
+                profile.collection[bonusCard.id] = Number(profile.collection[bonusCard.id] || 0) + 1;
+                if (bonusCard.id === 'unique-001') profile.uniqueRedCardFound = true;
+            }
+            persist();
+            return {
+                ok: true,
+                card: bonusCard,
+                message: bonusCard
+                    ? `¡${def.name} activado! Recibiste tu primera carta: ${bonusCard.name}.`
+                    : `¡${def.name} activado!`,
+                toastType: 'success'
+            };
+        }
+
+        function claimPassDailyCard(passId) {
+            const def = catalog.PASS_BY_ID && catalog.PASS_BY_ID[passId];
+            if (!def) return { ok: false, message: 'Pase inválido.', toastType: 'error' };
+            const now = nowFn();
+            if (storage.detectClockRollback(store, now)) {
+                return { ok: false, message: 'Se detectó un cambio hacia atrás en el reloj del sistema.', toastType: 'error' };
+            }
+            const profile = getProfile();
+            const entry = profile.passes && profile.passes[passId];
+            if (!economy.isPassActive(entry, now)) {
+                return { ok: false, message: `El ${def.name} no está activo o venció.`, toastType: 'warning' };
+            }
+            const todayKey = storage.getDayKey(now);
+            if (entry.lastClaimDate === todayKey) {
+                return { ok: false, message: `Ya reclamaste la carta diaria del ${def.name} hoy.`, toastType: 'info' };
+            }
+
+            const card = economy.pickPassRewardCard(def, rngFn);
+            if (!card) return { ok: false, message: 'No se encontró carta para este pase.', toastType: 'error' };
+            entry.lastClaimDate = todayKey;
+            profile.collection[card.id] = Number(profile.collection[card.id] || 0) + 1;
+            if (card.id === 'unique-001') profile.uniqueRedCardFound = true;
+            persist();
+            return {
+                ok: true,
+                card,
+                message: `¡Recompensa de ${def.name}! Conseguiste ${card.name} (${catalog.RARITY_LABELS[card.rarity]}).`,
+                toastType: 'success'
+            };
+        }
+
+        function claimPvpMatchResult(roomId, won, rewardAmount = 10) {
+            if (!roomId || typeof roomId !== 'string') return { ok: false };
+            const profile = getProfile();
+            profile.rewardedPvpIds = Array.isArray(profile.rewardedPvpIds) ? profile.rewardedPvpIds : [];
+            if (profile.rewardedPvpIds.includes(roomId)) {
+                return { ok: false };
+            }
+            profile.rewardedPvpIds.push(roomId);
+            if (profile.rewardedPvpIds.length > 100) {
+                profile.rewardedPvpIds = profile.rewardedPvpIds.slice(-100);
+            }
+            profile.battlesPlayed = Number(profile.battlesPlayed || 0) + 1;
+            let credited = 0;
+            if (won) {
+                profile.battlesWon = Number(profile.battlesWon || 0) + 1;
+                credited = economy.roundMoney(Number(rewardAmount || 10));
+                profile.balance = economy.roundMoney(profile.balance + credited);
+            }
+            persist();
+            return { ok: true, credited };
+        }
+
         return Object.freeze({
             tamperedOnLoad,
             getStoreSnapshot,
@@ -696,7 +809,10 @@
             cancelTradeOffer,
             setTab,
             setAlbumFilters,
-            resetAlbumFilters
+            resetAlbumFilters,
+            buyPass,
+            claimPassDailyCard,
+            claimPvpMatchResult
         });
     }
 
@@ -711,6 +827,7 @@
             const engine = createGameEngine({ catalog, economy, battle, storage });
             let lastBatchSummary = null;
             const battleUI = {
+                mode: 'bot',
                 difficulty: 'rookie',
                 selectedTeam: [],
                 lastUseLoaner: false,
@@ -727,7 +844,9 @@
                 return {
                     status: st,
                     uid: st.uid,
-                    globalTrades: onlineClient.getGlobalTrades()
+                    globalTrades: onlineClient.getGlobalTrades(),
+                    waitingPvpRooms: onlineClient.getWaitingPvpRooms(),
+                    pvpRoom: onlineClient.getActivePvpRoom()
                 };
             }
 
@@ -749,9 +868,30 @@
                         ui.renderAlbum(s);
                         ui.renderTop10(s);
                         ui.renderTradesSection(s, getOnlineState());
-                        ui.renderBattleSetup(s, battleUI);
+                        ui.renderBattleSetup(s, battleUI, getOnlineState());
                         ui.showToast(`¡Intercambio completado! ${trade.claimedByName} aceptó tu oferta y recibiste ${res.cardName}.`, 'success');
                         return true;
+                    },
+                    onPvpLobbyUpdate() {
+                        if (battleUI.mode === 'pvp') {
+                            ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
+                        }
+                    },
+                    onPvpRoomUpdate(room) {
+                        const st = getOnlineState();
+                        if (room && room.status === 'finished' && room.id) {
+                            const won = Boolean(st && st.uid && room.winnerUid === st.uid);
+                            const claimRes = engine.claimPvpMatchResult(room.id, won, room.reward || 10);
+                            if (claimRes.ok) {
+                                ui.updateHUD(engine.getStoreSnapshot());
+                                if (won && claimRes.credited > 0) {
+                                    ui.showToast(`¡Victoria 1vs1! +${economy.formatMoney(claimRes.credited)}`, 'success');
+                                }
+                            }
+                        }
+                        if (battleUI.mode === 'pvp') {
+                            ui.renderBattleArena(engine.getStoreSnapshot(), battleUI, [], st);
+                        }
                     },
                     onStatusChange(st) {
                         ui.renderOnlineStatus(st);
@@ -810,9 +950,9 @@
                     const s = engine.getStoreSnapshot();
                     ui.applyTabUI(s.activeTab);
                     if (s.activeTab === 'revelar') ui.renderPackStage(s, lastBatchSummary);
-                    if (s.activeTab === 'combate') ui.renderBattleArena(s, battleUI);
+                    if (s.activeTab === 'pases') ui.renderPasses(s);
+                    if (s.activeTab === 'combate') ui.renderBattleArena(s, battleUI, [], getOnlineState());
                     if (s.activeTab === 'album') ui.renderAlbum(s);
-                    if (s.activeTab === 'lore') ui.renderLore(s);
                     if (s.activeTab === 'top10') ui.renderTop10(s);
                     if (s.activeTab === 'ranking') ui.renderRankingTable(s);
                     if (s.activeTab === 'intercambios') ui.renderTradesSection(s, getOnlineState());
@@ -902,6 +1042,7 @@
                     ui.renderPackStage(s, null);
                     ui.renderAlbum(s);
                     ui.renderTop10(s);
+                    ui.renderPasses(s);
                     ui.renderTradesSection(s, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'reveal-all-packs') {
@@ -915,8 +1056,29 @@
                     ui.renderPackStage(s, lastBatchSummary);
                     ui.renderAlbum(s);
                     ui.renderTop10(s);
+                    ui.renderPasses(s);
                     ui.renderTradesSection(s, getOnlineState());
                     if (res.ok) ui.applyTabUI('revelar');
+                    ui.showToast(res.message, res.toastType);
+                } else if (action === 'buy-pass') {
+                    const passId = target.getAttribute('data-pass-id');
+                    const res = engine.buyPass(passId);
+                    const s = engine.getStoreSnapshot();
+                    ui.updateHUD(s);
+                    ui.renderAlbum(s);
+                    ui.renderTop10(s);
+                    ui.renderPasses(s);
+                    ui.renderBattleSetup(s, battleUI, getOnlineState());
+                    ui.showToast(res.message, res.toastType);
+                } else if (action === 'claim-pass-card') {
+                    const passId = target.getAttribute('data-pass-id');
+                    const res = engine.claimPassDailyCard(passId);
+                    const s = engine.getStoreSnapshot();
+                    ui.updateHUD(s);
+                    ui.renderAlbum(s);
+                    ui.renderTop10(s);
+                    ui.renderPasses(s);
+                    ui.renderBattleSetup(s, battleUI, getOnlineState());
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'reset-album-filters') {
                     engine.resetAlbumFilters();
@@ -946,14 +1108,14 @@
                 } else if (action === 'battle-auto-team') {
                     if (battle) {
                         battleUI.selectedTeam = battle.autoSelectBestTeam(engine.getProfile().collection);
-                        ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI);
+                        ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
                         if (battleUI.selectedTeam.length < 3) {
                             ui.showToast('Necesitás al menos 3 cartas en tu álbum o usar el Mazo de Préstamo.', 'info');
                         }
                     }
                 } else if (action === 'battle-clear-team') {
                     battleUI.selectedTeam = [];
-                    ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI);
+                    ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
                 } else if (action === 'battle-pick-card') {
                     const cardId = target.getAttribute('data-card-id');
                     if (cardId && battleUI.selectedTeam.length < 3) {
@@ -961,14 +1123,69 @@
                         const used = battleUI.selectedTeam.filter(id => id === cardId).length;
                         if (used < qty) {
                             battleUI.selectedTeam.push(cardId);
-                            ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI);
+                            ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
                         }
                     }
                 } else if (action === 'battle-remove-slot') {
                     const slotIdx = Number(target.getAttribute('data-slot-index'));
                     if (Number.isInteger(slotIdx) && slotIdx >= 0 && slotIdx < battleUI.selectedTeam.length) {
                         battleUI.selectedTeam.splice(slotIdx, 1);
-                        ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI);
+                        ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
+                    }
+                } else if (action === 'battle-mode') {
+                    const nextMode = target.getAttribute('data-battle-mode') === 'pvp' ? 'pvp' : 'bot';
+                    battleUI.mode = nextMode;
+                    ui.renderBattleArena(engine.getStoreSnapshot(), battleUI, [], getOnlineState());
+                } else if (action === 'pvp-create-room' || action === 'pvp-create-loaner') {
+                    if (!onlineClient || !battle) return;
+                    const useLoaner = action === 'pvp-create-loaner';
+                    const profile = engine.getProfile();
+                    const built = battle.buildPvpTeam(battleUI.selectedTeam, useLoaner, profile.collection, 'h');
+                    if (!built.ok) {
+                        ui.showToast(built.message, 'warning');
+                        return;
+                    }
+                    onlineClient.createPvpRoom({
+                        hostName: profile.playerName || 'Santi',
+                        hostTeam: built.team
+                    }).then((res) => {
+                        if (!res.ok) {
+                            ui.showToast(res.reason || 'No se pudo crear la sala 1vs1.', 'error');
+                            return;
+                        }
+                        ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
+                        ui.showToast(`Sala ${res.roomId} creada. Pasale el código a tu amigo.`, 'success');
+                    });
+                } else if (action === 'pvp-join-room' || action === 'pvp-join-open-room' || action === 'pvp-join-open-loaner') {
+                    if (!onlineClient || !battle) return;
+                    const useLoaner = action === 'pvp-join-open-loaner';
+                    const roomId = action === 'pvp-join-room'
+                        ? document.getElementById('pvp-room-code-input')?.value
+                        : target.getAttribute('data-room-id');
+                    const profile = engine.getProfile();
+                    const built = battle.buildPvpTeam(battleUI.selectedTeam, useLoaner, profile.collection, 'g');
+                    if (!built.ok) {
+                        ui.showToast(built.message, 'warning');
+                        return;
+                    }
+                    onlineClient.joinPvpRoom({
+                        roomId,
+                        guestName: profile.playerName || 'Rival',
+                        guestTeam: built.team
+                    }).then((res) => {
+                        if (!res.ok) {
+                            ui.showToast(res.reason || 'No se pudo unir a la sala.', 'error');
+                            return;
+                        }
+                        ui.renderBattleArena(engine.getStoreSnapshot(), battleUI, [], getOnlineState());
+                        ui.showToast(`¡Entraste a la sala ${res.roomId}!`, 'success');
+                    });
+                } else if (action === 'pvp-leave-room') {
+                    if (onlineClient) {
+                        const room = onlineClient.getActivePvpRoom();
+                        onlineClient.leavePvpRoom(room && room.id, engine.getProfile().playerName || 'Jugador').then(() => {
+                            ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
+                        });
                     }
                 } else if (action === 'battle-start' || action === 'battle-start-loaner' || action === 'battle-rematch') {
                     const useLoaner = action === 'battle-start-loaner' || (action === 'battle-rematch' && battleUI.lastUseLoaner);
@@ -981,17 +1198,41 @@
                         ui.showToast(res.message, res.toastType);
                         return;
                     }
+                    battleUI.mode = 'bot';
                     battleUI.lastUseLoaner = useLoaner;
                     battleUI.activeMatch = res.match;
                     battleUI.animating = false;
-                    ui.renderBattleArena(engine.getStoreSnapshot(), battleUI, [{ type: 'enter', side: 'player' }, { type: 'enter', side: 'bot' }]);
+                    ui.renderBattleArena(engine.getStoreSnapshot(), battleUI, [{ type: 'enter', side: 'player' }, { type: 'enter', side: 'bot' }], getOnlineState());
                 } else if (action === 'battle-forfeit') {
-                    clearPendingBattle(false);
-                    ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI);
+                    if (battleUI.mode === 'pvp' && onlineClient && onlineClient.getActivePvpRoom()) {
+                        const room = onlineClient.getActivePvpRoom();
+                        onlineClient.leavePvpRoom(room.id, engine.getProfile().playerName || 'Jugador').then(() => {
+                            ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
+                        });
+                    } else {
+                        clearPendingBattle(false);
+                        ui.renderBattleSetup(engine.getStoreSnapshot(), battleUI, getOnlineState());
+                    }
                 } else if (action === 'battle-move' || action === 'battle-switch') {
-                    if (!battleUI.activeMatch || battleUI.animating) return;
                     const move = action === 'battle-switch' ? 'switch' : target.getAttribute('data-move');
                     const switchIdx = action === 'battle-switch' ? Number(target.getAttribute('data-switch-index')) : -1;
+
+                    if (battleUI.mode === 'pvp' && onlineClient && onlineClient.getActivePvpRoom()) {
+                        const room = onlineClient.getActivePvpRoom();
+                        onlineClient.submitPvpTurn({
+                            roomId: room.id,
+                            action: move,
+                            targetIndex: switchIdx,
+                            battleModule: battle
+                        }).then((res) => {
+                            if (!res.ok) {
+                                ui.showToast(res.reason || 'No se pudo enviar la jugada.', 'warning');
+                            }
+                        });
+                        return;
+                    }
+
+                    if (!battleUI.activeMatch || battleUI.animating) return;
                     const playerRes = engine.executeBattlePlayerTurn(battleUI.activeMatch, move, switchIdx);
                     if (!playerRes.ok) {
                         ui.showToast(playerRes.message, playerRes.toastType);

@@ -221,6 +221,65 @@
                     <circle cx="60" cy="56" r="36" fill="rgba(251,191,36,0.2)"/>
                     <polygon points="60,16 70,42 98,42 75,58 84,86 60,69 36,86 45,58 22,42 50,42" fill="#facc15"/>
                     <circle cx="60" cy="54" r="10" fill="#fef9c3"/>
+                `,
+                xmas_ornament: `
+                    <rect x="53" y="20" width="14" height="10" rx="2" fill="#facc15"/>
+                    <circle cx="60" cy="60" r="28" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+                    <path d="M34 56 Q60 66 86 56" stroke="#fde047" stroke-width="4" fill="none"/>
+                    <circle cx="48" cy="46" r="5" fill="#fecaca" opacity=".6"/>
+                `,
+                xmas_gingerbread: `
+                    <circle cx="60" cy="34" r="14" fill="#b45309"/>
+                    <rect x="44" y="47" width="32" height="36" rx="10" fill="#b45309"/>
+                    <path d="M30 55 L46 55 M74 55 L90 55" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="55" cy="32" r="2" fill="#fff"/><circle cx="65" cy="32" r="2" fill="#fff"/>
+                    <circle cx="60" cy="58" r="3" fill="#ef4444"/><circle cx="60" cy="70" r="3" fill="#10b981"/>
+                `,
+                xmas_fireplace: `
+                    <rect x="26" y="34" width="68" height="58" rx="4" fill="#7f1d1d" stroke="#fca5a5" stroke-width="2"/>
+                    <rect x="38" y="48" width="44" height="44" rx="18" fill="#0f172a"/>
+                    <path d="M46 86 Q50 62 60 54 Q72 64 74 86 Z" fill="#f97316"/>
+                    <path d="M52 86 Q56 70 60 66 Q66 72 68 86 Z" fill="#fde047"/>
+                `,
+                xmas_mittens: `
+                    <rect x="30" y="42" width="24" height="38" rx="12" fill="#dc2626"/>
+                    <rect x="66" y="42" width="24" height="38" rx="12" fill="#059669"/>
+                    <rect x="28" y="74" width="28" height="10" rx="4" fill="#f8fafc"/>
+                    <rect x="64" y="74" width="28" height="10" rx="4" fill="#f8fafc"/>
+                `,
+                xmas_stocking: `
+                    <rect x="44" y="24" width="32" height="12" rx="4" fill="#f8fafc"/>
+                    <path d="M48 36 L72 36 L72 72 Q72 88 52 88 L38 88 Q28 88 28 76 Q28 66 44 66 L48 66 Z" fill="#ef4444"/>
+                    <circle cx="56" cy="52" r="4" fill="#facc15"/>
+                `,
+                xmas_nutcracker: `
+                    <rect x="42" y="18" width="36" height="18" rx="3" fill="#1e293b"/>
+                    <circle cx="60" cy="48" r="14" fill="#fde68a"/>
+                    <rect x="44" y="62" width="32" height="28" rx="4" fill="#dc2626"/>
+                    <path d="M46 72 L74 72" stroke="#facc15" stroke-width="4"/>
+                    <circle cx="55" cy="46" r="2" fill="#0f172a"/><circle cx="65" cy="46" r="2" fill="#0f172a"/>
+                `,
+                xmas_aurora: `
+                    <circle cx="60" cy="55" r="38" fill="#0f172a"/>
+                    <path d="M22 66 Q45 30 66 56 T98 40" stroke="#34d399" stroke-width="8" fill="none" opacity=".8"/>
+                    <path d="M22 76 Q48 44 70 66 T98 54" stroke="#38bdf8" stroke-width="6" fill="none" opacity=".7"/>
+                    <circle cx="40" cy="34" r="2" fill="#fff"/><circle cx="82" cy="30" r="2" fill="#fde047"/>
+                `,
+                xmas_comet: `
+                    <path d="M24 80 Q52 54 78 34" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+                    <path d="M30 82 Q55 58 78 34" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+                    <polygon points="80,22 84,32 94,34 84,38 80,48 76,38 66,34 76,32" fill="#fef08a"/>
+                `,
+                xmas_angel: `
+                    <path d="M24 52 Q36 32 54 50 M96 52 Q84 32 66 50" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+                    <circle cx="60" cy="36" r="10" fill="#fef3c7"/>
+                    <ellipse cx="60" cy="22" rx="11" ry="3" fill="none" stroke="#facc15" stroke-width="2.5"/>
+                    <polygon points="60,46 42,88 78,88" fill="#f8fafc"/>
+                `,
+                xmas_crown: `
+                    <circle cx="60" cy="56" r="34" fill="rgba(56,189,248,0.18)"/>
+                    <polygon points="28,74 34,38 48,54 60,30 72,54 86,38 92,74" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+                    <circle cx="60" cy="60" r="5" fill="#fde047"/>
                 `
             };
             return `<svg viewBox="0 0 120 110" class="w-full h-full">${icons[t] || icons.xmas_tree}</svg>`;
@@ -238,7 +297,17 @@
                 dragon_ice:       { main:'#0891b2', light:'#cffafe', dark:'#164e63', glow:'#67e8f9', accent:'#ffffff', wing:'#0e7490', detail:'ice' },
                 dragon_solar:     { main:'#ca8a04', light:'#fef08a', dark:'#713f12', glow:'#facc15', accent:'#fff7ae', wing:'#a16207', detail:'sun' },
                 dragon_void:      { main:'#7e22ce', light:'#e9d5ff', dark:'#3b0764', glow:'#d946ef', accent:'#67e8f9', wing:'#581c87', detail:'cosmos' },
-                dragon_celestial: { main:'#2563eb', light:'#bfdbfe', dark:'#172554', glow:'#60a5fa', accent:'#fef08a', wing:'#1d4ed8', detail:'stars' }
+                dragon_celestial: { main:'#2563eb', light:'#bfdbfe', dark:'#172554', glow:'#60a5fa', accent:'#fef08a', wing:'#1d4ed8', detail:'stars' },
+                dragon_magma:     { main:'#dc2626', light:'#fca5a5', dark:'#450a0a', glow:'#f97316', accent:'#fde047', wing:'#991b1b', detail:'flame' },
+                dragon_storm:     { main:'#0369a1', light:'#bae6fd', dark:'#082f49', glow:'#38bdf8', accent:'#fde047', wing:'#075985', detail:'bolt' },
+                dragon_crystal:   { main:'#06b6d4', light:'#cffafe', dark:'#083344', glow:'#22d3ee', accent:'#ffffff', wing:'#0e7490', detail:'ice' },
+                dragon_emerald:   { main:'#059669', light:'#6ee7b7', dark:'#022c22', glow:'#34d399', accent:'#fef08a', wing:'#047857', detail:'leaf' },
+                dragon_obsidian:  { main:'#334155', light:'#cbd5e1', dark:'#020617', glow:'#94a3b8', accent:'#f43f5e', wing:'#1e293b', detail:'rock' },
+                dragon_crimson:   { main:'#be123c', light:'#fda4af', dark:'#4c0519', glow:'#fb7185', accent:'#fde047', wing:'#9f1239', detail:'flame' },
+                dragon_frost:     { main:'#0284c7', light:'#e0f2fe', dark:'#0c4a6e', glow:'#7dd3fc', accent:'#ffffff', wing:'#0369a1', detail:'ice' },
+                dragon_astral:    { main:'#6366f1', light:'#c7d2fe', dark:'#1e1b4b', glow:'#818cf8', accent:'#f0abfc', wing:'#4338ca', detail:'cosmos' },
+                dragon_amber:     { main:'#d97706', light:'#fde68a', dark:'#451a03', glow:'#fbbf24', accent:'#fffbeb', wing:'#b45309', detail:'sun' },
+                dragon_nova:      { main:'#9333ea', light:'#f3e8ff', dark:'#3b0764', glow:'#c084fc', accent:'#fde047', wing:'#6b21a8', detail:'stars' }
             };
             const d = dragons[t] || dragons.dragon_forest;
             let aura = '';
@@ -299,7 +368,8 @@
                 'Agua':['#0284c7','#7dd3fc','#0c4a6e','#a5f3fc'], 'Tierra':['#a16207','#fcd34d','#422006','#d6d3d1'],
                 'Viento':['#0d9488','#99f6e4','#134e4a','#e0f2fe'], 'Sombra':['#6d28d9','#c4b5fd','#2e1065','#f0abfc'],
                 'Eléctrico':['#4f46e5','#a5b4fc','#1e1b4b','#fde047'], 'Hielo':['#0891b2','#cffafe','#164e63','#ffffff'],
-                'Luz':['#ca8a04','#fef08a','#713f12','#fff7ae']
+                'Luz':['#ca8a04','#fef08a','#713f12','#fff7ae'], 'Acero':['#475569','#cbd5e1','#0f172a','#38bdf8'],
+                'Astral':['#6366f1','#c7d2fe','#1e1b4b','#f0abfc'], 'Solar':['#d97706','#fde68a','#78350f','#fb923c']
             };
             const c = palettes[card.element] || palettes['Bosque'];
             const seed = Number((card.id.match(/(\d+)/) || [0, 1])[1]);
@@ -341,7 +411,9 @@
             steel_guard:['#64748b','#cbd5e1','#1e293b','#38bdf8'], solar_fighter:['#ca8a04','#fde68a','#713f12','#fb923c'],
             void_fighter:['#6d28d9','#d8b4fe','#2e1065','#f0abfc'], quantum_fighter:['#2563eb','#93c5fd','#172554','#22d3ee'],
             astral_fighter:['#9333ea','#e9d5ff','#3b0764','#f0abfc'], golden_aura_kairo:['#d97706','#fef3c7','#78350f','#fde047'],
-            silver_instinct_kairo:['#64748b','#f1f5f9','#1e293b','#67e8f9'], multiverse_zenon:['#7e22ce','#e9d5ff','#2e1065','#38bdf8']
+            silver_instinct_kairo:['#64748b','#f1f5f9','#1e293b','#67e8f9'], multiverse_zenon:['#7e22ce','#e9d5ff','#2e1065','#38bdf8'],
+            flame_monk:['#dc2626','#fca5a5','#450a0a','#fb923c'], frost_blade:['#0284c7','#bae6fd','#082f49','#e0f2fe'],
+            thunder_fist:['#4f46e5','#c7d2fe','#1e1b4b','#fde047'], shadow_ninja:['#334155','#cbd5e1','#020617','#f43f5e']
         };
         const f = fighterPalettes[t] || fighterPalettes.aura_striker;
         const n = Number((card.id.match(/(\d+)/) || [0, 1])[1]);

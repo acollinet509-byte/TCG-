@@ -3,34 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Santi TCG — Edición Navidad</title>
+    <title>VELKARION — Edición Navidad</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
+    <style>
+        @keyframes velkarionStudioIn {
+            0% { opacity: 0; transform: translateY(12px); letter-spacing: 0.55em; }
+            100% { opacity: 1; transform: translateY(0); letter-spacing: 0.34em; }
+        }
+        @keyframes velkarionTitleReveal {
+            0% { opacity: 0; transform: scale(0.92) translateY(14px); filter: blur(6px); }
+            65% { opacity: 1; transform: scale(1.02) translateY(0); filter: blur(0); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        @keyframes velkarionShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes velkarionLineGrow {
+            0% { opacity: 0; transform: scaleX(0); }
+            100% { opacity: 1; transform: scaleX(1); }
+        }
+        @keyframes velkarionSubIn {
+            0% { opacity: 0; transform: translateY(8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes velkarionProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        @keyframes velkarionRingPulse {
+            0%, 100% { transform: scale(0.96); opacity: 0.35; }
+            50% { transform: scale(1.05); opacity: 0.65; }
+        }
+        .vk-studio-in { animation: velkarionStudioIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .vk-title-in {
+            opacity: 0;
+            background-size: 200% 200%;
+            animation:
+                velkarionTitleReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards,
+                velkarionShimmer 4s ease infinite 0.5s;
+        }
+        .vk-line-in {
+            opacity: 0;
+            transform-origin: center;
+            animation: velkarionLineGrow 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.65s forwards;
+        }
+        .vk-sub-in {
+            opacity: 0;
+            animation: velkarionSubIn 0.7s ease-out 0.95s forwards;
+        }
+        .vk-progress-bar { animation: velkarionProgress 2.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+        .vk-ring-pulse { animation: velkarionRingPulse 3.2s ease-in-out infinite; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#050c16] text-slate-100 selection:bg-amber-400 selection:text-slate-950">
     <!-- Capa de nieve festiva -->
     <div id="snow-layer" aria-hidden="true"></div>
 
-    <!-- Pantalla de introducción -->
-    <div id="intro-splash" class="fixed inset-0 z-[100] bg-[#040811] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.16)_0%,rgba(16,185,129,0.12)_42%,transparent_72%)]"></div>
-        <div class="relative z-10 intro-title-anim max-w-3xl">
-            <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.35em] text-amber-300/90 mb-2">
-                EDICIÓN ESPECIAL DE NAVIDAD • PRESENTA
-            </p>
-            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-wider bg-gradient-to-r from-red-300 via-amber-300 to-emerald-300 bg-clip-text text-transparent">
-                SANTI 22 PRODUCTION
+    <!-- Pantalla de introducción cinematográfica -->
+    <div id="intro-splash" class="fixed inset-0 z-[100] bg-[#03060e] flex flex-col items-center justify-center px-6 text-center transition-all duration-500 overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.14)_0%,rgba(239,68,68,0.10)_35%,rgba(2,6,23,0.96)_76%)]"></div>
+        <div class="pointer-events-none absolute w-[380px] h-[380px] sm:w-[520px] sm:h-[520px] rounded-full border border-amber-400/20 vk-ring-pulse"></div>
+        <div class="pointer-events-none absolute w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] rounded-full border border-red-400/15 vk-ring-pulse" style="animation-delay: -1.4s;"></div>
+
+        <div class="relative z-10 max-w-3xl w-full flex flex-col items-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/80 border border-amber-400/30 shadow-lg mb-4 vk-studio-in">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                <p class="text-[10px] sm:text-xs font-extrabold text-amber-200/95">
+                    TWENTY-TWO PROductions • PRESENTA
+                </p>
+            </div>
+
+            <h1 class="vk-title-in text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.18em] bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300 bg-clip-text text-transparent drop-shadow-[0_6px_28px_rgba(251,191,36,0.28)]">
+                VELKARION
             </h1>
-            <div class="mt-5 h-[2px] w-48 sm:w-72 mx-auto bg-gradient-to-r from-transparent via-amber-300 to-transparent intro-line-anim"></div>
-            <p class="mt-4 text-xs sm:text-sm font-semibold text-slate-300/90">
+
+            <div class="vk-line-in mt-5 h-[2px] w-56 sm:w-80 mx-auto bg-gradient-to-r from-transparent via-amber-300 to-transparent"></div>
+
+            <p class="vk-sub-in mt-4 text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-slate-300/90">
+                Juego de Cartas Coleccionables • Edición Navidad
+            </p>
+            <p class="vk-sub-in mt-1.5 text-[11px] sm:text-xs font-medium text-slate-400">
                 Navidad • Pocket Beasts • Dragon Kingdom • Aura Fighters
             </p>
+
+            <div class="vk-sub-in mt-7 w-48 sm:w-64 h-1 rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/60">
+                <div class="vk-progress-bar h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-emerald-400"></div>
+            </div>
         </div>
-        <button type="button" data-action="dismiss-intro" class="relative z-10 mt-10 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">
-            Saltar intro
+
+        <button type="button" data-action="dismiss-intro" class="relative z-10 mt-8 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 backdrop-blur-sm transition">
+            Saltar intro →
         </button>
     </div>
 
@@ -56,7 +124,7 @@
                     </div>
                     <div>
                         <h2 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
-                            Santi TCG <span class="text-xs font-extrabold text-red-300">• Navidad</span>
+                            VELKARION <span class="text-xs font-extrabold text-red-300">• Navidad</span>
                         </h2>
                         <p class="text-[11px] font-medium text-slate-400">
                             Navidad • Pocket Beasts • Dragon Kingdom • Aura Fighters

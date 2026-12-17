@@ -58,11 +58,12 @@
             const splash = document.getElementById('intro-splash');
             if (!splash) return;
             splash.style.opacity = '0';
-            setTimeout(() => splash.classList.add('hidden'), 400);
+            splash.style.transform = 'scale(1.03)';
+            setTimeout(() => splash.classList.add('hidden'), 450);
         }
 
         function initIntroSplash() {
-            setTimeout(dismissIntroSplash, 1900);
+            setTimeout(dismissIntroSplash, 2700);
         }
 
         function showToast(msg, type = 'info') {

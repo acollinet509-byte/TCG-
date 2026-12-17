@@ -704,6 +704,7 @@
                 purchasedAt: now,
                 expiresAt: def.durationDays ? now + def.durationDays * 86400000 : null,
                 lastClaimDate: todayKey,
+                lastDailyCoinsClaimDate: null,
                 season: catalog.PASS_SEASON || '1.0.1'
             };
 
@@ -750,6 +751,41 @@
                 ok: true,
                 card,
                 message: `¡Recompensa de ${def.name}! Conseguiste ${card.name} (${catalog.RARITY_LABELS[card.rarity]}).`,
+                toastType: 'success'
+            };
+        }
+
+        function claimPassDailyCoins(passId) {
+            const def = catalog.PASS_BY_ID && catalog.PASS_BY_ID[passId];
+            if (!def) return { ok: false, message: 'Pase inválido.', toastType: 'error' };
+            const now = nowFn();
+            if (storage.detectClockRollback(store, now)) {
+                return { ok: false, message: 'Se detectó un retroceso en el reloj del dispositivo.', toastType: 'error' };
+            }
+            const profile = getProfile();
+            const entry = profile.passes && profile.passes[passId];
+            if (!economy.isPassActive(entry, now)) {
+                return { ok: false, message: `Necesitás tener activo el ${def.name}.`, toastType: 'warning' };
+            }
+            const dailyStatus = storage.checkDailyClaimStatus(store, now);
+            if (entry.lastDailyCoinsClaimDate === dailyStatus.today) {
+                return { ok: false, message: `Ya reclamaste la recompensa diaria de monedas de ${def.name} hoy.`, toastType: 'info' };
+            }
+            const streakDay = dailyStatus.claimedToday
+                ? Math.max(1, Number(profile.dailyStreak || 1))
+                : dailyStatus.nextDay;
+            const amount = economy.computePassDailyCoinReward(passId, streakDay);
+            if (amount <= 0) {
+                return { ok: false, message: 'No hay monedas para reclamar.', toastType: 'error' };
+            }
+            entry.lastDailyCoinsClaimDate = dailyStatus.today;
+            profile.balance = economy.roundMoney(profile.balance + amount);
+            persist();
+            return {
+                ok: true,
+                amount,
+                streakDay,
+                message: `¡Recompensa diaria ${def.name} (Día ${streakDay}/7): +${economy.formatMoney(amount)}!`,
                 toastType: 'success'
             };
         }
@@ -812,6 +848,7 @@
             resetAlbumFilters,
             buyPass,
             claimPassDailyCard,
+            claimPassDailyCoins,
             claimPvpMatchResult
         });
     }
@@ -1002,6 +1039,13 @@
                     ui.updateHUD(s);
                     ui.renderAlbum(s);
                     ui.renderTop10(s);
+                    ui.renderDailyRewardModal(s);
+                    ui.showToast(res.message, res.toastType);
+                } else if (action === 'claim-pass-daily-coins') {
+                    const passId = target.getAttribute('data-pass-id');
+                    const res = engine.claimPassDailyCoins(passId);
+                    const s = engine.getStoreSnapshot();
+                    ui.updateHUD(s);
                     ui.renderDailyRewardModal(s);
                     ui.showToast(res.message, res.toastType);
                 } else if (action === 'buy-pack') {

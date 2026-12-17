@@ -190,18 +190,28 @@
 
         function updateDailyBadge(store) {
             const status = storage.checkDailyClaimStatus(store);
+            const profile = storage.getActiveProfile(store);
             const streakBadge = document.getElementById('daily-streak-badge');
             const sub = document.getElementById('daily-reward-sub');
             const dot = document.getElementById('daily-reward-dot');
             if (!streakBadge || !sub || !dot) return;
 
+            const nowMs = Date.now();
+            const hasPassDailyPending = (catalog.PASS_DEFINITIONS || []).some(def => {
+                const entry = profile.passes && profile.passes[def.id];
+                return economy.isPassActive(entry, nowMs) && entry.lastDailyCoinsClaimDate !== status.today;
+            });
+
             streakBadge.textContent = `Racha: ${status.streak}/7`;
             if (status.reason === 'clock_rollback') {
                 sub.textContent = 'Reloj atrasado • Restaurá fecha real';
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
-            } else if (status.claimedToday) {
+            } else if (status.claimedToday && !hasPassDailyPending) {
                 sub.textContent = 'Reclamado hoy • Volvé mañana';
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            } else if (status.claimedToday && hasPassDailyPending) {
+                sub.textContent = '¡Tenés monedas de Pase disponibles hoy!';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
             } else {
                 sub.textContent = '¡Disponible hoy! Día 7 = Carta Holo';
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
@@ -308,10 +318,63 @@
                 modalStatus.textContent = 'Se detectó un retroceso en el reloj del dispositivo. Restaurá la fecha real para reclamar.';
             } else if (status.claimedToday) {
                 btn.textContent = 'Ya reclamado hoy';
-                modalStatus.textContent = 'Ya reclamaste tu recompensa diaria.';
+                modalStatus.textContent = 'Ya reclamaste tu recompensa diaria normal.';
             } else {
                 btn.textContent = `Reclamar Día ${status.nextDay}`;
                 modalStatus.textContent = `Premio de hoy: $${catalog.DAILY_REWARDS[status.nextDay - 1]}${status.nextDay === 7 ? ' + Carta Holo' : ''}`;
+            }
+
+            const passListHost = document.getElementById('daily-pass-rewards-list');
+            if (passListHost) {
+                const profile = storage.getActiveProfile(store);
+                const nowMs = Date.now();
+                const streakDay = status.claimedToday
+                    ? Math.max(1, Number(profile.dailyStreak || 1))
+                    : status.nextDay;
+                const descByPass = {
+                    caballero: 'Doble de monedas que la normal',
+                    dragon: '+5% más que Pase Caballero',
+                    mitico: '+10% más que Pase Dragón',
+                    legendario: streakDay === 7
+                        ? 'Premio especial Racha 7/7'
+                        : '+30% más que todas las diarias'
+                };
+                const borderByPass = {
+                    caballero: 'border-sky-400/35 bg-sky-950/35',
+                    dragon: 'border-emerald-400/35 bg-emerald-950/35',
+                    mitico: 'border-purple-400/35 bg-purple-950/35',
+                    legendario: 'border-amber-400/50 bg-amber-950/35'
+                };
+
+                passListHost.innerHTML = (catalog.PASS_DEFINITIONS || []).map(def => {
+                    const entry = profile.passes && profile.passes[def.id];
+                    const active = economy.isPassActive(entry, nowMs);
+                    const amount = economy.computePassDailyCoinReward(def.id, streakDay);
+                    const claimed = active && entry.lastDailyCoinsClaimDate === status.today;
+                    const canClaimPass = active && !claimed && status.reason !== 'clock_rollback';
+
+                    let btnLabel = `Requiere ${def.name}`;
+                    if (active) {
+                        btnLabel = claimed ? 'Reclamado hoy ✓' : `Reclamar +${economy.formatMoney(amount)}`;
+                    }
+
+                    return `
+                        <div class="rounded-xl border p-3 flex flex-col justify-between gap-2.5 ${active ? (borderByPass[def.id] || 'border-slate-700 bg-slate-950') : 'border-slate-800 bg-slate-950/70 opacity-75'}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-black text-white truncate">${escapeHTML(def.name)}</p>
+                                    <p class="text-[11px] text-slate-400">${escapeHTML(descByPass[def.id] || '')}</p>
+                                </div>
+                                <span class="text-xs font-black text-emerald-300 shrink-0">
+                                    ${economy.formatMoney(amount)}
+                                </span>
+                            </div>
+                            <button type="button" data-action="claim-pass-daily-coins" data-pass-id="${escapeHTML(def.id)}" ${canClaimPass ? '' : 'disabled'} class="w-full py-1.5 rounded-lg text-[11px] font-black transition ${canClaimPass ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950' : 'bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                                ${escapeHTML(btnLabel)}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
             }
 
             document.getElementById('daily-reward-modal').classList.remove('hidden');

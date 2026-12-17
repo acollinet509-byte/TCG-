@@ -234,6 +234,7 @@
                 purchasedAt,
                 expiresAt,
                 lastClaimDate: isValidDayKey(entry.lastClaimDate) ? entry.lastClaimDate : null,
+                lastDailyCoinsClaimDate: isValidDayKey(entry.lastDailyCoinsClaimDate) ? entry.lastDailyCoinsClaimDate : null,
                 season: currentSeason
             };
         }

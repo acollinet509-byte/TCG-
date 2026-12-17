@@ -254,6 +254,21 @@
         return { bonus: roundMoney(packPrice * rate), rate, passDef };
     }
 
+    function computePassDailyCoinReward(passId, streakDay) {
+        const rewards = catalog.DAILY_REWARDS || [10, 15, 20, 25, 30, 40, 50];
+        const idx = Math.max(0, Math.min(rewards.length - 1, (Number(streakDay) || 1) - 1));
+        const normal = Number(rewards[idx] || 10);
+        const caballero = roundMoney(normal * 2);
+        const dragon = roundMoney(caballero * 1.05);
+        const mitico = roundMoney(dragon * 1.10);
+        const legendario = (idx + 1) === 7
+            ? 2222
+            : roundMoney((normal + caballero + dragon + mitico) * 1.30);
+
+        const map = { caballero, dragon, mitico, legendario };
+        return Object.prototype.hasOwnProperty.call(map, passId) ? map[passId] : 0;
+    }
+
     function pickPassRewardCard(passDef, rng = Math.random) {
         if (!passDef || !Array.isArray(passDef.rarities) || passDef.rarities.length === 0) return null;
         const weightsByLength = {
@@ -296,6 +311,7 @@
         isPassActive,
         getBestActivePassBonus,
         computePackCoinBonus,
+        computePassDailyCoinReward,
         pickPassRewardCard
     });
 

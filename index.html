@@ -911,15 +911,15 @@
 
     <!-- Modal de Recompensa Diaria -->
     <div id="daily-reward-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-amber-400/40 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-5">
+        <div class="bg-slate-900 border border-amber-400/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-5">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
-                        Bonificación Diaria • Navidad
+                        Bonificación Diaria • VELKARION
                     </span>
                     <h4 class="text-xl font-black text-white mt-0.5">Racha de 7 Días</h4>
                     <p class="text-xs text-slate-400 mt-1">
-                        Reclamá tu saldo todos los días. En el Día 7 recibís $50 + 1 carta holográfica garantizada.
+                        Reclamá tu recompensa normal todos los días (Día 7 = $50 + 1 carta holográfica) más las recompensas extra de tus Pases activos.
                     </p>
                 </div>
                 <button type="button" data-action="close-daily-modal" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
@@ -936,6 +936,16 @@
                 <button type="button" id="btn-claim-daily" data-action="claim-daily" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black text-xs sm:text-sm transition shrink-0">
                     Reclamar premio
                 </button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h5 class="text-xs font-black uppercase tracking-wider text-amber-300">
+                        🎟️ Recompensas Diarias por Pase
+                    </h5>
+                    <span class="text-[11px] text-slate-400 font-semibold">Según tu racha de hoy</span>
+                </div>
+                <div id="daily-pass-rewards-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
         </div>
     </div>

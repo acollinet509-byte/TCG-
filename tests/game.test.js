@@ -333,11 +333,11 @@ test('DOM boot and click delegation execute cleanly without errors', () => {
     assert.equal(elementsById.get('nav-album-count').textContent, `0/${catalog.CARDS_CATALOG.length}`);
     assert.ok(elementsById.get('dragon-showcase-grid').innerHTML.includes('Draco Selva Real'));
 
-    // Simular compra de 1 sobre de Navidad via delegación click con data-go-reveal="true"
-    const buyBtn = makeEl('', { 'data-action': 'buy-pack', 'data-expansion': 'christmas', 'data-count': '1', 'data-go-reveal': 'true' });
+    // Simular compra de 1 sobre de Pocket Beasts ($5) via delegación click con data-go-reveal="true"
+    const buyBtn = makeEl('', { 'data-action': 'buy-pack', 'data-expansion': 'pocket_beasts', 'data-count': '1', 'data-go-reveal': 'true' });
     buyBtn.closest = () => buyBtn;
     docListeners.click({ target: buyBtn });
-    assert.equal(elementsById.get('hud-balance').textContent, '$19.00');
+    assert.equal(elementsById.get('hud-balance').textContent, '$20.00');
     assert.equal(elementsById.get('stats-packs-opened').textContent, '1');
     assert.equal(elementsById.get('nav-reveal-count').textContent, '1');
 
@@ -515,9 +515,12 @@ test('Batch reveal (revealAllPacks) opens all queued packs once, updates collect
 
     assert.equal(engine.revealAllPacks().ok, false);
 
+    // La expansión limitada de Navidad ya no se puede comprar en tienda
+    assert.equal(engine.buyPacks('christmas', 1).ok, false);
+
     assert.equal(engine.buyPacks('pocket_beasts', 1).ok, true);
-    assert.equal(engine.buyPacks('christmas', 3).ok, true);
-    assert.equal(engine.getProfile().balance, 2);
+    assert.equal(engine.buyPacks('aura_fighters', 3).ok, true);
+    assert.equal(engine.getProfile().balance, 3.5);
     assert.ok(engine.getProfile().currentPack);
     assert.equal(engine.getProfile().packQueue.length, 3);
 

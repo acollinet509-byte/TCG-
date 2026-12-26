@@ -682,6 +682,20 @@
             persist();
         }
 
+        function setLanguage(lang) {
+            store.settings = store.settings || storage.createDefaultSettings();
+            store.settings.language = storage.VALID_LANGUAGES.has(lang) ? lang : 'es';
+            persist();
+            return store.settings.language;
+        }
+
+        function setColorblindMode(mode) {
+            store.settings = store.settings || storage.createDefaultSettings();
+            store.settings.colorblindMode = storage.VALID_COLORBLIND_MODES.has(mode) ? mode : 'normal';
+            persist();
+            return store.settings.colorblindMode;
+        }
+
         function buyPass(passId) {
             const def = catalog.PASS_BY_ID && catalog.PASS_BY_ID[passId];
             if (!def) {
@@ -846,6 +860,8 @@
             setTab,
             setAlbumFilters,
             resetAlbumFilters,
+            setLanguage,
+            setColorblindMode,
             buyPass,
             claimPassDailyCard,
             claimPassDailyCoins,
@@ -1033,6 +1049,22 @@
                     ui.renderDailyRewardModal(engine.getStoreSnapshot());
                 } else if (action === 'close-daily-modal') {
                     ui.closeDailyRewardModal();
+                } else if (action === 'open-settings-modal') {
+                    ui.renderSettingsModal(engine.getStoreSnapshot());
+                } else if (action === 'close-settings-modal') {
+                    ui.closeSettingsModal();
+                } else if (action === 'set-language') {
+                    const lang = target.getAttribute('data-lang');
+                    engine.setLanguage(lang);
+                    const s = engine.getStoreSnapshot();
+                    ui.renderAllViews(s, battleUI, getOnlineState());
+                    ui.renderSettingsModal(s);
+                } else if (action === 'set-colorblind') {
+                    const mode = target.getAttribute('data-cb-mode');
+                    engine.setColorblindMode(mode);
+                    const s = engine.getStoreSnapshot();
+                    ui.applyAccessibilitySettings(s);
+                    ui.renderSettingsModal(s);
                 } else if (action === 'claim-daily') {
                     const res = engine.claimDailyReward();
                     const s = engine.getStoreSnapshot();

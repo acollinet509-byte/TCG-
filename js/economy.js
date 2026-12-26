@@ -39,6 +39,9 @@
         if (!isValidExpansion(expansion)) {
             return { ok: false, reason: 'Expansión de sobre inválida.' };
         }
+        if (catalog.RETIRED_EXPANSIONS && catalog.RETIRED_EXPANSIONS.has(expansion)) {
+            return { ok: false, reason: 'Esta expansión limitada ya no se vende en la tienda.' };
+        }
         if (typeof count !== 'number' || !Number.isInteger(count) || count <= 0 || count > catalog.MAX_PACKS_PER_PURCHASE) {
             return { ok: false, reason: `La cantidad de sobres debe ser un entero entre 1 y ${catalog.MAX_PACKS_PER_PURCHASE}.` };
         }

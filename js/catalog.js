@@ -14,11 +14,13 @@
     });
 
     const EXPANSION_LABELS = Object.freeze({
-        christmas: '🎄 Especial Navidad',
+        christmas: '✨ Edición Limitada',
         pocket_beasts: 'Pocket Beasts',
         dragon_kingdom: '🐉 Dragon Kingdom',
         aura_fighters: 'Aura Fighters'
     });
+
+    const RETIRED_EXPANSIONS = Object.freeze(new Set(['christmas']));
 
     const RARITY_LABELS = Object.freeze({
         common: 'Común',
@@ -294,6 +296,7 @@
         DAILY_REWARDS,
         PACK_PRICES,
         EXPANSION_LABELS,
+        RETIRED_EXPANSIONS,
         RARITY_LABELS,
         RARITY_PACK_FREQUENCY,
         ULTRA_RARE_300_IDS,

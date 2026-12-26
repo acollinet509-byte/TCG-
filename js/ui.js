@@ -38,19 +38,111 @@
 
         function initSnowLayer() {
             try {
-                const layer = document.getElementById('snow-layer');
-                if (!layer) return;
-                const flakes = [];
-                for (let i = 0; i < 24; i++) {
-                    const left = (i * 4.2) % 100;
-                    const delay = (i * 0.65) % 8;
-                    const duration = 9 + (i % 6) * 2.2;
-                    const size = 11 + (i % 4) * 3;
-                    flakes.push(`<span class="snowflake" style="left:${left}%;animation-delay:-${delay}s;animation-duration:${duration}s;font-size:${size}px;">❄</span>`);
+                const canvas = document.getElementById('fireworks-layer');
+                if (!canvas || typeof canvas.getContext !== 'function' || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+                    return;
                 }
-                layer.innerHTML = flakes.join('');
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                let width = canvas.width = window.innerWidth || 1280;
+                let height = canvas.height = window.innerHeight || 720;
+
+                const onResize = () => {
+                    width = canvas.width = window.innerWidth || 1280;
+                    height = canvas.height = window.innerHeight || 720;
+                };
+                window.addEventListener('resize', onResize);
+
+                const palette = ['#fbbf24', '#fde047', '#34d399', '#38bdf8', '#fb7185', '#c084fc'];
+                const rockets = [];
+                const sparks = [];
+                let lastLaunch = 0;
+
+                function launchRocket() {
+                    rockets.push({
+                        x: width * (0.12 + Math.random() * 0.76),
+                        y: height + 10,
+                        vx: (Math.random() - 0.5) * 1.4,
+                        vy: -(5.2 + Math.random() * 2.8),
+                        targetY: height * (0.14 + Math.random() * 0.34),
+                        color: palette[Math.floor(Math.random() * palette.length)]
+                    });
+                }
+
+                function explode(x, y, color) {
+                    const count = 26 + Math.floor(Math.random() * 14);
+                    for (let i = 0; i < count; i++) {
+                        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+                        const speed = 1.4 + Math.random() * 3.1;
+                        sparks.push({
+                            x,
+                            y,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            alpha: 1,
+                            decay: 0.014 + Math.random() * 0.014,
+                            radius: 1.4 + Math.random() * 1.6,
+                            color
+                        });
+                    }
+                }
+
+                function frame(ts) {
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.globalCompositeOperation = 'lighter';
+
+                    if (ts - lastLaunch > 780 + Math.random() * 550) {
+                        launchRocket();
+                        lastLaunch = ts;
+                    }
+
+                    for (let i = rockets.length - 1; i >= 0; i--) {
+                        const r = rockets[i];
+                        r.x += r.vx;
+                        r.y += r.vy;
+                        r.vy += 0.045;
+
+                        ctx.beginPath();
+                        ctx.arc(r.x, r.y, 2.1, 0, Math.PI * 2);
+                        ctx.fillStyle = r.color;
+                        ctx.fill();
+
+                        if (r.y <= r.targetY || r.vy >= -0.6) {
+                            explode(r.x, r.y, r.color);
+                            rockets.splice(i, 1);
+                        }
+                    }
+
+                    for (let i = sparks.length - 1; i >= 0; i--) {
+                        const s = sparks[i];
+                        s.x += s.vx;
+                        s.y += s.vy;
+                        s.vx *= 0.985;
+                        s.vy = s.vy * 0.985 + 0.038;
+                        s.alpha -= s.decay;
+
+                        if (s.alpha <= 0) {
+                            sparks.splice(i, 1);
+                            continue;
+                        }
+
+                        ctx.globalAlpha = Math.max(0, s.alpha);
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                        ctx.fillStyle = s.color;
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                    window.requestAnimationFrame(frame);
+                }
+
+                launchRocket();
+                window.requestAnimationFrame(frame);
             } catch (err) {
-                console.error('Error iniciando nieve:', err);
+                console.error('Error iniciando fuegos artificiales:', err);
             }
         }
 
@@ -1405,7 +1497,156 @@
             });
         }
 
+        const TRANSLATIONS = {
+            es: {
+                hud_balance: 'Saldo',
+                hud_networth: 'Patrimonio',
+                daily_reward: 'Recompensa diaria',
+                btn_settings: 'Config',
+                approx_odds: 'Frecuencia aproximada',
+                tab_packs: 'Sobres',
+                tab_reveal: 'Revelar',
+                tab_passes: 'Pases',
+                tab_battle: 'Combate',
+                tab_album: 'Álbum',
+                tab_ranking: 'Ranking',
+                tab_trades: 'Intercambios',
+                settings_title: 'Configuración',
+                settings_sub: 'Elegí el idioma del juego y el modo visual para daltonismo.',
+                settings_lang_label: '🌐 Idioma',
+                settings_cb_label: '👁️ Modo Daltónico',
+                cb_normal: 'Normal (Desactivado)',
+                cb_deut: 'Deuteranopía / Protanopía',
+                cb_trit: 'Tritanopía (Azul / Amarillo)',
+                cb_hc: 'Alto Contraste',
+                btn_close: 'Cerrar',
+                btn_done: 'Listo',
+                shop_badge: '🎆 Edición Especial de Fin de Año • Economía justa (reventa 60%, cartas top muy raras)',
+                shop_title: 'Elegí tu Expansión y Abrí Sobres',
+                shop_sub: 'Abrí sobres de Pocket Beasts, Dragon Kingdom o Aura Fighters uno por uno con cartas de ilustración única y vendé las que quieras desde tu álbum.',
+                passes_title: 'Pases Especiales',
+                passes_sub: 'Activá un Pase para sumar más monedas cada vez que abrís sobres y reclamar 1 carta diaria de su rango.',
+                battle_title: 'Arena de Combate',
+                battle_sub: 'Elegí 3 cartas de tu colección (o mazo de préstamo) para pelear contra el Bot o en 1vs1 Online contra un amigo.',
+                album_title: 'Álbum de Colección',
+                top10_title: 'Las 10 Cartas Secretas del Top 10',
+                ranking_title: 'Cuenta y Ranking',
+                trades_title: 'Mesa de Intercambios'
+            },
+            en: {
+                hud_balance: 'Balance',
+                hud_networth: 'Net Worth',
+                daily_reward: 'Daily Reward',
+                btn_settings: 'Settings',
+                approx_odds: 'Approx. Odds',
+                tab_packs: 'Packs',
+                tab_reveal: 'Reveal',
+                tab_passes: 'Passes',
+                tab_battle: 'Battle',
+                tab_album: 'Album',
+                tab_ranking: 'Ranking',
+                tab_trades: 'Trades',
+                settings_title: 'Settings',
+                settings_sub: 'Choose the game language and colorblind accessibility mode.',
+                settings_lang_label: '🌐 Language',
+                settings_cb_label: '👁️ Colorblind Mode',
+                cb_normal: 'Normal (Off)',
+                cb_deut: 'Deuteranopia / Protanopia',
+                cb_trit: 'Tritanopia (Blue / Yellow)',
+                cb_hc: 'High Contrast',
+                btn_close: 'Close',
+                btn_done: 'Done',
+                shop_badge: '🎆 New Year Special Edition • Fair economy (60% resale, ultra-scarce top cards)',
+                shop_title: 'Pick Your Expansion & Open Packs',
+                shop_sub: 'Open Pocket Beasts, Dragon Kingdom or Aura Fighters packs one by one with unique artwork and sell cards from your album.',
+                passes_title: 'Special Passes',
+                passes_sub: 'Activate a Pass to earn bonus coins when opening packs and claim 1 daily card from its tier.',
+                battle_title: 'Battle Arena',
+                battle_sub: 'Pick 3 cards from your collection (or loaner deck) to fight the Bot or 1v1 Online against a friend.',
+                album_title: 'Collection Album',
+                top10_title: 'The 10 Secret Top 10 Cards',
+                ranking_title: 'Account & Ranking',
+                trades_title: 'Global Trade Desk'
+            }
+        };
+
+        function applyAccessibilitySettings(store) {
+            const settings = (store && store.settings) || { language: 'es', colorblindMode: 'normal' };
+            const lang = settings.language === 'en' ? 'en' : 'es';
+            const cbMode = settings.colorblindMode || 'normal';
+
+            if (typeof document !== 'undefined' && document.documentElement) {
+                document.documentElement.lang = lang;
+                if (document.documentElement.classList) {
+                    ['cb-normal', 'cb-deuteranopia', 'cb-tritanopia', 'cb-high_contrast'].forEach(cls => {
+                        document.documentElement.classList.remove(cls);
+                    });
+                    if (cbMode !== 'normal') {
+                        document.documentElement.classList.add(`cb-${cbMode}`);
+                    }
+                }
+            }
+
+            const dict = TRANSLATIONS[lang] || TRANSLATIONS.es;
+            if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+                        el.textContent = dict[key];
+                    }
+                });
+            }
+        }
+
+        function renderSettingsModal(store) {
+            const settings = (store && store.settings) || { language: 'es', colorblindMode: 'normal' };
+            const lang = settings.language === 'en' ? 'en' : 'es';
+            const cbMode = settings.colorblindMode || 'normal';
+            const dict = TRANSLATIONS[lang] || TRANSLATIONS.es;
+
+            const esBtn = document.getElementById('btn-lang-es');
+            const enBtn = document.getElementById('btn-lang-en');
+            if (esBtn) {
+                esBtn.className = lang === 'es'
+                    ? 'px-3.5 py-2.5 rounded-xl border text-xs font-black transition bg-amber-400 text-slate-950 border-amber-300'
+                    : 'px-3.5 py-2.5 rounded-xl border text-xs font-bold transition bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800';
+            }
+            if (enBtn) {
+                enBtn.className = lang === 'en'
+                    ? 'px-3.5 py-2.5 rounded-xl border text-xs font-black transition bg-amber-400 text-slate-950 border-amber-300'
+                    : 'px-3.5 py-2.5 rounded-xl border text-xs font-bold transition bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800';
+            }
+
+            ['normal', 'deuteranopia', 'tritanopia', 'high_contrast'].forEach(mode => {
+                const btn = document.getElementById(`btn-cb-${mode}`);
+                if (!btn) return;
+                btn.className = cbMode === mode
+                    ? 'px-3 py-2.5 rounded-xl border text-left text-xs font-black transition bg-sky-400 text-slate-950 border-sky-300'
+                    : 'px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800';
+            });
+
+            const cbLabelMap = {
+                normal: dict.cb_normal,
+                deuteranopia: dict.cb_deut,
+                tritanopia: dict.cb_trit,
+                high_contrast: dict.cb_hc
+            };
+            const summary = document.getElementById('settings-active-summary');
+            if (summary) {
+                summary.textContent = `${lang === 'en' ? 'English' : 'Español'} • ${cbLabelMap[cbMode] || dict.cb_normal}`;
+            }
+
+            const modal = document.getElementById('settings-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         function renderAllViews(store, battleUI, onlineState = null) {
+            applyAccessibilitySettings(store);
             updateHUD(store);
             renderPackStage(store);
             if (battleUI) renderBattleArena(store, battleUI, [], onlineState);
@@ -1427,6 +1668,9 @@
             renderDragonShowcase,
             renderDailyRewardModal,
             closeDailyRewardModal,
+            renderSettingsModal,
+            closeSettingsModal,
+            applyAccessibilitySettings,
             updateHUD,
             renderPackStage,
             renderBattleSetup,

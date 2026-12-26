@@ -399,6 +399,24 @@
     const VALID_ALBUM_EXPANSION = new Set(['all', 'christmas', 'pocket_beasts', 'dragon_kingdom', 'aura_fighters']);
     const VALID_ALBUM_RARITY = new Set(['all', 'common', 'uncommon', 'rare', 'epic', 'ultra_rare', 'legendary', 'top10', 'unique']);
     const VALID_ALBUM_SORT = new Set(['catalog', 'price_desc', 'price_asc', 'qty_desc']);
+    const VALID_LANGUAGES = new Set(['es', 'en']);
+    const VALID_COLORBLIND_MODES = new Set(['normal', 'deuteranopia', 'tritanopia', 'high_contrast']);
+
+    function createDefaultSettings() {
+        return {
+            language: 'es',
+            colorblindMode: 'normal'
+        };
+    }
+
+    function sanitizeSettings(raw) {
+        const defaults = createDefaultSettings();
+        if (!raw || typeof raw !== 'object') return defaults;
+        return {
+            language: VALID_LANGUAGES.has(raw.language) ? raw.language : 'es',
+            colorblindMode: VALID_COLORBLIND_MODES.has(raw.colorblindMode) ? raw.colorblindMode : 'normal'
+        };
+    }
 
     function createDefaultAlbumFilters() {
         return {
@@ -434,6 +452,7 @@
             version: 2,
             activeTab: 'sobres',
             albumFilters: createDefaultAlbumFilters(),
+            settings: createDefaultSettings(),
             rankingMode: 'online',
             activeAccountEmail: null,
             guestProfile: createDefaultProfile('Santi'),
@@ -484,6 +503,7 @@
             version: 2,
             activeTab: VALID_TABS.has(raw.activeTab) ? raw.activeTab : 'sobres',
             albumFilters: sanitizeAlbumFilters(raw.albumFilters, raw.albumFilter),
+            settings: sanitizeSettings(raw.settings),
             rankingMode: raw.rankingMode === 'offline' ? 'offline' : 'online',
             activeAccountEmail: activeEmail,
             guestProfile: sanitizeProfile(raw.guestProfile, 'Santi', 'guest'),
@@ -512,6 +532,7 @@
             version: 2,
             activeTab: store.activeTab,
             albumFilters: sanitizeAlbumFilters(store.albumFilters),
+            settings: sanitizeSettings(store.settings),
             rankingMode: store.rankingMode,
             activeAccountEmail: store.activeAccountEmail,
             guestProfile: serializeProfile(store.guestProfile),
@@ -653,7 +674,10 @@
         VALID_ALBUM_EXPANSION,
         VALID_ALBUM_RARITY,
         VALID_ALBUM_SORT,
+        VALID_LANGUAGES,
+        VALID_COLORBLIND_MODES,
         createDefaultAlbumFilters,
+        createDefaultSettings,
         getDayKey,
         getPreviousDayKey,
         createDefaultProfile,

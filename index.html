@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VELKARION — Edición Navidad</title>
+    <title>VELKARION — Edición Fin de Año</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,17 +59,33 @@
         }
         .vk-progress-bar { animation: velkarionProgress 2.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
         .vk-ring-pulse { animation: velkarionRingPulse 3.2s ease-in-out infinite; }
+        html.cb-deuteranopia body { filter: url(#cb-deuteranopia); }
+        html.cb-tritanopia body { filter: url(#cb-tritanopia); }
+        html.cb-high_contrast body { filter: contrast(1.22) saturate(1.12); }
+        html.cb-high_contrast .rounded-2xl,
+        html.cb-high_contrast .rounded-xl { border-color: rgba(248, 250, 252, 0.35); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#050c16] text-slate-100 selection:bg-amber-400 selection:text-slate-950">
-    <!-- Capa de nieve festiva -->
-    <div id="snow-layer" aria-hidden="true"></div>
+    <!-- Filtros SVG para modo daltónico -->
+    <svg class="hidden" width="0" height="0" aria-hidden="true">
+        <defs>
+            <filter id="cb-deuteranopia">
+                <feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.700 0.300 0 0 0  0 0.300 0.700 0 0  0 0 0 1 0"/>
+            </filter>
+            <filter id="cb-tritanopia">
+                <feColorMatrix type="matrix" values="0.950 0.050 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/>
+            </filter>
+        </defs>
+    </svg>
+    <!-- Fondo animado de fuegos artificiales de Fin de Año -->
+    <canvas id="fireworks-layer" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
     <!-- Pantalla de introducción cinematográfica -->
     <div id="intro-splash" class="fixed inset-0 z-[100] bg-[#03060e] flex flex-col items-center justify-center px-6 text-center transition-all duration-500 overflow-hidden">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.14)_0%,rgba(239,68,68,0.10)_35%,rgba(2,6,23,0.96)_76%)]"></div>
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.16)_0%,rgba(56,189,248,0.09)_35%,rgba(2,6,23,0.96)_76%)]"></div>
         <div class="pointer-events-none absolute w-[380px] h-[380px] sm:w-[520px] sm:h-[520px] rounded-full border border-amber-400/20 vk-ring-pulse"></div>
-        <div class="pointer-events-none absolute w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] rounded-full border border-red-400/15 vk-ring-pulse" style="animation-delay: -1.4s;"></div>
+        <div class="pointer-events-none absolute w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] rounded-full border border-sky-400/15 vk-ring-pulse" style="animation-delay: -1.4s;"></div>
 
         <div class="relative z-10 max-w-3xl w-full flex flex-col items-center">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/80 border border-amber-400/30 shadow-lg mb-4 vk-studio-in">
@@ -79,17 +95,17 @@
                 </p>
             </div>
 
-            <h1 class="vk-title-in text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.18em] bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300 bg-clip-text text-transparent drop-shadow-[0_6px_28px_rgba(251,191,36,0.28)]">
+            <h1 class="vk-title-in text-4xl sm:text-6xl md:text-7xl font-black tracking-[0.18em] bg-gradient-to-r from-amber-200 via-yellow-300 to-sky-300 bg-clip-text text-transparent drop-shadow-[0_6px_28px_rgba(251,191,36,0.28)]">
                 VELKARION
             </h1>
 
             <div class="vk-line-in mt-5 h-[2px] w-56 sm:w-80 mx-auto bg-gradient-to-r from-transparent via-amber-300 to-transparent"></div>
 
             <p class="vk-sub-in mt-4 text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-slate-300/90">
-                Juego de Cartas Coleccionables • Edición Navidad
+                Juego de Cartas Coleccionables • Edición Fin de Año
             </p>
             <p class="vk-sub-in mt-1.5 text-[11px] sm:text-xs font-medium text-slate-400">
-                Navidad • Pocket Beasts • Dragon Kingdom • Aura Fighters
+                Pocket Beasts • Dragon Kingdom • Aura Fighters
             </p>
 
             <div class="vk-sub-in mt-7 w-48 sm:w-64 h-1 rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/60">
@@ -103,7 +119,7 @@
     </div>
 
     <!-- Encabezado y navegación -->
-    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-red-900/40">
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-amber-500/25">
         <div class="holiday-lights" aria-hidden="true">
             <span class="holiday-bulb bg-red-400" style="animation-delay: 0s;"></span>
             <span class="holiday-bulb bg-amber-300" style="animation-delay: 0.25s;"></span>
@@ -117,29 +133,29 @@
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
             <div class="flex items-center justify-between w-full lg:w-auto gap-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 via-amber-300 to-emerald-400 p-[2px]">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-300 to-sky-400 p-[2px]">
                         <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-black text-amber-300 text-sm">
-                            🎄
+                            🎆
                         </div>
                     </div>
                     <div>
                         <h2 class="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
-                            VELKARION <span class="text-xs font-extrabold text-red-300">• Navidad</span>
+                            VELKARION <span class="text-xs font-extrabold text-amber-300">• Fin de Año</span>
                         </h2>
                         <p class="text-[11px] font-medium text-slate-400">
-                            Navidad • Pocket Beasts • Dragon Kingdom • Aura Fighters
+                            Pocket Beasts • Dragon Kingdom • Aura Fighters
                         </p>
                     </div>
                 </div>
 
                 <div class="flex lg:hidden items-center gap-2.5 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Saldo</span>
+                        <span data-i18n="hud_balance" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Saldo</span>
                         <span id="hud-balance-mobile" class="text-xs sm:text-sm font-black text-emerald-400">$25.00</span>
                     </div>
                     <span class="h-4 w-px bg-slate-700" aria-hidden="true"></span>
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Patrimonio</span>
+                        <span data-i18n="hud_networth" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Patrimonio</span>
                         <span id="hud-networth-mobile" class="text-xs sm:text-sm font-black text-sky-300">$25.00</span>
                     </div>
                 </div>
@@ -150,7 +166,7 @@
                     <span id="daily-reward-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-extrabold text-amber-300">Recompensa diaria</span>
+                            <span data-i18n="daily_reward" class="text-xs font-extrabold text-amber-300">Recompensa diaria</span>
                             <span id="daily-streak-badge" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-400/30">
                                 Racha: 0/7
                             </span>
@@ -161,14 +177,19 @@
                     </div>
                 </button>
 
+                <button type="button" id="btn-open-settings" data-action="open-settings-modal" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 transition">
+                    <span>⚙️</span>
+                    <span data-i18n="btn_settings">Config</span>
+                </button>
+
                 <div class="hidden lg:flex items-center gap-3 bg-slate-900 border border-slate-800 px-3.5 py-1.5 rounded-xl">
                     <div class="flex items-center gap-2">
-                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Saldo</span>
+                        <span data-i18n="hud_balance" class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Saldo</span>
                         <span id="hud-balance" class="text-sm font-black text-emerald-400">$25.00</span>
                     </div>
                     <span class="h-4 w-px bg-slate-700" aria-hidden="true"></span>
                     <div class="flex items-center gap-2">
-                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Patrimonio</span>
+                        <span data-i18n="hud_networth" class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Patrimonio</span>
                         <span id="hud-networth" class="text-sm font-black text-sky-300">$25.00</span>
                     </div>
                 </div>
@@ -176,7 +197,7 @@
                 <div class="flex items-center gap-2.5 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl min-w-[195px]">
                     <div class="flex-1">
                         <div class="flex items-center justify-between text-[10px] font-bold mb-1">
-                            <span class="text-amber-300 uppercase tracking-wider">Frecuencia aproximada</span>
+                            <span data-i18n="approx_odds" class="text-amber-300 uppercase tracking-wider">Frecuencia aproximada</span>
                             <span id="hud-pity-counter" class="text-white font-black">Top 10: 1/700</span>
                         </div>
                         <div class="text-[9px] text-slate-400 mt-1">Común 1 • Poco común 4 • Rara 12 • Épica 40 • Ultra 200 • Legendaria 500</div>
@@ -187,28 +208,28 @@
 
         <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
             <button type="button" data-tab="sobres" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-400 text-slate-950">
-                Sobres
+                <span data-i18n="tab_packs">Sobres</span>
             </button>
             <button type="button" data-tab="revelar" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                ✨ Revelar (<span id="nav-reveal-count">0</span>)
+                ✨ <span data-i18n="tab_reveal">Revelar</span> (<span id="nav-reveal-count">0</span>)
             </button>
             <button type="button" data-tab="pases" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                🎟️ Pases
+                🎟️ <span data-i18n="tab_passes">Pases</span>
             </button>
             <button type="button" data-tab="combate" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                ⚔️ Combate
+                ⚔️ <span data-i18n="tab_battle">Combate</span>
             </button>
             <button type="button" data-tab="album" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                Álbum (<span id="nav-album-count">0/158</span>)
+                <span data-i18n="tab_album">Álbum</span> (<span id="nav-album-count">0/158</span>)
             </button>
             <button type="button" data-tab="top10" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
                 Top 10 (<span id="nav-top10-count">0/10</span>)
             </button>
             <button type="button" data-tab="ranking" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                Ranking
+                <span data-i18n="tab_ranking">Ranking</span>
             </button>
             <button type="button" data-tab="intercambios" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-900 text-slate-300 hover:bg-slate-800">
-                Intercambios
+                <span data-i18n="tab_trades">Intercambios</span>
             </button>
         </nav>
     </header>
@@ -221,16 +242,16 @@
 
         <!-- PESTAÑA 1: SOBRES -->
         <section id="tab-sobres" class="tab-panel space-y-6">
-            <div class="bg-slate-900/80 border border-red-900/40 rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="bg-slate-900/80 border border-amber-400/30 rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-red-500/15 text-red-200 border border-red-400/30">
-                        🎄 Edición Especial de Navidad • Economía justa (reventa 60%, cartas top muy raras)
+                    <span data-i18n="shop_badge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-400/30">
+                        🎆 Edición Especial de Fin de Año • Economía justa (reventa 60%, cartas top muy raras)
                     </span>
-                    <h3 class="text-xl sm:text-2xl font-black text-white mt-2">
+                    <h3 data-i18n="shop_title" class="text-xl sm:text-2xl font-black text-white mt-2">
                         Elegí tu Expansión y Abrí Sobres
                     </h3>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                        Abrí sobres de Navidad, Pocket Beasts, Dragon Kingdom o Aura Fighters uno por uno con cartas de ilustración única y vendé las que quieras desde tu álbum.
+                    <p data-i18n="shop_sub" class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Abrí sobres de Pocket Beasts, Dragon Kingdom o Aura Fighters uno por uno con cartas de ilustración única y vendé las que quieras desde tu álbum.
                     </p>
                 </div>
 
@@ -254,35 +275,7 @@
             </div>
 
             <!-- Tarjetas de compra de sobres -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-5">
-                <!-- Expansión Especial Navidad -->
-                <div class="rounded-2xl bg-gradient-to-br from-red-950/70 via-slate-900 to-emerald-950/60 border border-red-400/35 p-5 flex flex-col justify-between gap-5">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-300 bg-red-500/15 px-2.5 py-0.5 rounded-full border border-red-500/30">
-                                🎄 Edición Limitada
-                            </span>
-                            <h4 class="text-xl font-black text-white mt-2">Sobre Navidad</h4>
-                            <p class="text-xs text-slate-300 mt-1">
-                                5 cartas festivas con nieve, renos, trineos, coronas y 2 Legendarias navideñas.
-                            </p>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-[11px] font-bold text-slate-400 uppercase">Precio</p>
-                            <p class="text-2xl font-black text-amber-300">$6.00</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" data-action="buy-pack" data-expansion="christmas" data-count="1" data-go-reveal="true" class="flex-1 min-w-[125px] px-3.5 py-2.5 rounded-xl bg-red-400 hover:bg-red-300 text-slate-950 font-black text-xs sm:text-sm transition">
-                            Abrir 1 ($6)
-                        </button>
-                        <button type="button" data-action="buy-pack" data-expansion="christmas" data-count="3" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-red-200 border border-red-400/30 font-extrabold text-xs transition">
-                            +3 ($18)
-                        </button>
-                    </div>
-                </div>
-
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <!-- Expansión Pocket Beasts -->
                 <div class="rounded-2xl bg-gradient-to-br from-emerald-950/60 via-slate-900 to-slate-950 border border-emerald-500/30 p-5 flex flex-col justify-between gap-5">
                     <div class="flex items-start justify-between gap-4">
@@ -292,7 +285,7 @@
                             </span>
                             <h4 class="text-xl font-black text-white mt-2">Pocket Beasts</h4>
                             <p class="text-xs text-slate-300 mt-1">
-                                5 cartas por sobre • 40 criaturas elementales y 5 cartas del Top 10 Secreto.
+                                5 cartas por sobre • 56 criaturas elementales y 5 cartas del Top 10 Secreto.
                             </p>
                         </div>
                         <div class="text-right shrink-0">
@@ -317,7 +310,7 @@
                         <div>
                             <span class="text-[11px] font-extrabold uppercase tracking-wider text-violet-200 bg-violet-500/20 px-2.5 py-0.5 rounded-full border border-violet-400/40">Expansión 03 • Premium</span>
                             <h4 class="text-xl font-black text-white mt-2">🐉 Dragon Kingdom</h4>
-                            <p class="text-xs text-slate-300 mt-1">5 dragones por sobre (Raro garantizado) • 11 dragones elementales, ancestrales y legendarios.</p>
+                            <p class="text-xs text-slate-300 mt-1">5 dragones por sobre (Raro garantizado) • 21 dragones elementales, ancestrales y legendarios.</p>
                         </div>
                         <div class="text-right shrink-0">
                             <p class="text-[11px] font-bold text-slate-400 uppercase">Precio</p>
@@ -339,7 +332,7 @@
                             </span>
                             <h4 class="text-xl font-black text-white mt-2">Aura Fighters</h4>
                             <p class="text-xs text-slate-300 mt-1">
-                                5 cartas por sobre • 42 luchadores (Juicio Final y Viuda Carmesí ~1/900 sobres) y 5 del Top 10 Secreto.
+                                5 cartas por sobre • 58 luchadores (Juicio Final y Viuda Carmesí ~1/900 sobres) y 5 del Top 10 Secreto.
                             </p>
                         </div>
                         <div class="text-right shrink-0">
@@ -363,7 +356,7 @@
             <section id="dragon-showcase" class="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-950/50 via-slate-900 to-slate-950 p-4 sm:p-6 shadow-lg shadow-violet-950/20">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
-                        <span class="text-[11px] font-black uppercase tracking-wider text-violet-300">Colección especial • 11 cartas</span>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-violet-300">Colección especial • 21 cartas</span>
                         <h4 class="text-xl font-black text-white mt-1">🐉 Dragon Kingdom — Vista previa de cartas</h4>
                         <p class="text-xs text-slate-400 mt-1">Estos son los dragones que podés conseguir en los sobres Dragon Kingdom. Cada uno tiene su propia ilustración elemental.</p>
                     </div>
@@ -422,8 +415,8 @@
                             Conectando a Firebase...
                         </span>
                     </div>
-                    <h3 class="text-xl sm:text-2xl font-black text-white mt-2">Arena de Combate</h3>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    <h3 data-i18n="battle_title" class="text-xl sm:text-2xl font-black text-white mt-2">Arena de Combate</h3>
+                    <p data-i18n="battle_sub" class="text-xs sm:text-sm text-slate-400 mt-1">
                         Elegí 3 cartas de tu colección (o mazo de préstamo) para pelear contra el Bot o en 1vs1 Online contra un amigo.
                     </p>
                 </div>
@@ -622,7 +615,7 @@
         <section id="tab-album" class="tab-panel hidden space-y-5">
             <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <h3 class="text-xl sm:text-2xl font-black text-white">Álbum de Colección</h3>
+                    <h3 data-i18n="album_title" class="text-xl sm:text-2xl font-black text-white">Álbum de Colección</h3>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
                         157 cartas base + 1 secreta única • Vendé cartas repetidas o individuales al 60% de su valor para sumar saldo.
                     </p>
@@ -672,7 +665,7 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 mr-1">Expansión:</span>
                         <button type="button" data-album-expansion="all" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-black bg-amber-400 text-slate-950">Todas</button>
-                        <button type="button" data-album-expansion="christmas" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-red-300 border border-slate-800 hover:bg-slate-800">🎄 Navidad (22)</button>
+                        <button type="button" data-album-expansion="christmas" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-amber-200 border border-slate-800 hover:bg-slate-800">✨ Limitadas (22)</button>
                         <button type="button" data-album-expansion="pocket_beasts" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-emerald-300 border border-slate-800 hover:bg-slate-800">Pocket Beasts (57)</button>
                         <button type="button" data-album-expansion="dragon_kingdom" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-violet-300 border border-slate-800 hover:bg-slate-800">🐉 Dragon Kingdom (21)</button>
                         <button type="button" data-album-expansion="aura_fighters" class="album-expansion-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-950 text-indigo-300 border border-slate-800 hover:bg-slate-800">Aura Fighters (58)</button>
@@ -703,8 +696,8 @@
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
                         🎟️ Pases v1.0.1 • Bonus al abrir sobres y cartas diarias
                     </span>
-                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1">Pases Especiales</h3>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    <h3 data-i18n="passes_title" class="text-xl sm:text-2xl font-black text-white mt-1">Pases Especiales</h3>
+                    <p data-i18n="passes_sub" class="text-xs sm:text-sm text-slate-300 mt-1">
                         Activá un Pase para sumar más monedas cada vez que abrís sobres y reclamar 1 carta diaria de su rango.
                     </p>
                 </div>
@@ -724,7 +717,7 @@
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
                         Bóveda de Élite • Holográficas Exclusivas
                     </span>
-                    <h3 class="text-xl sm:text-2xl font-black text-white mt-1">
+                    <h3 data-i18n="top10_title" class="text-xl sm:text-2xl font-black text-white mt-1">
                         Las 10 Cartas Secretas del Top 10
                     </h3>
                     <p class="text-xs sm:text-sm text-slate-300 mt-1">
@@ -747,7 +740,7 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="text-xl sm:text-2xl font-black text-white">Cuenta y Ranking</h3>
+                            <h3 data-i18n="ranking_title" class="text-xl sm:text-2xl font-black text-white">Cuenta y Ranking</h3>
                             <span id="account-session-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
                                 Sesión local / invitada
                             </span>
@@ -863,7 +856,7 @@
             <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-800">
                     <div>
-                        <h3 class="text-xl sm:text-2xl font-black text-white">Mesa de Intercambios</h3>
+                        <h3 data-i18n="trades_title" class="text-xl sm:text-2xl font-black text-white">Mesa de Intercambios</h3>
                         <p class="text-xs sm:text-sm text-slate-400 mt-1">
                             Publicá ofertas ofreciendo cartas de tu colección a cambio de otras que busques.
                         </p>
@@ -946,6 +939,63 @@
                     <span class="text-[11px] text-slate-400 font-semibold">Según tu racha de hoy</span>
                 </div>
                 <div id="daily-pass-rewards-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración (Idioma y Modo Daltónico) -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-sky-400/40 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">
+                        ⚙️ VELKARION
+                    </span>
+                    <h4 data-i18n="settings_title" class="text-xl font-black text-white mt-0.5">Configuración</h4>
+                    <p data-i18n="settings_sub" class="text-xs text-slate-400 mt-1">
+                        Elegí el idioma del juego y el modo visual para daltonismo.
+                    </p>
+                </div>
+                <button type="button" data-action="close-settings-modal" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+                    <span data-i18n="btn_close">Cerrar</span>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <p data-i18n="settings_lang_label" class="text-xs font-black uppercase tracking-wider text-amber-300">🌐 Idioma</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="btn-lang-es" data-action="set-language" data-lang="es" class="px-3.5 py-2.5 rounded-xl border text-xs font-black transition bg-amber-400 text-slate-950 border-amber-300">
+                        🇦🇷 Español
+                    </button>
+                    <button type="button" id="btn-lang-en" data-action="set-language" data-lang="en" class="px-3.5 py-2.5 rounded-xl border text-xs font-bold transition bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800">
+                        🇺🇸 English
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+                <p data-i18n="settings_cb_label" class="text-xs font-black uppercase tracking-wider text-sky-300">👁️ Modo Daltónico</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" id="btn-cb-normal" data-action="set-colorblind" data-cb-mode="normal" class="px-3 py-2.5 rounded-xl border text-left text-xs font-black transition bg-sky-400 text-slate-950 border-sky-300">
+                        <span data-i18n="cb_normal">Normal (Desactivado)</span>
+                    </button>
+                    <button type="button" id="btn-cb-deuteranopia" data-action="set-colorblind" data-cb-mode="deuteranopia" class="px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800">
+                        <span data-i18n="cb_deut">Deuteranopía / Protanopía</span>
+                    </button>
+                    <button type="button" id="btn-cb-tritanopia" data-action="set-colorblind" data-cb-mode="tritanopia" class="px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800">
+                        <span data-i18n="cb_trit">Tritanopía (Azul / Amarillo)</span>
+                    </button>
+                    <button type="button" id="btn-cb-high_contrast" data-action="set-colorblind" data-cb-mode="high_contrast" class="px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800">
+                        <span data-i18n="cb_hc">Alto Contraste</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                <p id="settings-active-summary" class="text-xs text-slate-300 font-semibold">Español • Modo normal</p>
+                <button type="button" data-action="close-settings-modal" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+                    <span data-i18n="btn_done">Listo</span>
+                </button>
             </div>
         </div>
     </div>

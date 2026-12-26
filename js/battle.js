@@ -5,7 +5,7 @@
         ? require('./catalog.js')
         : root.__SANTI_TCG_MODULES__.catalog;
 
-    const LOANER_CARD_IDS = Object.freeze(['xm-01', 'pb-01', 'af-01']);
+    const LOANER_CARD_IDS = Object.freeze(['pb-01', 'pb-02', 'af-01']);
 
     const BOT_TIERS = Object.freeze({
         rookie: Object.freeze({
